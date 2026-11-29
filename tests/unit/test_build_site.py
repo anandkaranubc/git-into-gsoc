@@ -130,6 +130,9 @@ def test_organization_pages_have_their_own_snippet_breadcrumbs_and_neighbours(
     assert "BreadcrumbList" in page
     similar = page.split("<h2>Similar organizations</h2>")[1].split("</ul>")[0]
     assert similar.count('href="../') == 5
+    steps = page.split("<h2>Your next steps</h2>")[1].split("</ul>")[0]
+    for step in ("05-choose-an-issue", "06-first-contribution", "07-prepare-a-proposal"):
+        assert f'href="../../docs/guide/{step}/"' in steps
     descriptions = {
         (p / "index.html").read_text(encoding="utf-8").split('name="description" content="')[1]
         for p in (tmp_path / "orgs").iterdir()
