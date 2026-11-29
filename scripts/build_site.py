@@ -416,6 +416,16 @@ def related_orgs(
     return out
 
 
+# Google stopped indexing the guide pages in November 2026 while each had only 4 to 7
+# links from the rest of the site; on every org page they get about 180 more.
+NEXT_STEPS = """<h2>Your next steps</h2>
+          <ul class="links">
+            <li><a href="../../docs/guide/05-choose-an-issue/">Choose a beginner issue nobody has claimed</a></li>
+            <li><a href="../../docs/guide/06-first-contribution/">Make your first contribution</a></li>
+            <li><a href="../../docs/guide/07-prepare-a-proposal/">Prepare your proposal</a></li>
+          </ul>"""
+
+
 def org_page(
     org: dict[str, Any],
     signal: dict[str, Any],
@@ -554,6 +564,7 @@ def org_page(
         <div>
           <h2>Links and channels</h2>
           <ul class="links">{"".join(links) or "<li>None listed.</li>"}</ul>
+          {NEXT_STEPS}
           <div class="term">
             <div class="term-bar"><span>go deeper in your terminal</span></div>
 <pre><code>git-into-gsoc org "{escape(quoted)}" --shortlist
