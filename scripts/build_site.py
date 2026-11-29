@@ -420,9 +420,9 @@ def related_orgs(
 # links from the rest of the site; on every org page they get about 180 more.
 NEXT_STEPS = """<h2>Your next steps</h2>
           <ul class="links">
-            <li><a href="../../docs/guide/05-choose-an-issue/">Choose a beginner issue nobody has claimed</a></li>
+            <li><a href="../../docs/guide/05-choose-an-issue/">Pick a free beginner issue</a></li>
             <li><a href="../../docs/guide/06-first-contribution/">Make your first contribution</a></li>
-            <li><a href="../../docs/guide/07-prepare-a-proposal/">Prepare your proposal</a></li>
+            <li><a href="../../docs/guide/07-prepare-a-proposal/">Write your proposal</a></li>
           </ul>"""
 
 
