@@ -100,7 +100,10 @@ def ideas_fetch_url(url: str) -> str | None:
 # the tags are left open. The regexes this replaced backtracked for minutes on a page
 # of unterminated `<a href="` tags, and html.parser before 3.13.4 does the same
 # (health audit, 2026-11-05); `ideas` and `repos` read any page an organization links to.
-_TAG_RE = re.compile(r"<(/?)([a-z!?][a-z0-9-]*)([^<>]*)>", re.I)
+# The name is possessive (`*+`): it is never handed back to the attributes. Without that,
+# "<" and 100,000 letters with no ">" took 29 s, because the letters could be split
+# between name and attributes at every position (health audit, 2026-12-09).
+_TAG_RE = re.compile(r"<(/?)([a-z!?][a-z0-9-]*+)([^<>]*)>", re.I)
 _HREF_RE = re.compile(r"""\bhref\s*=\s*["']([^"'<>]+)""", re.I)
 
 
