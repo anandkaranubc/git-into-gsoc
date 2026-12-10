@@ -311,10 +311,14 @@ class CachedHttpClient:
 
         request_headers = dict(headers)
         if entry is not None:
-            if entry.get("etag"):
-                request_headers["If-None-Match"] = ", ".join(_etag_candidates(entry["etag"]))
-            elif entry.get("last_modified"):
-                request_headers["If-Modified-Since"] = entry["last_modified"]
+            # ASCII only: httpx cannot send anything else in a header, and a cached ETag
+            # with an "é" raised UnicodeEncodeError on every later read of that page
+            # (review, 2026-12-09). Without a validator the page is fetched whole.
+            etag, modified = entry.get("etag"), entry.get("last_modified")
+            if etag and etag.isascii():
+                request_headers["If-None-Match"] = ", ".join(_etag_candidates(etag))
+            elif modified and modified.isascii():
+                request_headers["If-Modified-Since"] = modified
 
         try:
             response = self._send(url, request_headers, params, json_body=json_body)
@@ -511,10 +515,12 @@ class CachedHttpClient:
             raise HttpError(undecodable, url=url) from exc
         finally:
             response.close()
+        # As bytes: httpx encodes text headers as ASCII, so one header with a byte above
+        # 127 from any host (an "é" in a file name) raised UnicodeEncodeError here.
         kept = [
             (key, value)
-            for key, value in response.headers.multi_items()
-            if key.lower() not in {"content-encoding", "content-length", "transfer-encoding"}
+            for key, value in response.headers.raw
+            if key.lower() not in {b"content-encoding", b"content-length", b"transfer-encoding"}
         ]
         return httpx.Response(
             response.status_code,
@@ -683,8 +689,8 @@ def _note_github_quota(url: str, response: httpx.Response) -> None:
         limit = int(headers["x-ratelimit-limit"])
         remaining = int(headers["x-ratelimit-remaining"])
         reset_at = datetime.fromtimestamp(int(headers["x-ratelimit-reset"]), tz=UTC)
-    except (KeyError, ValueError):
-        return
+    except (KeyError, ValueError, OverflowError, OSError):
+        return  # a reset time of 20 digits is past what the system clock can hold
     with _QUOTA_LOCK:
         # Parallel lookups finish in any order; within one window the lowest count is the
         # latest, so the warning never reads a few high (a post-merge audit, 2026-10-23).
@@ -715,8 +721,11 @@ def _retry_after_seconds(response: httpx.Response) -> float | None:
         # GitHub's search limit (10 a minute without a token) sends no Retry-After, so a
         # wait of seconds failed at once. An hour-long core wait stays above the retry cap.
         reset = response.headers.get("x-ratelimit-reset")
-        if response.headers.get("x-ratelimit-remaining") == "0" and reset and reset.isdigit():
-            return max(0.0, int(reset) - time.time())
+        # isdecimal and float: "²" passes isdigit and int() then raises, and int() of 400
+        # digits minus a float raised OverflowError. Any host can send this header, so
+        # the wait gets the same limit as Retry-After (health audit, 2026-12-09).
+        if response.headers.get("x-ratelimit-remaining") == "0" and reset and reset.isdecimal():
+            return min(max(0.0, float(reset) - time.time()), MAX_RETRY_AFTER_SECONDS)
         return None
     try:
         seconds = float(value)

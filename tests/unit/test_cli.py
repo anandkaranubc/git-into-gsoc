@@ -7,6 +7,7 @@ import json
 import re
 
 import httpx
+import pytest
 import respx
 from typer.testing import CliRunner
 
@@ -54,6 +55,7 @@ def test_cli_invalid_repo_is_a_friendly_error() -> None:
     assert "Traceback" not in result.output
 
 
+@pytest.mark.usefixtures("dates_before_2027_were_published")
 @respx.mock
 def test_cli_program_shows_estimate_and_phase() -> None:
     respx.get("https://summerofcode.withgoogle.com/api/program/2027/").mock(

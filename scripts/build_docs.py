@@ -53,7 +53,11 @@ def to_html(text: str) -> tuple[str, list[tuple[str, str]]]:
             token.attrSet("id", slugify(heading))
             if token.tag == "h2":
                 sections.append((slugify(heading), heading))
-    return md.renderer.render(tokens, md.options, {}), sections
+    html = md.renderer.render(tokens, md.options, {})
+    # A code block scrolls sideways when a line is long, and a keyboard can only scroll
+    # what it can focus: 72 blocks in the docs could not be reached. The home page's
+    # terminal blocks carry the same attribute.
+    return html.replace("<pre>", '<pre tabindex="0">'), sections
 
 
 # A page with fewer sections than this reads faster without a table of contents.

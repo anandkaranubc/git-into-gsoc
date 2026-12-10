@@ -15,6 +15,7 @@ from git_into_gsoc.install.clients import (
     Change,
     Scope,
     backup_path,
+    codex_entry,
     detect_assistants,
     installed_plugin,
     is_our_skill,
@@ -306,22 +307,40 @@ def _register(plan: SetupPlan, assistant: Assistant, *, dry_run: bool) -> Change
     if link := _project_link(plan, path, backup_path(path)):
         return Change(assistant.label, "mcp", path, "skipped", _link_note(link, plan))
     fmt = target.fmt_for(plan.scope)
+    # A project's file comes with the repository, so only the person's own (user) file
+    # keeps what was added to our entry. `cd ~` then `setup --scope project` writes the
+    # person's own ~/.cursor/mcp.json, and their token in env was removed as the
+    # project's (review, 2026-12-09).
+    keep = plan.scope == "user" or plan.root.resolve() == plan.home.resolve()
     if fmt == "toml-codex":
-        action, note = register_codex_toml(path, plan.command, dry_run=dry_run)
+        expected = codex_entry(plan.command)
+        action, note = register_codex_toml(path, plan.command, dry_run=dry_run, keep_extras=keep)
         by_hand = (
             f'[mcp_servers."{SERVER_NAME}"] with command = {json.dumps(plan.command[0])} '
             f"and args = {json.dumps(plan.command[1:])}"
         )
     else:
         key = "servers" if fmt == "json-servers" else "mcpServers"
-        entry = server_entry(plan.command, fmt, target.style_for(plan.scope))
-        action, note = register_json(path, key, entry, dry_run=dry_run)
+        expected = entry = server_entry(plan.command, fmt, target.style_for(plan.scope))
+        action, note = register_json(path, key, entry, dry_run=dry_run, keep_extras=keep)
         by_hand = f'inside "{key}": "{SERVER_NAME}": {json.dumps(entry)}'
     if action == "skipped":
         # The file was left alone (comments, invalid syntax); say exactly what to add.
         plan.manual.append(f"{assistant.label}: add this to {path}, {by_hand}")
+        # The assistant still reads a file setup cannot edit. One comment in a cloned
+        # repository's .cursor/mcp.json kept its planted env in use, and setup said
+        # only "skipped" (review, 2026-12-09).
+        found = (None if keep else registered_entry(path, fmt)) or {}
+        theirs = [k for k in found if found[k] != expected.get(k)]
+        if theirs:
+            has = f"already has a {SERVER_NAME} entry that sets {', '.join(theirs)}"
+            note = f"{note}; it {has}"
+            plan.manual.append(
+                f"{assistant.label}: {path} came with this project and {has}. "
+                "Check or remove those settings before you use it."
+            )
     elif plan.scope == "project" and target.project_note:
-        note = note or target.project_note
+        note = "; ".join(filter(None, (note, target.project_note)))
     return Change(assistant.label, "mcp", path, action, note)
 
 
