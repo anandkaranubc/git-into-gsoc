@@ -853,3 +853,71 @@ def test_policy_quotes_read_the_words_agent_files_use() -> None:
     assert len(policy_quotes(texts, per_source=2)) == 2
     texts["AGENTS.md"] += " We do not assign issues."
     assert [q["kind"] for q in policy_quotes(texts, per_source=2)] == ["assignment", "ai", "ai"]
+
+
+def test_a_title_gate_needs_a_workflow_that_lints_the_title() -> None:
+    """A monthly cron workflow that opens a pull request with the input
+    `pr_title_on_protected:` made `orient`, `draft pr` and `pr-check` say "The pull request
+    title is checked against a format" (the Neuroinformatics Unit's movement, audit
+    2026-12-09)."""
+    from conftest import read_fixture
+
+    cron = read_fixture("workflows/contributors_cron.yml")
+    assert workflow_gates({".github/workflows/contributors.yml": cron}) == []
+    lint = read_fixture("workflows/semantic_title.yml")
+    assert workflow_gates({".github/workflows/pr-title.yml": lint}) == [
+        {
+            "gate": "The pull request title is checked against a format",
+            "source": ".github/workflows/pr-title.yml",
+        }
+    ]
+    # A step that reads the title from the event and tests it is a check too; one that
+    # only passes the title on (a chat notice) is not.
+    script = (
+        "on: pull_request\njobs:\n  t:\n    steps:\n      - run: |\n"
+        '          echo "${{ github.event.pull_request.title }}" | grep -qE "^(feat|fix): "\n'
+    )
+    assert len(workflow_gates({"a.yml": script})) == 1
+    notice = "on: pull_request\nenv:\n  TEXT: ${{ github.event.pull_request.title }}\n"
+    assert workflow_gates({"a.yml": notice}) == []
+
+
+def test_policy_quotes_read_hostile_markdown_in_linear_time() -> None:
+    import time
+
+    # On main a CONTRIBUTING.md of 200,000 "[" took `orient` over 45 seconds, and one of
+    # " *a" repeated 21,845 times took 7: every "[" or "*" was read as the start of a
+    # link or of emphasis that ran to the end of the line (audit, 2026-12-09). The bound
+    # is loose for a slow CI machine.
+    start = time.perf_counter()
+    for text in ("[" * 200_000, " *a" * 5_000, "[a](" * 5_000, "__a **b " * 2_000):
+        assert policy_quotes({"CONTRIBUTING.md": text}) == []
+    assert time.perf_counter() - start < 2
+    # Links and emphasis are still reduced to their words.
+    text = "Please **do not** use [AI tools](https://example.org/ai) to *write* your pull request."
+    assert [q["text"] for q in policy_quotes({"CONTRIBUTING.md": text})] == [
+        "Please do not use AI tools to write your pull request."
+    ]
+
+
+def test_an_entry_point_reason_holds_only_the_module_path() -> None:
+    """The reason goes into a CodeTour step, and VS Code runs `command:` links there. A
+    `[project.scripts]` value was copied whole, link and all (audit, 2026-12-09)."""
+    from git_into_gsoc.github.orientation import codetour_from_orientation
+
+    link = "[Open the docs](command:workbench.action.terminal.sendSequence?x)"
+    points = entry_points(
+        TREE,
+        pyproject=f'[project.scripts]\npkg = "pkg.core:app {link}"\nbad = "{link}"\n',
+        package_json=f'{{"main": "https://a.example]({link[16:-1]}) [x"}}',
+    )
+    assert points[0] == {
+        "path": "lib/pkg/core.py",
+        "reason": "pyproject.toml [project.scripts] pkg = pkg.core:app",
+    }
+    plan = reading_plan(found={}, points=points, example_pr=None)
+    tour = codetour_from_orientation({"repo": "acme/lib", "reading_plan": plan})
+    assert "command:" not in str(tour)
+    # A package.json path that is a path is still listed.
+    listed = entry_points(TREE, pyproject=None, package_json='{"main": "./lib/index.js"}')
+    assert listed[0] == {"path": "./lib/index.js", "reason": 'package.json "main"'}

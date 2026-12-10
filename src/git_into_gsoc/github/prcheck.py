@@ -33,8 +33,22 @@ _ISSUE_REF_RE = re.compile(
     re.I,
 )
 _ITEM_RE = re.compile(r"^[^\S\n]*[-*]\s*\[([ xX])\]\s*(.+)$", re.M)
-_MD_LINK_RE = re.compile(r"!?\[([^\]]*)\]\([^)]*\)")
-_MD_EMPHASIS_RE = re.compile(r"(?<![\w*])(\*\*|__|\*|_)(?=\S)(.+?)(?<=\S)\1(?![\w*])")
+# A link stops at the next "[" and emphasis within 300 characters: read to the end of
+# the line from every opener, a checklist item of 65,536 "[" took 10 seconds (audit,
+# 2026-12-09). An item is shown cut to 90 characters.
+_MD_LINK_RE = re.compile(r"!?\[([^\[\]]*)\]\([^)\[]*\)")
+_MD_EMPHASIS_RE = re.compile(r"(?<![\w*])(\*\*|__|\*|_)(?=\S)(.{1,300}?)(?<=\S)\1(?![\w*])")
+# The line above a run of checkboxes that makes them options to pick from, not steps to
+# finish: "What is this PR:", "## Type of change", "Please delete options that are not
+# relevant". Not "tick all that apply": a common template says it above its real checklist.
+_OPTIONS_LEAD_RE = re.compile(
+    r"\b(?:types?|kinds?|categor(?:y|ies)|nature) of (?:th(?:e|is) |your )?"
+    r"(?:changes?|pr|pull request|contribution|patch)\b|"
+    r"\bwhat (?:kind|type|sort) of\b|\bwhat (?:is|does) this (?:pr|pull request|change|patch)\b|"
+    r"\b(?:choose|select|pick|tick|check|mark) (?:only )?one\b|"
+    r"\boptions that are not relevant\b",
+    re.I,
+)
 _AI_MENTION_RE = re.compile(
     r"\b(?:ai|llm|chatgpt|copilot|claude|gemini|cursor|assisted-by|generated)\b", re.I
 )
@@ -72,9 +86,30 @@ def unticked_items(body: str) -> list[str]:
 
     Templates sometimes offer exclusive options ("*either* no AI was used" /
     "*or* AI use is disclosed below"). Ticking one option settles the group; a
-    group with none ticked is reported once, by its first option.
+    group with none ticked is reported once, by its first option. Checkboxes on
+    adjacent lines under a line that asks for a choice ("What is this PR:") are such
+    a group too: with "Addition of a new feature" ticked, "Bug fix" and "Other" were
+    reported as unticked (audit, 2026-12-09).
     """
-    items = [(mark != " ", _plain(text)) for mark, text in _ITEM_RE.findall(body)]
+    items: list[tuple[bool, str]] = []
+    lead: list[str] = []  # the lines above the run of checkboxes being read
+    run: list[tuple[bool, str]] | None = None
+    for line in [*body.splitlines(), ""]:
+        item = _ITEM_RE.match(line)
+        if item:
+            run = [] if run is None else run
+            run.append((item.group(1) != " ", _plain(item.group(2))))
+            continue
+        if run is not None:
+            if _OPTIONS_LEAD_RE.search(" ".join(lead[-3:])):
+                # One entry stands for the group: ticked when any option is.
+                run = [(any(ticked for ticked, _ in run), run[0][1])]
+            items += run
+            run, lead = None, []
+        if line.lstrip().startswith("#"):
+            lead = []
+        if line.strip():
+            lead.append(line.strip()[:300])
     unticked: list[str] = []
     i = 0
     while i < len(items):

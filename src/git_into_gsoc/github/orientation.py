@@ -282,6 +282,9 @@ def find_paths(tree: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+_DOTTED = r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*"
+
+
 def entry_points(
     tree: list[dict[str, Any]],
     *,
@@ -296,7 +299,11 @@ def entry_points(
         section = re.search(r"\[project\.scripts\]\s*\n((?:[^\[\n][^\n]*\n?)*)", pyproject)
         if section:
             for line in section.group(1).splitlines():
-                match = re.match(r'\s*([\w.-]+)\s*=\s*"([^"]+)"', line)
+                # Only a dotted name is read, never the rest of the value: the reason
+                # below goes into a CodeTour step, where VS Code runs command links, so
+                # `"pkg.cli:main [Open the docs](command:...)"` put a link that types
+                # into the terminal in the tour (audit, 2026-12-09).
+                match = re.match(rf'\s*([\w.-]+)\s*=\s*"({_DOTTED}(?::{_DOTTED})?)', line)
                 if match:
                     module = match.group(2).split(":")[0].replace(".", "/")
                     # The module's real file, under src/, lib/ or wherever it is: the
@@ -316,7 +323,9 @@ def entry_points(
                         )
     if package_json:
         for key in ("main", "bin"):
-            match = re.search(rf'"{key}"\s*:\s*"([^"]+)"', package_json)
+            # A file path and nothing else: the path of a reading step that starts with
+            # "http" becomes a link in the CodeTour file.
+            match = re.search(rf'"{key}"\s*:\s*"([\w@./-]+)"', package_json)
             if match:
                 points.append({"path": match.group(1), "reason": f'package.json "{key}"'})
     candidates = sorted(
@@ -721,10 +730,14 @@ def conventions(
 
 
 _ITEM_START = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
-_MD_LINK = re.compile(r"!?\[([^\]]*)\](?:\([^)]*\)|\[[^\]]*\])")
-_MD_EMPHASIS = re.compile(r"(\*\*|__)(.+?)\1")
+# No part of a link reads past the next "[", and emphasis ends within 300 characters
+# (a quoted sentence is no longer than that). Without those limits each pattern read to
+# the end of the line from every opener: a CONTRIBUTING.md of 65,536 "[" or of " *a"
+# repeated took `orient` 7 seconds, and 200,000 characters over 45 (audit, 2026-12-09).
+_MD_LINK = re.compile(r"!?\[([^\[\]]*)\](?:\([^)\[]*\)|\[[^\[\]]*\])")
+_MD_EMPHASIS = re.compile(r"(\*\*|__)(.{1,300}?)\1")
 _MD_ESCAPE = re.compile(r"\\([\\`*_{}\[\]()#+\-.!>|])")
-_MD_SINGLE_EMPHASIS = re.compile(r"(?<![\w*])([*_])(?=\S)(.+?)(?<=\S)\1(?![\w*])")
+_MD_SINGLE_EMPHASIS = re.compile(r"(?<![\w*])([*_])(?=\S)(.{1,300}?)(?<=\S)\1(?![\w*])")
 
 
 def _logical_lines(text: str) -> list[str]:
@@ -870,11 +883,24 @@ _ISSUE_GATE_RE = re.compile(
     r"require[sd]?[_ -]linked|must (?:reference|link) an issue",
     re.I,
 )
-_TITLE_GATE_RE = re.compile(
-    r"action-semantic-pull-request|semantic[-_ ]pull[-_ ]request|pr[-_ ]title|"
-    r"conventional[-_ ]pr|commitlint.*title",
+# An action that lints the title, named in `uses:`, or a step that reads the title from
+# the pull request event and tests it. "pr_title" anywhere was not enough: a monthly cron
+# workflow that opens a pull request with the input `pr_title_on_protected:` made
+# `orient`, `draft pr` and `pr-check` say the title is checked (audit, 2026-12-09).
+_TITLE_ACTION_RE = re.compile(
+    r"uses:[ \t]*\S{0,200}?(?:semantic[-_]pull[-_]request|pr[-_]title|pr[-_]lint|conventional[-_]pr|"
+    r"conventional[-_]commits[-_]pr|pr[-_]conventional)",
     re.I,
 )
+_TITLE_READ_RE = re.compile(r"github\.event\.pull_request\.title|commitlint[^\n]{0,200}title", re.I)
+_TITLE_TEST_RE = re.compile(r"exit 1|setFailed|grep|=~|\.match\(|\.test\(|commitlint|regex", re.I)
+
+
+def _lints_title(workflow: str) -> bool:
+    return bool(
+        _TITLE_ACTION_RE.search(workflow)
+        or (_TITLE_READ_RE.search(workflow) and _TITLE_TEST_RE.search(workflow))
+    )
 
 
 def workflow_gates(workflows: dict[str, str]) -> list[dict[str, str]]:
@@ -892,7 +918,7 @@ def workflow_gates(workflows: dict[str, str]) -> list[dict[str, str]]:
             if closes:
                 gate += "; pull requests that do not are closed automatically"
             gates.append({"gate": gate, "source": path})
-        if _TITLE_GATE_RE.search(text):
+        if _lints_title(text):
             gates.append(
                 {"gate": "The pull request title is checked against a format", "source": path}
             )

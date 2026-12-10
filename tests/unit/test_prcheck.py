@@ -454,3 +454,49 @@ def test_a_pull_request_that_cannot_be_read_does_not_stop_the_other_checks() -> 
     report = toolkit.check_proposal("My PR: https://github.com/acme/lib/pull/9", github="me")
     assert report["links"][0]["verified"] is False
     assert toolkit.github._pull_lookup()("acme/lib", 9) is None
+
+
+def test_one_ticked_option_under_a_question_settles_the_group() -> None:
+    """A body "What is this PR: [ ] Bug fix / [x] Addition of a new feature / [ ] Other"
+    gave "2 checklist item(s) unticked: Bug fix; Other" (audit, 2026-12-09)."""
+    from git_into_gsoc.github.prcheck import unticked_items
+
+    options = "- [ ] Bug fix\n- [x] Addition of a new feature\n- [ ] Other\n"
+    assert unticked_items("What is this PR:\n" + options) == []
+    assert (
+        unticked_items(
+            "## Type of change\n\nPlease delete options that are not relevant.\n\n" + options
+        )
+        == []
+    )
+    # No option ticked: the group is reported once, by its first option.
+    assert unticked_items("What is this PR:\n- [ ] Bug fix\n- [ ] Other\n") == ["Bug fix"]
+
+
+def test_a_real_checklist_with_unticked_items_is_still_reported() -> None:
+    from git_into_gsoc.github.prcheck import unticked_items
+
+    done = "- [x] I have read the contributing guide\n- [ ] I have added tests\n- [ ] I have updated the docs\n"
+    for lead in ("## Checklist\n", "Before you submit:\n", ""):
+        assert unticked_items(lead + done) == ["I have added tests", "I have updated the docs"]
+    # A checklist after an options group, with no line of its own above it, is a checklist.
+    body = "What is this PR:\n- [x] Bug fix\n- [ ] Other\n\n" + done
+    assert unticked_items(body) == ["I have added tests", "I have updated the docs"]
+    # A common template says "all the boxes that apply" above its real checklist.
+    apply = "## Checklist:\n<!-- put an `x` in all the boxes that apply -->\n"
+    assert len(unticked_items(apply + done)) == 2
+
+
+def test_a_checklist_item_of_unclosed_links_is_read_quickly() -> None:
+    import time
+
+    from git_into_gsoc.github.prcheck import unticked_items
+
+    # 65,536 "[" in one item took 10 seconds on main (audit, 2026-12-09).
+    start = time.perf_counter()
+    assert len(unticked_items("- [ ] " + "[" * 65_536)) == 1
+    assert len(unticked_items("- [ ] " + " *a" * 5_000)) == 1
+    assert time.perf_counter() - start < 2
+    assert unticked_items("- [ ] I ran [the *tests*](https://example.org) **twice**") == [
+        "I ran the tests twice"
+    ]
