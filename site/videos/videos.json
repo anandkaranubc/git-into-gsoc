@@ -20,7 +20,7 @@
       "chapters": [
         {"at": "0:00", "title": "Intro"},
         {"at": "0:36", "title": "How I found GSoC, and got rejected"},
-        {"at": "2:40", "title": "Lesson 1: Start early", "try": {"href": "gsoc-2027/", "text": "See the estimated GSoC 2027 dates"}},
+        {"at": "2:40", "title": "Lesson 1: Start early", "try": {"href": "gsoc-2027/", "text": "See the GSoC 2027 dates"}},
         {"at": "4:19", "title": "Lesson 2: Know what you enjoy", "try": {"href": "start/", "text": "Answer four questions about what you like"}},
         {"at": "6:05", "title": "Lesson 3: Don't stick to one organization", "try": {"href": "orgs/", "text": "Browse every organization"}},
         {"at": "7:57", "title": "git-into-gsoc: a free tool to find your org", "try": {"href": "docs/guide/03-connect-your-ai-assistant/", "text": "Add it to your AI assistant"}},
