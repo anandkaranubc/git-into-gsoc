@@ -619,7 +619,10 @@ def _split_list(value: str) -> list[str]:
 def _split_people(value: str) -> list[str]:
     # One name per line counts as a list too (the Neuroinformatics Unit's
     # "@alessandrofelder\n@igortatarnikov"); _clean would join the lines.
-    value = "; ".join(_clean(line) for line in value.split("\n"))
+    # The joined text is cut at 2,000 characters: each separator below looks ahead to
+    # the end of it for a closing bracket, so a mentors field of 16,000 short lines
+    # took 9 seconds (audit, 2026-12-09). No real field comes near that length.
+    value = "; ".join(_clean(line) for line in value[:20_000].split("\n"))[:2000]
     # A linked name renders as "Name (https://...)"; the link is kept in idea.links.
     value = re.sub(r"\s*\(\s*(?:https?:)?//[^)]*\)", "", value)
     # Cloudflare replaces an email address with "[email protected]" (C2SI).
@@ -1111,7 +1114,9 @@ def _links_to_post(heading: str) -> bool:
 
 def _lead_name(line: str) -> str:
     """'CMS (http://cms.cern/) is a high-energy physics experiment...' -> 'CMS'."""
-    text = re.sub(r"\s*\(https?://[^)]*\)", "", line).strip(" -*")
+    # Only the start of the line can hold the name. Uncut, a line of 100,000 spaces
+    # was read again from each space and took 20 seconds (audit, 2026-12-09).
+    text = re.sub(r"\s*\(https?://[^)]*\)", "", line[:2000]).strip(" -*")
     match = re.match(r"(?:The\s+)?(.{2,60}?)(?:\s+(?:is|are|was|focuses|aims)\b|[.:;,]|$)", text)
     return _clean(match.group(1)) if match else ""
 
@@ -1261,6 +1266,68 @@ def _is_template(idea: ProjectIdea) -> bool:
     )
 
 
+# A list item that opens with a bold name, after an optional short tag: GCC's
+# "- **Rust Front-End**. GCC's front-end ..." and "- [Lower prio] **Fortran ...**".
+_BOLD_LEAD_RE = re.compile(
+    r"\s*(?:[-*+•]|\d+[.)])\s+(?:\[[^\[\]\n]{1,30}\]\s*)?(?:\*\*|__)([^*_\n]{3,200})(?:\*\*|__)"
+)
+# A bold lead that states a field, not a name: "- **Medium difficulty** project".
+_BOLD_FIELD_RE = re.compile(r"difficult|\bhours?\b|\bsized?\b|\bmentor|\bskills?\b|:\s*$", re.I)
+_BOLD_SPAN_RE = re.compile(r"(?:\*\*|__)([^*_\n]{3,200})(?:\*\*|__)")
+_DIFFICULTY_WORD_RE = re.compile(r"difficult|\bhard\b|\beasy\b", re.I)
+MIN_BOLD_LEAD_IDEAS = 3
+
+
+def _bold_lead_ideas(lines: list[str], *, source_url: str) -> list[ProjectIdea]:
+    """Ideas written as list items under one heading about ideas, each opening in bold.
+
+    GCC's 2026 page keeps its ten ideas as such items under "## Selected Project
+    Ideas". Read by headings alone the page looked like an index of links, so `ideas`
+    opened a manual it links to and listed that manual's sections ("Known issues",
+    "Troubleshooting") as GCC's ideas (audit, 2026-12-09). An item's size and
+    difficulty are often bold words in its text ("**likely to be hard**").
+    """
+    blocks: list[tuple[str, list[str]]] = []
+    inside = False
+    for line in lines:
+        head = _heading(line)
+        if head:
+            inside = bool(_IDEAS_WORD_RE.search(head[1].lower())) and _is_non_idea(head[1])
+            continue
+        if not inside:
+            continue
+        lead = _BOLD_LEAD_RE.match(line[:400])
+        if lead and not _BOLD_FIELD_RE.search(lead.group(1)):
+            title = lead.group(1).strip(" .")
+            blocks.append((title, [line[lead.end() :].lstrip(" .:-\u2013")]))
+        elif blocks:
+            blocks[-1][1].append(line)
+    if len(blocks) < MIN_BOLD_LEAD_IDEAS:
+        return []
+    ideas: list[ProjectIdea] = []
+    for title, body in blocks:
+        idea = _parse_block(title, body, section=None, source_url=source_url)
+        for span in (s for text in body for s in _BOLD_SPAN_RE.findall(text[:2000])):
+            hard = bool(_DIFFICULTY_WORD_RE.search(span))
+            if hard and not idea.difficulty and normalize_difficulty(span):
+                _assign(idea, "difficulty", span)
+            # "Medium difficulty" is no size; "Difficulty medium, size: 175 hours" is both.
+            sized = not hard or bool(_HOURS_RE.search(span))
+            if sized and not idea.size and normalize_size(span)[0]:
+                _assign(idea, "size", span)
+        idea.confidence = "high" if _labelled(idea) >= 2 else "medium"
+        ideas.append(idea)
+    return ideas
+
+
+def _or_bold_leads(doc: IdeasDocument, lines: list[str]) -> IdeasDocument:
+    """`doc`, with its bold-lead list items as the ideas when headings gave none."""
+    listed = _bold_lead_ideas(lines, source_url=doc.source_url)
+    if listed:
+        doc.layout, doc.ideas, doc.fallback_ideas = "headings", listed, []
+    return doc
+
+
 def extract_ideas(lines: list[str], *, source_url: str) -> IdeasDocument:
     """Read the ideas on a page that is already split into lines.
 
@@ -1282,7 +1349,7 @@ def extract_ideas(lines: list[str], *, source_url: str) -> IdeasDocument:
         mostly_links = len(doc.sub_pages) >= 3 and len(doc.sub_pages) * 3 >= prose
         doc.layout = "index" if mostly_links else "unstructured"
         doc.ai_policy = ai_policy_sentences("\n".join(lines))
-        return doc
+        return _or_bold_leads(doc, lines)
 
     # Try every candidate level; keep the one whose blocks carry the most labelled fields.
     best: tuple[tuple[int, ...], int, list[ProjectIdea], list[str]] | None = None
@@ -1354,11 +1421,11 @@ def extract_ideas(lines: list[str], *, source_url: str) -> IdeasDocument:
         prose = sum(len(i.description) for i in ideas) / len(ideas) >= 240
         if labelled_blocks or prose:
             doc.fallback_ideas = ideas
-        return doc
+        return _or_bold_leads(doc, lines)
     if not ideas:
         doc.layout = "unstructured"
         doc.sub_pages = _sub_pages(lines)
-        return doc
+        return _or_bold_leads(doc, lines)
     doc.layout = "headings"
     doc.ideas = ideas
     return doc
@@ -1891,11 +1958,14 @@ def _wiki_params(body: str) -> dict[str, str]:
 
 def _wiki_text(value: str) -> str:
     """Wiki markup to plain text: [[User:A|A]] is A, [https://x text] is text."""
+    # No pattern reads past the next opening bracket: when one could, a field of
+    # 100,000 "[" was read to its end from every bracket and `ideas` took 90 seconds
+    # (audit, 2026-12-09).
     value = re.sub(r"\{\{[^{}]*\}\}", " ", value)
-    value = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", value)
-    value = re.sub(r"\[(?:https?|mailto):[^\s\]]+\s+([^\]]+)\]", r"\1", value)
-    value = re.sub(r"\[(https?://[^\s\]]+)\]", r"\1", value)
-    value = re.sub(r"'{2,}|<[^>]+>", " ", value)
+    value = re.sub(r"\[\[(?:[^\[\]|]*\|)?([^\[\]]*)\]\]", r"\1", value)
+    value = re.sub(r"\[(?:https?|mailto):[^\s\[\]]+\s+([^\[\]]+)\]", r"\1", value)
+    value = re.sub(r"\[(https?://[^\s\[\]]+)\]", r"\1", value)
+    value = re.sub(r"'{2,}|<[^<>]+>", " ", value)
     return " ".join(value.split())
 
 

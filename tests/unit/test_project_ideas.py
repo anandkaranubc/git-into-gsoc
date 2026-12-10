@@ -1725,3 +1725,68 @@ def test_ai_rules_typed_with_a_curly_apostrophe_are_found() -> None:
     curly = "We won\u2019t be allowing the use of LLMs for this program."
     assert ai_policy_sentences(curly) == [curly]
     assert ai_policy_sentences("Please don\u2019t use Copilot when writing code for us.")
+
+
+def test_ideas_written_as_bold_list_items_under_one_heading_are_read() -> None:
+    """GCC keeps its ideas as list items under "## Selected Project Ideas", each opening
+    with a bold name. Read by headings the page was an index, so `ideas GCC` opened a
+    manual it links to and listed "Known issues" and "Troubleshooting" (audit, 2026-12-09)."""
+    url = "https://gcc.gnu.org/wiki/SummerOfCode"
+    doc = extract_ideas(to_lines(_read("bold_lead_list.html"), base_url=url), source_url=url)
+    assert doc.layout == "headings"
+    assert [i.title for i in doc.ideas] == [
+        "Rust Front-End",
+        "Extend the static analysis pass",
+        "Ada - Compile-time data-race detection and global variable analysis",
+        "Enhance OpenACC support",
+        "Fortran - run-time argument checking",
+    ]
+    by_title = {i.title: i for i in doc.ideas}
+    analyzer = by_title["Extend the static analysis pass"]
+    assert (analyzer.size, analyzer.hours, analyzer.difficulty) == ("medium", 175, "hard")
+    ada = by_title["Ada - Compile-time data-race detection and global variable analysis"]
+    # "**Medium difficulty** project" is the idea's difficulty, not a sixth idea.
+    assert (ada.size, ada.difficulty) == ("medium", "medium")
+    assert ada.mentors == ["Tucker Taft", "Richard Wai"]
+    assert ada.confidence == "high"
+    assert by_title["Fortran - run-time argument checking"].difficulty == "medium"
+    assert doc.fallback_ideas == []
+
+
+def test_two_bold_list_items_or_a_page_with_real_headings_are_left_alone() -> None:
+    # Two bold items under "Ideas" may be emphasis; three is the floor.
+    few = ["## Ideas", "- **Alpha** text", "- **Beta** text", "See https://example.org/a"]
+    assert extract_ideas(few, source_url="https://example.org").ideas == []
+    # Ideas with their own headings and fields win, bold items under them or not.
+    page = ["## Ideas"]
+    for name in ("One", "Two", "Three"):
+        page += [f"### Idea {name}", "- **Goal** build it", "Mentors: Ann Lee", "Size: 175 hours"]
+    doc = extract_ideas(page, source_url="https://example.org")
+    assert [i.title for i in doc.ideas] == ["Idea One", "Idea Two", "Idea Three"]
+
+
+def test_hostile_wiki_fields_mentor_lists_and_long_lines_are_read_in_linear_time() -> None:
+    import time
+
+    from git_into_gsoc.gsoc.project_ideas import _assign, _sub_pages, wiki_template_ideas
+    from git_into_gsoc.models import ProjectIdea
+
+    # On main these took 90, 11 and 20 seconds: a template field of 100,000 "[", a
+    # mentors field of 16,000 short lines, and a line of 100,000 spaces above a link
+    # named "ideas" (audit, 2026-12-09). The bound is loose for a slow CI machine.
+    start = time.perf_counter()
+    field = "[" * 100_000
+    ideas = wiki_template_ideas("{{GSoC idea|title=T|summary=" + field + "}}", source_url="u")
+    assert [i.title for i in ideas] == ["T"]
+    idea = ProjectIdea(title="x", source_url="u")
+    _assign(idea, "mentors", "Ann Lee,\n" * 16_000)
+    assert idea.mentors == ["Ann Lee"]
+    _sub_pages(["x" + " " * 100_000 + "y", "- ideas (https://example.org/ideas)"])
+    assert time.perf_counter() - start < 2
+    # What the wiki patterns read is unchanged.
+    wikitext = (
+        "{{GSoC idea|title=[[Routing|Better routing]]"
+        "|mentors=[[User:Ann|Ann Lee]], [https://example.org/bob Bob Roe]}}"
+    )
+    (routing,) = wiki_template_ideas(wikitext, source_url="u")
+    assert (routing.title, routing.mentors) == ("Better routing", ["Ann Lee", "Bob Roe"])
