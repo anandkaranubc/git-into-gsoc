@@ -37,16 +37,21 @@
   var filtered = false;
   function filterUsed() { if (!filtered) { filtered = true; count("orgs/filter"); } }
   var search = document.getElementById("org-search");
-  var category = document.getElementById("org-category");
   if (search) search.addEventListener("input", filterUsed);
-  if (category) category.addEventListener("change", filterUsed);
-  document.querySelectorAll("[data-tech-chip]").forEach(function (chip) { chip.addEventListener("click", filterUsed); });
+  // The categories are the buttons beside the wall of doors. This used to look for a
+  // select with the id org-category, which no page has, so choosing a category sent nothing.
+  document.querySelectorAll("[data-tech-chip], .lane .cat").forEach(function (button) { button.addEventListener("click", filterUsed); });
+  // The home page's first question is a form, not a link, so the click handler above never saw it.
+  var ask = document.querySelector("form.ask");
+  // Once: Enter pressed again while the door opens is the same visit to the start page.
+  if (ask) ask.addEventListener("submit", function () { count("to-start/" + where()); }, { once: true });
+  // The start page says when the visitor starts a run with answers and when that run shows
+  // organizations (scripts/build_site.py), so results divided by submits is how often a run
+  // finishes. Counting the form's own submit event also counted presses with nothing filled
+  // in, and results were counted once per visit however many runs there were.
   var form = document.getElementById("start-form");
-  var results = document.getElementById("start-results");
-  if (form) form.addEventListener("submit", function () { count("start/submit"); });
-  if (results) {
-    // hidden flips once per visit: the first time the matcher answers.
-    new MutationObserver(function () { if (!results.hidden) count("start/results"); })
-      .observe(results, { attributes: true, attributeFilter: ["hidden"] });
+  if (form) {
+    form.addEventListener("gig-run", function () { count("start/submit"); });
+    form.addEventListener("gig-results", function () { count("start/results"); });
   }
 })();

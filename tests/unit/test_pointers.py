@@ -235,3 +235,29 @@ def test_a_body_of_dotted_text_is_scanned_in_linear_time() -> None:
     # Dots inside a file name are part of it now.
     found = [m["text"] for m in extract_mentions("see webpack.config.js and src/a.py")]
     assert "webpack.config.js" in found and "src/a.py" in found
+
+
+def test_a_body_of_underscores_is_scanned_in_linear_time() -> None:
+    import time
+
+    # "a_" 32,768 times (the largest GitHub issue body) took 31 s: the name could be
+    # split before any of its underscores (health audit, 2026-12-09).
+    start = time.perf_counter()
+    assert extract_mentions("a_" * 32_768) == []
+    assert time.perf_counter() - start < 2
+
+
+def test_identifiers_are_whole_names_that_join_words() -> None:
+    body = (
+        "distance_transform _private_helper __dunder_name a1_b2_c3_d4 getUserName "
+        "trailing_under_ _leading __init__ lowercase Capitalised_Name 9lives_here"
+    )
+    found = {m["text"] for m in extract_mentions(body) if m["kind"] == "identifier"}
+    assert found == {
+        "distance_transform",
+        "_private_helper",
+        "__dunder_name",
+        "a1_b2_c3_d4",
+        "getUserName",
+        "Capitalised_Name",
+    }
