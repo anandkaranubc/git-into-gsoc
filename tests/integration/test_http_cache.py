@@ -588,3 +588,30 @@ def test_a_header_with_a_non_ascii_byte_does_not_stop_the_read(tmp_path: Path) -
     respx.get(URL).mock(return_value=httpx.Response(200, json={"ok": True}, headers=headers))
     client, _ = make_client(tmp_path)
     assert client.get_json(URL, use_cache=False) == {"ok": True}
+
+
+@respx.mock
+@pytest.mark.parametrize("header", ["ETag", "Last-Modified"])
+def test_a_validator_with_a_non_ascii_byte_is_not_sent_back(tmp_path: Path, header: str) -> None:
+    # The validator was cached as it came, and building If-None-Match from it raised
+    # UnicodeEncodeError on every later read of that page (review, 2026-12-09).
+    answer = httpx.Response(200, json={"ok": True}, headers={header: '"café"'.encode()})
+    route = respx.get(URL).mock(return_value=answer)
+    client, _ = make_client(tmp_path)
+    assert client.get_json(URL, ttl=0) == {"ok": True}
+    assert client.get_json(URL, ttl=0) == {"ok": True}
+    sent = route.calls.last.request.headers
+    assert "if-none-match" not in sent and "if-modified-since" not in sent
+
+
+@respx.mock
+@pytest.mark.parametrize("reset", ["9" * 20, "9" * 400], ids=["20-digits", "400-digits"])
+def test_an_absurd_reset_time_on_a_good_github_answer_is_ignored(
+    tmp_path: Path, reset: str
+) -> None:
+    # The quota note reads this header on every api.github.com answer, and a time past
+    # what the system clock can hold raised OverflowError there (review, 2026-12-09).
+    headers = {"x-ratelimit-limit": "60", "x-ratelimit-remaining": "5", "x-ratelimit-reset": reset}
+    respx.get(GITHUB).mock(return_value=httpx.Response(200, json={"ok": True}, headers=headers))
+    client, _ = make_client(tmp_path)
+    assert client.get_json(GITHUB, use_cache=False) == {"ok": True}

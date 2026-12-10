@@ -57,6 +57,7 @@ def test_required_check_names_still_exist() -> None:
 def test_every_checkout_drops_its_token(workflow: Path) -> None:
     # By default checkout leaves the job's token in .git/config, where every later step
     # can read it. live.yml had the one checkout without this (health audit, 2026-12-09).
-    text = workflow.read_text(encoding="utf-8")
-    checkouts = len(re.findall(r"uses:\s*actions/checkout@", text))
-    assert len(re.findall(r"^\s+persist-credentials: false$", text, re.M)) == checkouts
+    # Each "- " starts a list item, so the setting must sit in the checkout's own step.
+    for step in re.split(r"^\s*- ", workflow.read_text(encoding="utf-8"), flags=re.M):
+        if "uses: actions/checkout@" in step:
+            assert re.search(r"^\s+persist-credentials: false$", step, re.M), step

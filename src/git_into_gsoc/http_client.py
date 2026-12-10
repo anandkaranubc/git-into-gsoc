@@ -311,10 +311,14 @@ class CachedHttpClient:
 
         request_headers = dict(headers)
         if entry is not None:
-            if entry.get("etag"):
-                request_headers["If-None-Match"] = ", ".join(_etag_candidates(entry["etag"]))
-            elif entry.get("last_modified"):
-                request_headers["If-Modified-Since"] = entry["last_modified"]
+            # ASCII only: httpx cannot send anything else in a header, and a cached ETag
+            # with an "é" raised UnicodeEncodeError on every later read of that page
+            # (review, 2026-12-09). Without a validator the page is fetched whole.
+            etag, modified = entry.get("etag"), entry.get("last_modified")
+            if etag and etag.isascii():
+                request_headers["If-None-Match"] = ", ".join(_etag_candidates(etag))
+            elif modified and modified.isascii():
+                request_headers["If-Modified-Since"] = modified
 
         try:
             response = self._send(url, request_headers, params, json_body=json_body)
@@ -685,8 +689,8 @@ def _note_github_quota(url: str, response: httpx.Response) -> None:
         limit = int(headers["x-ratelimit-limit"])
         remaining = int(headers["x-ratelimit-remaining"])
         reset_at = datetime.fromtimestamp(int(headers["x-ratelimit-reset"]), tz=UTC)
-    except (KeyError, ValueError):
-        return
+    except (KeyError, ValueError, OverflowError, OSError):
+        return  # a reset time of 20 digits is past what the system clock can hold
     with _QUOTA_LOCK:
         # Parallel lookups finish in any order; within one window the lowest count is the
         # latest, so the warning never reads a few high (a post-merge audit, 2026-10-23).
