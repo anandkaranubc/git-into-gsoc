@@ -51,3 +51,12 @@ def test_required_check_names_still_exist() -> None:
     names = set(re.findall(r"^    name: (.+)$", text, re.M))
     names |= {f"Test ({label})" for label in re.findall(r'label: "([^"]+)"', text)}
     assert names >= REQUIRED_CHECKS
+
+
+@pytest.mark.parametrize("workflow", WORKFLOWS, ids=lambda p: p.name)
+def test_every_checkout_drops_its_token(workflow: Path) -> None:
+    # By default checkout leaves the job's token in .git/config, where every later step
+    # can read it. live.yml had the one checkout without this (health audit, 2026-12-09).
+    text = workflow.read_text(encoding="utf-8")
+    checkouts = len(re.findall(r"uses:\s*actions/checkout@", text))
+    assert len(re.findall(r"^\s+persist-credentials: false$", text, re.M)) == checkouts

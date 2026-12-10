@@ -551,3 +551,40 @@ def test_the_configured_gitlab_host_is_patient_too(tmp_path: Path) -> None:
 
     client = _client_for(tmp_path)
     assert _origin(httpx.URL("https://gitlab.com/api/v4/projects")) in client._trusted_origins
+
+
+@respx.mock
+@pytest.mark.parametrize(
+    "reset",
+    [
+        pytest.param("9" * 400, id="400-digits"),
+        pytest.param("9" * 20, id="20-digits"),
+        pytest.param("²", id="superscript-two"),
+        pytest.param("9" * 5000, id="5000-digits"),
+    ],
+)
+def test_an_absurd_reset_time_with_no_requests_left_is_a_friendly_error(
+    tmp_path: Path, reset: str
+) -> None:
+    # With x-ratelimit-remaining: 0 the reset time is read as the wait. 400 digits and
+    # 20 digits raised OverflowError and "²" (a digit, but not a decimal one) raised
+    # ValueError, past every friendly-error handler (health audit, 2026-12-09).
+    # Bytes, as a server sends them: httpx reads a lone 0xB2 as Latin-1, which is "²".
+    headers = {"x-ratelimit-remaining": b"0", "x-ratelimit-reset": reset.encode("latin-1")}
+    respx.get(URL).mock(return_value=httpx.Response(429, headers=headers))
+    client, sleeps = make_client(tmp_path)
+    with pytest.raises(RateLimitError) as raised:
+        client.get_json(URL, use_cache=False)
+    assert sleeps == []
+    if reset != "²":
+        assert 6 * 86400 < _seconds_until(raised.value.reset_at) <= 7 * 86400
+
+
+@respx.mock
+def test_a_header_with_a_non_ascii_byte_does_not_stop_the_read(tmp_path: Path) -> None:
+    # Any host can send one; the response is rebuilt after the size cap, and its text
+    # headers were encoded as ASCII, which raised UnicodeEncodeError.
+    headers = {"content-disposition": 'inline; filename="résumé.json"'.encode()}
+    respx.get(URL).mock(return_value=httpx.Response(200, json={"ok": True}, headers=headers))
+    client, _ = make_client(tmp_path)
+    assert client.get_json(URL, use_cache=False) == {"ok": True}

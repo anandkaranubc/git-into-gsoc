@@ -511,10 +511,12 @@ class CachedHttpClient:
             raise HttpError(undecodable, url=url) from exc
         finally:
             response.close()
+        # As bytes: httpx encodes text headers as ASCII, so one header with a byte above
+        # 127 from any host (an "é" in a file name) raised UnicodeEncodeError here.
         kept = [
             (key, value)
-            for key, value in response.headers.multi_items()
-            if key.lower() not in {"content-encoding", "content-length", "transfer-encoding"}
+            for key, value in response.headers.raw
+            if key.lower() not in {b"content-encoding", b"content-length", b"transfer-encoding"}
         ]
         return httpx.Response(
             response.status_code,
@@ -715,8 +717,11 @@ def _retry_after_seconds(response: httpx.Response) -> float | None:
         # GitHub's search limit (10 a minute without a token) sends no Retry-After, so a
         # wait of seconds failed at once. An hour-long core wait stays above the retry cap.
         reset = response.headers.get("x-ratelimit-reset")
-        if response.headers.get("x-ratelimit-remaining") == "0" and reset and reset.isdigit():
-            return max(0.0, int(reset) - time.time())
+        # isdecimal and float: "²" passes isdigit and int() then raises, and int() of 400
+        # digits minus a float raised OverflowError. Any host can send this header, so
+        # the wait gets the same limit as Retry-After (health audit, 2026-12-09).
+        if response.headers.get("x-ratelimit-remaining") == "0" and reset and reset.isdecimal():
+            return min(max(0.0, float(reset) - time.time()), MAX_RETRY_AFTER_SECONDS)
         return None
     try:
         seconds = float(value)
