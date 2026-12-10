@@ -23,6 +23,9 @@ from git_into_gsoc.validation import split_csv
 # As `start` shows: three organizations, with two spares in case one sits the year out.
 LIMIT = 3
 SPARES = 2
+# Besides letters and digits, what a command's quoted argument may hold: nothing here is
+# read specially inside double quotes by sh, bash, zsh, cmd.exe or PowerShell.
+_SAFE = frozenset(" -_.,+#/:()&|°'@")
 
 
 def load_index(data: dict[str, Any]) -> OrgIndex:
@@ -36,8 +39,22 @@ def load_index(data: dict[str, Any]) -> OrgIndex:
     )
 
 
-def _shell(value: str) -> str:
-    return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+def shell_quote(value: str) -> str:
+    """One argument of a command the visitor may paste into a terminal.
+
+    A link to the page can carry the first answer, and `/start/#know=python, $(touch x)`
+    once came back as `--tech "python, $(touch x)"`: pasted into sh, the `$(...)` ran.
+    Quoting it the POSIX way with single quotes then broke Windows, where the page also
+    says to paste: cmd.exe does not read `'` as a quote, so `'a & calc'` ran calc, and
+    PowerShell takes a curly quote (U+2019) as the end of a single-quoted string.
+    No one way of quoting holds in all five shells, so the value always goes in double
+    quotes and every character one of them reads specially inside those is dropped.
+    "c++", "C#", "node.js", "R&D" and words in any script come through whole.
+    """
+    kept = "".join(
+        " " if c.isspace() else c for c in value if c.isalnum() or c.isspace() or c in _SAFE
+    )
+    return '"' + " ".join(kept.split()) + '"'
 
 
 def _org(match: OrgMatch) -> dict[str, Any]:
@@ -90,9 +107,13 @@ def answer(
     if experience:
         commands.append(f"git-into-gsoc profile --experience {experience}")
     options = [
-        *(["--tech", _shell(", ".join(w.raw for w in person.skills))] if person.skills else []),
         *(
-            ["--interests", _shell(", ".join(w.raw for w in person.interests))]
+            ["--tech", shell_quote(", ".join(w.raw for w in person.skills))]
+            if person.skills
+            else []
+        ),
+        *(
+            ["--interests", shell_quote(", ".join(w.raw for w in person.interests))]
             if person.interests
             else []
         ),

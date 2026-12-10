@@ -27,6 +27,11 @@ from git_into_gsoc.gsoc.names import core_key
 from git_into_gsoc.gsoc.timeline import build_timeline, estimate_program, load_history
 from git_into_gsoc.install.distribution import REPO_URL, SITE_URL
 
+try:  # imported as scripts.build_site by the tests, run as a plain script by the deploy
+    from scripts.start_page import shell_quote
+except ImportError:
+    from start_page import shell_quote
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "src" / "git_into_gsoc" / "data"
 # Pinned so the page never changes under a visitor; bump both together after a run.
@@ -146,6 +151,7 @@ def _head(
     *,
     image: str = f"{SITE_URL}brand/social/social-preview.png",
     kind: str = "website",
+    before_counter: str = "",
 ) -> str:
     return f"""<!doctype html>
 <html lang="en">
@@ -179,7 +185,7 @@ def _head(
     if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
   }})();
 </script>
-{ANALYTICS}
+{before_counter}{ANALYTICS}
 <script src="{root}track.js" defer></script>
 </head>
 <body>
@@ -438,7 +444,7 @@ def org_page(
     description = str(org.get("description") or "")
     ideas = signal.get("ideas") or {}
     github = signal.get("github") or {}
-    quoted = name.replace('"', '\\"')
+    quoted = escape(shell_quote(name), quote=False)
 
     links = []
     for label, kind, url in (
@@ -567,9 +573,9 @@ def org_page(
           {NEXT_STEPS}
           <div class="term">
             <div class="term-bar"><span>go deeper in your terminal</span></div>
-<pre><code>git-into-gsoc org "{escape(quoted)}" --shortlist
-git-into-gsoc repos "{escape(quoted)}"
-git-into-gsoc issues --org "{escape(quoted)}"</code></pre>
+<pre><code>git-into-gsoc org {quoted} --shortlist
+git-into-gsoc repos {quoted}
+git-into-gsoc issues --org {quoted}</code></pre>
 <pre aria-label="Or ask your assistant"><span class="k">or ask your assistant:</span>
 <span class="v">"Which {escape(name)} repositories merge
 newcomers' pull requests, and which beginner
@@ -636,7 +642,9 @@ def index_page(
             f'<p class="facts">{escape(" · ".join(facts))}</p>'
             "</li>"
         )
-        # one door per organization on the wall, in the lane of its first category
+        # One door per organization on the wall, in the lane of its first category. Each
+        # door repeats a card's link, so the Tab key skips them: with 183 in the tab order
+        # a keyboard visitor pressed Tab 222 times to reach the first card.
         lane = (org.get("categories") or ["Other"])[0]
         tenure = len(years) / longest
         fact = (
@@ -647,7 +655,7 @@ def index_page(
         lanes.setdefault(lane, []).append(
             (
                 -len(years),
-                f'<a class="door" href="{escape(slug)}/" style="--tenure: {tenure:.2f}" '
+                f'<a class="door" href="{escape(slug)}/" tabindex="-1" style="--tenure: {tenure:.2f}" '
                 f'data-slug="{escape(slug)}" data-name="{escape(str(org["name"]))}" '
                 f'data-fact="{escape(fact)}" aria-label="{escape(str(org["name"]))}, {escape(fact)}"></a>',
             )
@@ -680,7 +688,7 @@ def index_page(
         <p class="fine" aria-live="polite">Showing <span id="org-count">all {len(cards)} organizations</span>. <button type="button" class="clear" id="org-clear" hidden>Clear filters</button></p>
       </form>
       <ul class="wall" aria-label="Organizations by category; choose a category to filter">{wall}</ul>
-      <p class="wall-note" data-wall-note data-idle="{escape(idle)}" aria-live="polite">{escape(idle)}</p>
+      <p class="wall-note" data-wall-note data-idle="{escape(idle)}">{escape(idle)}</p>
       <ul class="orgs">{"".join(cards)}</ul>
     </div>
   </section>
@@ -721,12 +729,35 @@ self.onmessage = async function (event) {
 };
 """
 
+# The home page's form sends its answer as ?know= when it is submitted before home.js has
+# loaded. GoatCounter's script reads the address, query string included, and the next
+# page's referrer would carry it too, while docs/privacy.md says nothing typed is sent.
+# So the answer moves to the fragment, which browsers never send, before the counter runs.
+KEEP_ANSWER_LOCAL = """<script>
+  (function () {
+    var query = new URLSearchParams(location.search), know = query.get("know");
+    if (know === null) return;
+    query.delete("know");
+    var rest = query.toString();
+    history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + "#know=" + encodeURIComponent(know));
+  })();
+</script>
+"""
+
 START_SCRIPT = """<script>
   (function () {
     var form = document.getElementById("start-form");
     var status = document.getElementById("start-status");
     var out = document.getElementById("start-results");
     var worker = null, ready = false, pending = false;
+    // Runs the visitor started with the button and that have not answered yet. A run the
+    // page starts itself, from saved answers, is not one of them and is never counted.
+    var asked = 0;
+    // A CDN that accepts the connection and then never answers gives no error, so the
+    // page said "Loading the matcher" for ever. After half a minute the words change.
+    // The load is left running: 8 MB on a slow phone can take longer and still arrive.
+    var slow = 0, late = false;
+    var SLOW = "This is taking longer than usual. You can keep waiting, reload the page, or run git-into-gsoc start in a terminal.";
     var SLUG = /^[a-z0-9][a-z0-9-]*$/;
     var statusText = status.querySelector("[data-status-text]");
     var loading = status.querySelector("[data-loading]");
@@ -751,22 +782,87 @@ START_SCRIPT = """<script>
       if (worker) return;
       say("Loading the matcher (about DOWNLOAD_MB MB the first time; your browser keeps it).", true);
       worker = new Worker("worker.js");
+      slow = setTimeout(function () { late = true; say(SLOW, true); }, 30000);
       worker.onmessage = function (event) {
         var data = event.data;
         if (data.ready) {
-          ready = true;
+          ready = true; late = false;
+          clearTimeout(slow);
           if (pending) say("Matching...", true);
-          else if (statusText.textContent.indexOf("Loading") === 0) say("");
+          else if (!loading.hidden) say("");
           return;
         }
-        if (data.failed) { say("The matcher could not load here: " + data.failed + " Run git-into-gsoc start in a terminal instead."); return; }
+        if (data.failed) { fail(data.failed); return; }
         pending = false;
-        say("");
         render(data.result);
+        announce(data.result.organizations.length);
+        if (kept) { kept.result = data.result; store(); }
       };
-      worker.onerror = function (event) {
-        say("The matcher could not load here (" + event.message + "). Run git-into-gsoc start in a terminal instead.");
+      worker.onerror = function (event) { fail(event.message); };
+    }
+    // A matcher that failed is thrown away, so pressing the button again starts a new one.
+    // It used to be kept: offline, or with the CDN blocked, every later press said "Still
+    // loading the matcher" and nothing more happened.
+    function fail(reason) {
+      if (worker) worker.terminate();
+      clearTimeout(slow);
+      worker = null; ready = false; pending = false; asked = 0; late = false;
+      // Only the last line of the reason, which names the error: a missing wheel once put
+      // a 1,272-character Python traceback here, and a worker file that did not load
+      // gave "(undefined)".
+      var why = String(reason || "").trim().split("\\n").pop().slice(0, 160);
+      say("The matcher could not load. Check your connection and press the button to try again, or run git-into-gsoc start in a terminal." + (why ? " (" + why + ")" : ""));
+    }
+    // The status line is read aloud when it changes, and nothing else tells a screen
+    // reader that results appeared further down the page.
+    function announce(found) {
+      say(found ? found + " organization" + (found === 1 ? "" : "s") + " that fit you, listed below." : "No organizations matched those answers.");
+      if (asked) {
+        asked -= 1;
+        // site/track.js counts this; a run with no results is a run that did not finish.
+        if (found) form.dispatchEvent(new Event("gig-results"));
+      }
+    }
+    // The last answers and their results stay in this tab (sessionStorage) and go nowhere
+    // else. Before, a reload cleared all four answers, and coming back from an
+    // organization page lost the results. The results are kept too, so they come back
+    // at once: loading the matcher again took many seconds.
+    var KEPT = "gig-start", kept = null;
+    function store() { try { sessionStorage.setItem(KEPT, JSON.stringify(kept)); } catch (e) {} }
+    function keep() {
+      var level = form.querySelector("[name=experience]:checked");
+      kept = {
+        technologies: form.elements.technologies.value,
+        interests: form.elements.interests.value,
+        hours: form.elements.hours.value,
+        experience: level ? level.value : "",
+        topics: Array.prototype.map.call(form.querySelectorAll("[data-topic][aria-pressed='true']"), function (c) { return c.getAttribute("data-topic"); })
       };
+      store();
+    }
+    function restore() {
+      try { kept = JSON.parse(sessionStorage.getItem(KEPT)); } catch (e) {}
+      if (!kept) return;
+      ["technologies", "interests", "hours"].forEach(function (name) { form.elements[name].value = String(kept[name] || "").slice(0, 200); });
+      Array.prototype.forEach.call(form.querySelectorAll("[name=experience]"), function (r) { r.checked = r.value === kept.experience; });
+      Array.prototype.forEach.call(form.querySelectorAll("[data-topic]"), function (c) {
+        c.setAttribute("aria-pressed", String((kept.topics || []).indexOf(c.getAttribute("data-topic")) !== -1));
+      });
+      try {
+        render(kept.result);
+        announce(kept.result.organizations.length);
+      } catch (e) {
+        // No results were kept (the page was left while the matcher loaded), or a newer
+        // page cannot draw the kept ones: run the answers again.
+        out.hidden = true;
+        run(answers());
+      }
+    }
+    function run(given) {
+      boot();
+      pending = true;
+      say(ready ? "Matching..." : late ? SLOW : "Still loading the matcher; your answers run as soon as it is ready.", true);
+      worker.postMessage(given);
     }
     function answers() {
       var chips = Array.prototype.slice.call(form.querySelectorAll("[data-topic][aria-pressed='true']"))
@@ -850,18 +946,24 @@ START_SCRIPT = """<script>
       ask.appendChild(el("span", "v", '"I know ' + (result.matched_on.skills.join(", ") || "a little programming") + ' and care about ' + (result.matched_on.interests.join(", ") || "open source") + '. Which GSoC organizations fit me, and which beginner issue should I try first?"'));
       term.appendChild(ask);
       out.appendChild(term);
-      out.scrollIntoView({ behavior: "smooth", block: "start" });
+      // No "smooth" here: the stylesheet scrolls smoothly unless the visitor asked for less motion.
+      out.scrollIntoView({ block: "start" });
     }
     form.addEventListener("focusin", boot, { once: true });
     form.addEventListener("pointerdown", boot, { once: true });
-    // The home page asks question one and hands the answer over as #know= (a query
-    // string when it had no JavaScript), so the matcher starts loading before the
-    // visitor reads question two.
-    var known = new URLSearchParams(location.hash.slice(1)).get("know") || new URLSearchParams(location.search).get("know");
+    // The home page asks question one and hands the answer over as #know= (the script in
+    // this page's head turns a ?know= into that), so the matcher starts loading before
+    // the visitor reads question two. A reload of a page that ran answers, or coming
+    // back to it, brings them back with their results. A new visit in the same tab
+    // starts empty: it used to open on the last visit's results.
+    var known = new URLSearchParams(location.hash.slice(1)).get("know");
     if (known) {
       form.elements.technologies.value = known.slice(0, 200);
       boot();
+    } else if (history.state && history.state.ran) {
+      restore();
     }
+    Array.prototype.forEach.call(form.querySelectorAll("[data-q]"), function (q) { q.dispatchEvent(new Event("input")); });
     form.querySelectorAll("[data-topic]").forEach(function (chip) {
       chip.addEventListener("click", function () {
         chip.setAttribute("aria-pressed", chip.getAttribute("aria-pressed") === "true" ? "false" : "true");
@@ -874,10 +976,14 @@ START_SCRIPT = """<script>
         say("Name at least one language or tool, or pick one topic.");
         return;
       }
-      boot();
-      pending = true;
-      say(ready ? "Matching..." : "Still loading the matcher; your answers run as soon as it is ready.", true);
-      worker.postMessage(given);
+      keep();
+      // Marks this entry in the tab's history as one that ran answers, which is what a
+      // reload or the back button checks. It also drops a used #know= from the address,
+      // so coming back restores what was submitted, not the home page's first answer.
+      history.replaceState({ ran: true }, "", location.pathname + location.search);
+      asked += 1;
+      form.dispatchEvent(new Event("gig-run"));
+      run(given);
     });
   })();
 </script>
@@ -905,7 +1011,7 @@ def start_page(year: int, generated: str, *, download_mb: int = DOWNLOAD_MB) -> 
         f"Answer what git-into-gsoc start asks and get three GSoC {year} organizations that "
         "fit you, with the evidence. Runs in your browser; nothing to install."
     )
-    html = _head(title, description, "../", "start/")
+    html = _head(title, description, "../", "start/", before_counter=KEEP_ANSWER_LOCAL)
     html += breadcrumbs([("git into gsoc", SITE_URL), ("Start", f"{SITE_URL}start/")])
     html += f"""  <section class="section start" aria-labelledby="start-title">
     <div class="wrap">

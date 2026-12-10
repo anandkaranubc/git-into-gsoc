@@ -104,7 +104,7 @@
               <button type="button" role="tab" id="tab-unix" aria-selected="false" aria-controls="panel-unix" data-tab="unix" tabindex="-1">macOS, Linux, WSL</button>
               <button type="button" role="tab" id="tab-windows" aria-selected="false" aria-controls="panel-windows" data-tab="windows" tabindex="-1">Windows</button>
             </div>
-            <button class="copy" type="button" data-copy aria-label="Copy the install commands" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M0 3H3V1H11V7H8V10H0ZM2 4V9H6V4ZM5 2V3H8V6H9V2Z"/></svg><span>copy</span></button>
+            <button class="copy" type="button" data-copy aria-label="Copy the install command" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M0 3H3V1H11V7H8V10H0ZM2 4V9H6V4ZM5 2V3H8V6H9V2Z"/></svg><span>copy</span></button>
           </div>
           <div id="panel-web" role="tabpanel" aria-labelledby="tab-web" class="prompt">
             <form class="ask" action="start/" method="get">
@@ -114,11 +114,12 @@
               <p class="c note">Three more questions, then three organizations that fit you. Your answers stay on your computer.</p>
             </form>
           </div>
-<pre id="panel-unix" role="tabpanel" aria-labelledby="tab-unix" tabindex="0" hidden><code class="copyable">curl -fsSL https://raw.githubusercontent.com/anandkaranubc/git-into-gsoc/main/install.sh | bash
-# then, in a new terminal:
+<!-- The copy button takes the install line only. It used to take all three lines: zsh on macOS answered "command not found: #" at the comment, then ran the last line before the install was on the PATH. -->
+<pre id="panel-unix" role="tabpanel" aria-labelledby="tab-unix" tabindex="0" hidden><code class="copyable">curl -fsSL https://raw.githubusercontent.com/anandkaranubc/git-into-gsoc/main/install.sh | bash</code>
+<code><span class="c"># then, in a new terminal:</span>
 git-into-gsoc start</code></pre>
-<pre id="panel-windows" role="tabpanel" aria-labelledby="tab-windows" tabindex="0" hidden><code class="copyable">irm https://raw.githubusercontent.com/anandkaranubc/git-into-gsoc/main/install.ps1 | iex
-# then, in a new PowerShell window:
+<pre id="panel-windows" role="tabpanel" aria-labelledby="tab-windows" tabindex="0" hidden><code class="copyable">irm https://raw.githubusercontent.com/anandkaranubc/git-into-gsoc/main/install.ps1 | iex</code>
+<code><span class="c"># then, in a new PowerShell window:</span>
 git-into-gsoc start</code></pre>
         </div>
 

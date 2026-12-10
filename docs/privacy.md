@@ -47,6 +47,18 @@ When you use git-into-gsoc through an assistant, the assistant sends what you ty
 
 The website at https://gitintogsoc.me/ counts page views with [GoatCounter](https://www.goatcounter.com/), an open source service. For each view it keeps the page, the page that linked to it, the browser's name, the screen size, and the country. It also counts a few clicks by name, such as copying an install command, pressing the start page's button, or opening an organization's ideas page. Nothing you type on the site is sent. It sets no cookies and does not store your IP address, so it cannot follow you from one day to the next. The site works the same with the counter blocked.
 
+The [start page](https://gitintogsoc.me/start/) works out its answer inside your browser. Your four answers are not sent to the project, to GoatCounter, or to anyone else, with one exception. If you answer the home page's first question before that page has finished loading, your browser asks for the start page with that one answer in the address, so GitHub, which hosts the site, receives it in that one request. The start page takes it out of the address before anything is counted. The page keeps your answers, and the organizations it showed you, in the tab's session storage, so a reload or the back button brings them back. Your browser deletes them when you close the tab.
+
+The pages also ask a few other sites for files. Each of those sites sees a normal web request: your IP address, your browser's name, and that you came from gitintogsoc.me. None of them is sent anything you typed.
+
+| Site | What is requested | When |
+|---|---|---|
+| fonts.googleapis.com and fonts.gstatic.com (Google Fonts) | The font the text is set in | On every page |
+| gc.zgo.at | GoatCounter's counting script | On every page |
+| cdn.jsdelivr.net | Pyodide, a build of Python that runs in the browser, and the libraries it needs | On the start page, when you first click or type in the form, or open the page with answers already given |
+| files.pythonhosted.org | Two more Python libraries, from PyPI | On the start page, at the same moment |
+| img.shields.io, cursor.com, and kiro.dev | The pictures on the install buttons | On the [assistants page](assistants.md) |
+
 The video pages under https://gitintogsoc.me/videos/ show a picture of the video, served by the site itself. Nothing loads from YouTube until you press play. Then the page loads YouTube's player from youtube-nocookie.com, YouTube's privacy-enhanced mode, and [Google's privacy policy](https://policies.google.com/privacy) applies to what you watch there, as it would on youtube.com. The site counts that you pressed play or a chapter time, not anything about you.
 
 The film on the home page is served by the site itself, so playing it asks no other site for anything. Its video file loads only when you press play. The site counts that you pressed play, that the film passed its middle, that it reached the end, and whether you opened its transcript.
