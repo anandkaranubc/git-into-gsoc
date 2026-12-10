@@ -104,20 +104,34 @@ GENERIC_PHRASES = (
     "amazing community",
 )
 
-# `(?![(\[:])` keeps Markdown link text out: "[Add type hints to solvers](url)",
-# "[link][1]", and the "[link]: url" that defines it. A checkbox, "[ ]" or "[x]", starts
-# with none of the words. Templates also say what to write ("[Describe deliverables
-# here]"), name a field ("[University Name]"), or ask for a link ("[link to PR]"); a
-# draft holding all three read "No template placeholders left" (audit, 2026-12-09).
-PLACEHOLDER_RE = re.compile(
-    r"\[(?:(?:your|insert|add|name|org|project|date|mentor)"
-    r"|(?:describe|explain|link|list|enter|write|provide|fill in|specify|paste"
-    r"|university|college|email|github|title|time ?zone)\b)[^\]]{0,200}\](?![(\[:])"
-    r"|\[[^\]\n]{1,80}\bhere\](?![(\[:])"
-    r"|<(?:insert|your|add)[^>]*>"
-    r"|\bTODO\b|\bTBD\b|\bXXX\b|lorem ipsum|\{\{[^}]+\}\}",
-    re.IGNORECASE,
+# A bracket left in from a template, which says what to write ("[Describe deliverables
+# here]", "[link to PR]") or names a field to fill in ("[University Name]", "[Email]").
+# A draft holding those three read "No template placeholders left" (audit, 2026-12-09).
+# It has to stand alone as prose: not `d[title]` or `[list(range(3))]` in code, not a
+# link's text ("[Add type hints to solvers](url)", "[link][1]", "[link]: url"), not a
+# footnote, a checkbox, a citation, or a key ("[Enter]"). A first, wider pattern called
+# each of those a placeholder, which fails a newcomer's draft (review, 2026-12-10).
+_FIELD = (
+    r"name|title|e-?mail|university|college|institution|date|link|url|number|username|"
+    r"address|phone|time ?zone|country"
 )
+PLACEHOLDER_RE = re.compile(
+    r"(?<![\w\[\])!])\[(?!\[)(?:"
+    # An instruction: a verb that asks for text, then what to write.
+    r"(?i:your|insert|add|describe|explain|specify|summari[sz]e|fill in|paste|replace)"
+    r"\s[^\[\]\n]{1,200}"
+    # A verb with other uses ("[Enter key]", "[List of figures]") needs "your", "a", "to".
+    r"|(?i:enter|link|list|name|write|provide|give|include)\s+(?i:your|an?|the|to|here)\b"
+    r"[^\[\]\n]{0,200}"
+    r"|(?i:todo|tbd|e\.g\.)[^\[\]\n]{0,200}"
+    # A field: up to three capitalised words and a field noun, or a field word alone.
+    rf"|(?:[A-Z][\w'&-]*(?:\s*/\s*|\s+)){{0,3}}(?i:{_FIELD})"
+    r"|(?i:org|organi[sz]ation|project|mentor)"
+    r")\](?![(\[:\]])"
+    r"|<(?i:insert|your|add|describe|explain|specify|write)\b[^<>\n]{0,200}>"
+    r"|(?i:\bTODO\b|\bTBD\b|\bXXX\b|lorem ipsum)|\{\{[^}\n]{1,200}\}\}"
+)
+_CODE_RE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
 BUZZWORDS = (
     "revolutioni",
     "groundbreaking",
@@ -251,7 +265,10 @@ def buzzwords(text: str) -> list[str]:
 
 
 def placeholders(text: str) -> list[str]:
-    return list(dict.fromkeys(m.group(0) for m in PLACEHOLDER_RE.finditer(text)))
+    """Template placeholders left in a draft, each once. Code is not read: a list or an
+    index there is not a blank to fill in."""
+    prose = _CODE_RE.sub(" ", text)
+    return list(dict.fromkeys(m.group(0) for m in PLACEHOLDER_RE.finditer(prose)))
 
 
 def _shingles(text: str, size: int = 8) -> set[tuple[str, ...]]:

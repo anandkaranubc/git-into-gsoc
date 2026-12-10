@@ -181,12 +181,12 @@ git-into-gsoc progress note --value "Next: read the contribution guide."
 |---|---|---|
 | `summary` (default) | none | The phases as a checklist with the next one marked, your shortlist, tracked repositories and issues, how recent your weekly notes are, and your five newest notes |
 | `complete_phase` | `--phase NAME` | Mark a phase complete. Names: `learn`, `discover`, `evaluate`, `orient`, `community`, `find_issues`, `contribute`, `iterate`, `proposal`, `track` |
-| `shortlist_org` | `--value "NAME"` | Save an organization name |
+| `shortlist_org` | `--value "NAME"` | Save an organization name. A name with a double quote, `$`, a backtick, a backslash, `;`, `<`, `>`, or a line break is refused, because saved names are printed inside the commands `next` suggests |
 | `track_repo` | `--value OWNER/REPO` | Save a repository as `owner/repo`, once whatever the spelling. A project link on GitLab or another host is saved as it is; an issue link is refused, use `track_issue`. `next` lists new beginner issues in a GitLab project, as it does for a shortlisted organization whose code is on GitLab |
 | `track_issue` | `--value URL` | Save an issue or pull request as one GitHub link; `owner/repo#123` works too. An issue link on GitLab or another host is saved as it is; `next` re-checks a GitLab issue through GitLab's public API, reports when its availability changed, and lists others without re-checking them |
 | `note` | `--value "TEXT"` | Append a note of up to 2,000 characters |
 
-`-v` is short for `--value`. Saving actions print `Saved.` and the summary; with `--output json`, a saving action prints the whole saved state. A value that is not a repository or an issue is refused rather than saved. See [keep track of your progress](guide/08-track-progress.md).
+`-v` is short for `--value`. Saving actions print `Saved.` and the summary; with `--output json`, a saving action prints the whole saved state. A value that is not a repository or an issue is refused rather than saved, and so is a link that holds a space, a quote, `$`, a backtick, a backslash, `;`, `|`, `<`, `>`, a bracket `(` or `)`, `!`, or `&` before its query; the error names the character. See [keep track of your progress](guide/08-track-progress.md).
 
 ## Setup and maintenance
 

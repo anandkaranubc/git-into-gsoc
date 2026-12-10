@@ -312,9 +312,9 @@ def test_placeholders_that_say_what_to_write_are_found() -> None:
 
     left = ["[Describe deliverables here]", "[University Name]", "[link to PR]"]
     assert placeholders("## Deliverables\n" + "\n".join(left)) == left
-    assert placeholders("[Add timeline here] and [Title of your proposal]") == [
+    assert placeholders("[Add timeline here] and [Proposal Title]") == [
         "[Add timeline here]",
-        "[Title of your proposal]",
+        "[Proposal Title]",
     ]
     # Links, reference links and their definitions, checkboxes, and citations are not.
     fine = (
@@ -324,3 +324,51 @@ def test_placeholders_that_say_what_to_write_are_found() -> None:
     )
     assert placeholders(fine) == []
     assert placeholders("[your" * 50_000) == []  # an unclosed run is read once
+
+
+_LEFT_IN = (
+    "[Describe deliverables here]",
+    "[link to PR]",
+    "[Your name]",
+    "[Full Name]",
+    "[University Name]",
+    "[Proposal Title]",
+    "[Phone number]",
+    "[GitHub username]",
+    "[Country / Timezone]",
+    "[Email]",
+    "[date]",
+    "[e.g. 175 hours]",
+    "[Enter your GitHub handle]",
+    "[TODO]",
+    "<Describe the project>",
+    "<insert link>",
+)
+_NOT_PLACEHOLDERS = (
+    "```python\nxs = [list(range(3))]\nd[title] = 1\nargs = [email]\n```",
+    "use `row[title]` and `cfg[github][token]`, then arr[project] and items[link.href]",
+    "press [Enter] to continue, or the [Enter key]",
+    "see the [List of figures] and the [list comprehension support] idea",
+    "the [write barrier] in the collector, a [Provide feedback loop] feature",
+    "they wrote 'recieve' [sic] in [1], [2,3] and [Smith 2020]; noted[^1] and [^link]",
+    "- [ ] write tests\n- [x] read the guide\n[WIP] Title of my proposal",
+    "[Add type hints to solvers](https://example.org/1) and [link to the PR][1]",
+    "[link]: https://example.org\n[github]: https://github.com/me\n[Describe]: the module",
+    "![project diagram](a.png) and [[Project ideas]] on the wiki",
+    "[Name withheld], [Mentor: Ann Lee], [Project phase 1], [Title IX], [Optional]",
+    "[Week 1] set up; [May 26 - June 1] bonding; [UTC+5:30]; [see here] for [more here]",
+    "The parser [described in section 2] handles [email headers] and [github actions]",
+)
+
+
+def test_a_placeholder_is_an_instruction_or_a_field_standing_alone() -> None:
+    """The wider pattern called code and ordinary brackets placeholders, a "fail" for a
+    newcomer's draft: `[list(range(3))]`, `d[title]`, `[email]` in a code block, the key
+    "[Enter]", "[List of figures]" (review, 2026-12-10)."""
+    from git_into_gsoc.proposal import placeholders
+
+    for left in _LEFT_IN:
+        assert placeholders(f"My plan: {left} and more.") == [left], left
+    for text in _NOT_PLACEHOLDERS:
+        assert placeholders(text) == [], text
+    assert placeholders("[your" * 50_000 + "<insert" * 50_000 + "`" * 50_000) == []
