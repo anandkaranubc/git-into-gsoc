@@ -33,8 +33,69 @@ _ISSUE_REF_RE = re.compile(
     re.I,
 )
 _ITEM_RE = re.compile(r"^[^\S\n]*[-*]\s*\[([ xX])\]\s*(.+)$", re.M)
-_MD_LINK_RE = re.compile(r"!?\[([^\]]*)\]\([^)]*\)")
-_MD_EMPHASIS_RE = re.compile(r"(?<![\w*])(\*\*|__|\*|_)(?=\S)(.+?)(?<=\S)\1(?![\w*])")
+# A link stops at the next "[" and emphasis within 300 characters: read to the end of
+# the line from every opener, a checklist item of 65,536 "[" took 10 seconds (audit,
+# 2026-12-09). An item is shown cut to 90 characters.
+_MD_LINK_RE = re.compile(r"!?\[([^\[\]]*)\]\([^)\[]*\)")
+_MD_EMPHASIS_RE = re.compile(r"(?<![\w*])(\*\*|__|\*|_)(?=\S)(.{1,300}?)(?<=\S)\1(?![\w*])")
+# The line above a run of checkboxes that makes them options to pick from, not steps to
+# finish: "What is this PR:", "## Type of change", "Please delete options that are not
+# relevant", "(check one)". Not "tick all that apply": a common template says it above its
+# real checklist. Nor "check one more time that:", which asks for every box.
+_OPTIONS_LEAD_RE = re.compile(
+    r"\b(?:types?|kinds?|categor(?:y|ies)|nature) of (?:th(?:e|is) |your )?"
+    r"(?:changes?|pr|pull request|contribution|patch)\b|"
+    r"\bwhat (?:kind|type|sort) of (?:changes?|pr|pull request|contribution|patch)\b|"
+    # "What does this PR change?" asks what it holds, and "Tests", "Changelog" under it
+    # are a checklist: one ticked box silenced the rest (review, 2026-12-10).
+    r"\bwhat (?:is|does) this (?:pr|pull request|change|patch)\b"
+    r"(?!\s+(?:change|include|add|contain|touch)s?\b)|"
+    r"\b(?:choose|select|pick|tick|check|mark) (?:only |at least |exactly )?one\b"
+    r"(?=\s*(?:of\b|option|box|[:).]|$))|"
+    r"\boptions that are not relevant\b",
+    re.I,
+)
+# A lead-in that asks for every box, whatever else it says.
+_CHECKLIST_LEAD_RE = re.compile(r"check ?list|to ?do\b|requirement|before you|make sure", re.I)
+# An item that states something done or owed, not an option to pick: "I have added
+# tests", "All tests are passing", "This change requires a documentation update".
+_STATEMENT_ITEM_RE = re.compile(
+    r"\b(?:i|i've|i'm|we|we've|my|our|it's|its)\b|"
+    r"\b(?:must|should|shall|needs?|requires?|required|ensure[sd]?|make sure|have|has|had|is|are|"
+    r"was|were|been|pass(?:es|ing)?|added|updated|tested|reviewed|signed|followed|ran|read)\b",
+    re.I,
+)
+
+
+def _is_comment_line(line: str) -> bool:
+    """A line that is one whole HTML comment, such as a template's hint above its boxes.
+    Read one line at a time, it never needs to span lines; a regex for it was flagged by
+    CodeQL as an HTML filter that misses comments with newlines (review, 2026-12-10)."""
+    text = line.strip()
+    return text.startswith("<!--") and text[4:].endswith("-->")
+
+
+def _is_choice(lead: str, run: list[tuple[bool, str]]) -> bool:
+    """True when a run of checkboxes is a set of options and one of them is ticked.
+
+    Only then are its unticked boxes not missing work. Everything must agree: `lead`,
+    the line directly above the run, asks for a choice and holds nothing after a colon
+    ("Type of change: bug fix" is an answer, not a question); and every item is short
+    and names an option. A first version looked for the question in the three lines
+    above, and silenced real checklists: under "## What does this PR do?" and one line
+    of description, "I have added tests" and "I have updated the changelog" were not
+    reported (review, 2026-12-10). When unsure, the items are reported.
+    """
+    text = re.sub(r"^[\s#>*_-]+|[\s*_]+$", "", lead)
+    return bool(
+        any(ticked for ticked, _ in run)
+        and _OPTIONS_LEAD_RE.search(text)
+        and not _CHECKLIST_LEAD_RE.search(text)
+        and not re.search(r":\s*\S", text)
+        and all(len(item.split()) <= 20 and not _STATEMENT_ITEM_RE.search(item) for _, item in run)
+    )
+
+
 _AI_MENTION_RE = re.compile(
     r"\b(?:ai|llm|chatgpt|copilot|claude|gemini|cursor|assisted-by|generated)\b", re.I
 )
@@ -72,9 +133,27 @@ def unticked_items(body: str) -> list[str]:
 
     Templates sometimes offer exclusive options ("*either* no AI was used" /
     "*or* AI use is disclosed below"). Ticking one option settles the group; a
-    group with none ticked is reported once, by its first option.
+    group with none ticked is reported once, by its first option. Checkboxes on
+    adjacent lines directly under a line that asks for a choice ("What is this PR:")
+    are options too, when one is ticked: with "Addition of a new feature" ticked,
+    "Bug fix" and "Other" were reported as unticked (audit, 2026-12-09).
     """
-    items = [(mark != " ", _plain(text)) for mark, text in _ITEM_RE.findall(body)]
+    items: list[tuple[bool, str]] = []
+    lead = ""  # the last line of text above the run of checkboxes being read
+    run: list[tuple[bool, str]] | None = None
+    for line in [*body.splitlines(), ""]:
+        item = _ITEM_RE.match(line)
+        if item:
+            run = [] if run is None else run
+            run.append((item.group(1) != " ", _plain(item.group(2))))
+            continue
+        if run is not None:
+            # A blank line ends the run, so a checklist below a set of options, with no
+            # line of its own above it, is never taken for more options.
+            items += [] if _is_choice(lead, run) else run
+            run, lead = None, ""
+        if line.strip() and not _is_comment_line(line):
+            lead = line.strip()[:300]
     unticked: list[str] = []
     i = 0
     while i < len(items):
