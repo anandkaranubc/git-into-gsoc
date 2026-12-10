@@ -189,6 +189,16 @@ def test_plan_page_labels_estimates_and_is_linked_from_every_page(tmp_path: Path
         assert f'gsoc-{PLAN_YEAR}/"' in html.read_text(encoding="utf-8")
 
 
+def test_plan_page_calls_published_dates_official(tmp_path: Path) -> None:
+    # Google published 2027 on 2026-12-09 and the live page said "Google has not
+    # published the dates yet" over an "Estimated dates" table.
+    build(tmp_path)
+    page = (tmp_path / PLAN_PATH / "index.html").read_text(encoding="utf-8")
+    assert "These are the dates Google published." in page
+    assert "<td>Program Announce Date</td><td>9 Dec 2026</td>" in page
+    assert "stimate" not in page
+
+
 def test_an_organization_page_quotes_its_ai_rules_escaped(tmp_path: Path) -> None:
     # A maintainer asked "is your page right?" must see what applicants are told.
     data = tmp_path / "data"
