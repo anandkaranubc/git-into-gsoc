@@ -2688,12 +2688,6 @@ class GSoCToolkit:
                 texts[key] = future.result() or ""
             for path, future in wf_futures.items():
                 workflow_texts[path] = future.result() or ""
-        if self.github.refused is not None:
-            # Each read above answers "nothing" when it fails. With the request limit
-            # used up and the repository itself in the cache, `orient` printed an empty
-            # sheet and exited 0: "Languages: unknown", no rows, and a footer saying
-            # every row names a real file (audit, 2026-12-09).
-            raise self.github.refused
         found["test_dirs"] = ci_test_dirs_first(found.get("test_dirs") or [], workflow_texts)
 
         merged = [p for p in pulls if p.get("merged_at") and not is_bot(p.get("user"))]
@@ -2701,6 +2695,13 @@ class GSoCToolkit:
         if merged and (merged[0].get("head") or {}).get("sha"):
             check_names = self.github.check_run_names(owner, repo, str(merged[0]["head"]["sha"]))
         example = self._example_outsider_pr(owner, repo, merged)
+        if self.github.refused is not None:
+            # Each read above answers "nothing" when it fails. With the request limit
+            # used up and the repository itself in the cache, `orient` printed an empty
+            # sheet and exited 0: "Languages: unknown", no rows, and a footer saying
+            # every row names a real file (audit, 2026-12-09). A 502, a blocked
+            # repository and a dropped connection did the same (review, 2026-12-10).
+            raise self.github.refused
 
         points = entry_points(
             entries, pyproject=texts.get("pyproject"), package_json=texts.get("package_json")

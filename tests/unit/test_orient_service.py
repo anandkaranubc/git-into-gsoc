@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+import pytest
 import respx
 from typer.testing import CliRunner
 
@@ -397,3 +398,77 @@ def test_orient_stops_when_github_refuses_the_token() -> None:
     with pytest.raises(HttpError) as refused:
         GSoCToolkit().orient_repo("acme/lib")
     assert refused.value.status_code == 401
+
+
+_READS = ("git/trees/main", "languages", "commits", "rules/branches/main")
+_NO_ANSWER = {
+    "a server error": {"return_value": httpx.Response(502)},
+    "a blocked repository": {
+        "return_value": httpx.Response(403, json={"message": "Repository access blocked"})
+    },
+    "a dropped connection": {"side_effect": httpx.ConnectError("connection reset")},
+}
+
+
+@pytest.mark.parametrize("failure", list(_NO_ANSWER))
+@respx.mock
+def test_orient_stops_when_its_reads_get_no_answer(failure: str) -> None:
+    """Only the request limit and a refused token stopped `orient` at first. With the
+    repository in the cache, a 502 from each read, a blocked repository (403), or a
+    dropped connection still printed "Languages: unknown" over an empty code map and
+    exited 0 (review, 2026-12-10)."""
+    from git_into_gsoc.errors import HttpError
+
+    _mock_repo(respx)
+    for read in _READS:
+        respx.get(f"{API}/{read}").mock(**_NO_ANSWER[failure])
+    with pytest.raises(HttpError):
+        GSoCToolkit().orient_repo("acme/lib")
+    result = runner.invoke(app, ["orient", "acme/lib"])
+    assert result.exit_code == 1 and "Code map" not in result.output, result.output
+
+
+@pytest.mark.parametrize("read", ["languages", "community/profile", "commits/deadbeef/check-runs"])
+@respx.mock
+def test_one_read_without_an_answer_stops_orient(read: str) -> None:
+    # The docs say no sheet is printed with rows missing: that holds for the reads made
+    # after the files are read too (the community profile, the checks on a merged PR).
+    from git_into_gsoc.errors import HttpError
+
+    _mock_repo(respx)
+    respx.get(f"{API}/{read}").mock(return_value=httpx.Response(502))
+    with pytest.raises(HttpError) as stopped:
+        GSoCToolkit().orient_repo("acme/lib")
+    assert stopped.value.status_code == 502
+
+
+@respx.mock
+def test_the_request_limit_is_the_error_shown_when_reads_fail_differently() -> None:
+    from conftest import rate_limited
+    from git_into_gsoc.errors import RateLimitError
+
+    _mock_repo(respx)
+    respx.get(f"{API}/git/trees/main").mock(return_value=httpx.Response(502))
+    respx.get(f"{API}/languages").mock(return_value=rate_limited())
+    with pytest.raises(RateLimitError):
+        GSoCToolkit().orient_repo("acme/lib")
+
+
+@respx.mock
+def test_orient_prints_the_sheet_when_the_answer_is_not_there() -> None:
+    # 404 and 409 are answers: no such file or list, and a repository with no commits.
+    # So is 403 on branch rules: a token that may not read rulesets.
+    _mock_repo(respx)
+    respx.get(f"{API}/git/trees/main").mock(return_value=httpx.Response(409, json={}))
+    respx.get(f"{API}/commits").mock(return_value=httpx.Response(409, json={}))
+    respx.get(f"{API}/languages").mock(return_value=httpx.Response(404, json={}))
+    respx.get(f"{API}/community/profile").mock(return_value=httpx.Response(404, json={}))
+    respx.get(f"{API}/commits/deadbeef/check-runs").mock(return_value=httpx.Response(404))
+    respx.get(f"{API}/rules/branches/main").mock(
+        return_value=httpx.Response(
+            403, json={"message": "Resource not accessible by personal access token"}
+        )
+    )
+    data = GSoCToolkit().orient_repo("acme/lib")
+    assert data["code_map"] == [] and data["languages"] == []
+    assert data["maintainers"]["commits_90d"] == 0

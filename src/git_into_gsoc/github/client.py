@@ -160,13 +160,20 @@ class GitHubClient:
         # Set when a timeline read hit the request limit, so a list of issues marked
         # "unknown" can say why instead of failing quietly.
         self.rate_limited: RateLimitError | None = None
-        # Set when a read that answers "nothing" on failure was refused outright: the
-        # request limit, or a token GitHub rejects. `orient` raises it, because a sheet
-        # built from such reads is empty and looks like an empty repository.
+        # Set when a read that answers "nothing" on failure got no answer: the request
+        # limit, a token GitHub rejects, a server error, a blocked repository, a dropped
+        # connection. `orient` raises it, because a sheet built from such reads is empty
+        # and looks like an empty repository. A 404 is an answer ("not there"), and so is
+        # the 409 GitHub gives for a repository with no commits.
         self.refused: HttpError | None = None
 
-    def _note_refused(self, err: HttpError) -> None:
-        if isinstance(err, RateLimitError) or err.status_code == 401:
+    def _note_refused(self, err: HttpError, *, also_an_answer: tuple[int, ...] = ()) -> None:
+        limited = isinstance(err, RateLimitError)
+        answered = isinstance(err, NotFoundError) or err.status_code in (404, 409, *also_an_answer)
+        if answered and not limited:
+            return
+        # With several reads failing, the limit is the clearest thing to say.
+        if self.refused is None or limited:
             self.refused = err
 
     def _headers(self) -> dict[str, str]:
@@ -474,7 +481,8 @@ class GitHubClient:
             data = self._api(f"repos/{owner}/{repo}/community/profile")
         except NotFoundError:
             return {}
-        except HttpError:
+        except HttpError as err:
+            self._note_refused(err)
             return None
         return data if isinstance(data, dict) else {}
 
@@ -528,7 +536,8 @@ class GitHubClient:
                 params={"per_page": 100},
                 ttl=self.settings.archive_ttl_seconds,
             )
-        except HttpError:
+        except HttpError as err:
+            self._note_refused(err)
             return None
         if not isinstance(data, list):
             return None
@@ -1179,7 +1188,8 @@ class GitHubClient:
                 params={"per_page": 100},
                 ttl=604800,
             )
-        except HttpError:
+        except HttpError as err:
+            self._note_refused(err)
             return []
         return data if isinstance(data, list) else []
 
@@ -1279,7 +1289,9 @@ class GitHubClient:
         try:
             data = self._api(f"repos/{owner}/{repo}/rules/branches/{quote(branch, safe='')}")
         except HttpError as err:
-            self._note_refused(err)
+            # A token that may not read rulesets gets 403 "Resource not accessible": no
+            # rulesets found, as above, and no reason to stop `orient`.
+            self._note_refused(err, also_an_answer=(403,))
             return []
         return [r for r in data if isinstance(r, dict)] if isinstance(data, list) else []
 
@@ -1296,8 +1308,8 @@ class GitHubClient:
                 names.extend(
                     str(r.get("name")) for r in runs.get("check_runs") or [] if r.get("name")
                 )
-        except HttpError:
-            pass
+        except HttpError as err:
+            self._note_refused(err)
         try:
             status = self._api(
                 f"repos/{owner}/{repo}/commits/{quote(ref, safe='')}/status", ttl=604800
@@ -1306,8 +1318,8 @@ class GitHubClient:
                 names.extend(
                     str(s.get("context")) for s in status.get("statuses") or [] if s.get("context")
                 )
-        except HttpError:
-            pass
+        except HttpError as err:
+            self._note_refused(err)
         return list(dict.fromkeys(names))
 
     def search_code(self, query: str, *, per_page: int = 10) -> list[dict[str, Any]]:
