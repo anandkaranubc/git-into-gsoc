@@ -50,6 +50,9 @@ body {
   line-height: 1.55;
   font-feature-settings: "ss01", "cv05";
   caret-color: var(--cursor);
+  /* A long command or web address in a sentence breaks where it must. Without this, seven
+     guide pages were wider than a 375 px phone and scrolled sideways. */
+  overflow-wrap: break-word;
 }
 ::selection { background: var(--accent); color: var(--gig-paper); }
 .hero ::selection, .term ::selection, .footer ::selection { background: var(--gig-open); color: var(--gig-ink); }
@@ -57,6 +60,11 @@ body {
 a { color: var(--accent-text); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 a:hover { text-decoration-thickness: 2.5px; }
 :focus-visible { outline: 3px solid var(--cursor); outline-offset: 3px; }
+/* These surfaces are ink in both themes. In the light theme the ring was ink too, so focus on a
+   footer link, a hero tab, "git in" or a copy button showed nothing. The brand page's paper
+   tiles are the same case the other way round in the dark theme. */
+.hero, .term, .footer, .player, .gallery li.dark { --cursor: var(--gig-open); }
+.gallery li.light { --cursor: var(--gig-ink); }
 .skip { position: absolute; left: var(--gutter); top: -100px; z-index: 10; background: var(--gig-open); color: var(--gig-ink); padding: 8px 14px; font-weight: 600; text-decoration: none; }
 .skip:focus { top: 12px; }
 
@@ -129,6 +137,13 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
   .nav-links { gap: 12px; font-size: 0.95rem; }
 }
 @media (max-width: 460px) { .nav-links .optional { display: none; } }
+/* The links needed 352 px, so every page scrolled sideways on a 360 px phone and at 320 px
+   (a small phone, or a laptop zoomed to 400%). Tighter here, and they wrap when that is not enough. */
+@media (max-width: 380px) {
+  .nav { gap: 8px; }
+  .nav-links { gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .nav-links .cta a, .theme-toggle { padding-inline: 10px; }
+}
 
 /* --- hero: a dark room, the door, and you ----------------------------------------- */
 .hero {
@@ -212,6 +227,8 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 .term-bar .dots i:first-child { background: var(--gig-open); }
 .term pre { margin: 0; padding: 18px 20px 20px; overflow-x: auto; line-height: 1.6; font-size: 0.95rem; tab-size: 2; scrollbar-color: var(--gig-ink-3) var(--gig-ink); }
 .term pre + pre { padding-top: 0; font-size: 0.85rem; }
+/* drawn inside: the terminal clips what leaves it, so the usual ring around a focused block was cut off whole */
+.term pre:focus-visible { outline-offset: -3px; }
 .term pre.out { font-size: 0.8rem; line-height: 1.5; }
 .term .ln { display: block; }
 .term b { font-weight: 600; }
@@ -439,8 +456,10 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 }
 .chip small { color: var(--fg-2); font-size: 0.8em; }
 .chip:hover { border-color: var(--fg); }
-.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--gig-paper); }
-.chip[aria-pressed="true"] small { color: var(--gig-paper); }
+/* paper on merge is 4.04:1, which the brand kit keeps for large text; a chip's text is small, so the
+   chosen chip uses the text pairs: paper on merge-deep in light, ink on merge-soft in dark */
+.chip[aria-pressed="true"] { background: var(--accent-text); border-color: var(--accent-text); color: var(--bg); }
+.chip[aria-pressed="true"] small { color: var(--bg); }
 .filters .fine { margin: 0; color: var(--fg-2); font-size: 0.9rem; }
 
 /* the wall of doors: one tile per organization, in lanes by its first category, brighter the
@@ -518,6 +537,8 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 .questions .level { display: flex; gap: 8px; align-items: baseline; font-weight: 400; max-width: none; }
 .questions .level b { font-weight: 600; }
 .questions .actions { display: grid; gap: 10px; grid-column: 2; }
+/* "Show organizations that fit me" on one line is wider than its column on a 360 px phone */
+.questions .go { white-space: normal; }
 .results { margin-top: clamp(32px, 5vw, 56px); }
 .results h2 { font-size: 1.3rem; margin: 0 0 16px; }
 .results h2.pixel { font-size: var(--px-2); }
