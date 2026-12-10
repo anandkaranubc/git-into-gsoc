@@ -6,7 +6,8 @@ import sys
 
 
 def main() -> None:
-    if len(sys.argv) > 1 and sys.argv[1] == "mcp":
+    # Only the bare command: `mcp --help` started the server and printed no help.
+    if sys.argv[1:] == ["mcp"]:
         from git_into_gsoc.mcp_server import main as mcp_main
 
         mcp_main()

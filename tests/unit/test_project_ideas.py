@@ -1725,3 +1725,240 @@ def test_ai_rules_typed_with_a_curly_apostrophe_are_found() -> None:
     curly = "We won\u2019t be allowing the use of LLMs for this program."
     assert ai_policy_sentences(curly) == [curly]
     assert ai_policy_sentences("Please don\u2019t use Copilot when writing code for us.")
+
+
+def test_ideas_written_as_bold_list_items_under_one_heading_are_read() -> None:
+    """GCC keeps its ideas as list items under "## Selected Project Ideas", each opening
+    with a bold name. Read by headings the page was an index, so `ideas GCC` opened a
+    manual it links to and listed "Known issues" and "Troubleshooting" (audit, 2026-12-09)."""
+    url = "https://gcc.gnu.org/wiki/SummerOfCode"
+    doc = extract_ideas(to_lines(_read("bold_lead_list.html"), base_url=url), source_url=url)
+    assert doc.layout == "headings"
+    assert [i.title for i in doc.ideas] == [
+        "Rust Front-End",
+        "Extend the static analysis pass",
+        "Ada - Compile-time data-race detection and global variable analysis",
+        "Enhance OpenACC support",
+        "Fortran - run-time argument checking",
+    ]
+    by_title = {i.title: i for i in doc.ideas}
+    analyzer = by_title["Extend the static analysis pass"]
+    # "**likely to be hard**" names no field, so it sets none: only a statement counts.
+    assert (analyzer.size, analyzer.hours, analyzer.difficulty) == ("medium", 175, None)
+    ada = by_title["Ada - Compile-time data-race detection and global variable analysis"]
+    # "**Medium difficulty** project" is the idea's difficulty, not a sixth idea.
+    assert (ada.size, ada.difficulty) == ("medium", "medium")
+    assert ada.mentors == ["Tucker Taft", "Richard Wai"]
+    assert ada.confidence == "high"
+    assert by_title["Fortran - run-time argument checking"].difficulty == "medium"
+    assert doc.fallback_ideas == []
+
+
+def test_two_bold_list_items_or_a_page_with_real_headings_are_left_alone() -> None:
+    # Two bold items under "Ideas" may be emphasis; three is the floor.
+    few = ["## Ideas", "- **Alpha** text", "- **Beta** text", "See https://example.org/a"]
+    assert extract_ideas(few, source_url="https://example.org").ideas == []
+    # Ideas with their own headings and fields win, bold items under them or not.
+    page = ["## Ideas"]
+    for name in ("One", "Two", "Three"):
+        page += [f"### Idea {name}", "- **Goal** build it", "Mentors: Ann Lee", "Size: 175 hours"]
+    doc = extract_ideas(page, source_url="https://example.org")
+    assert [i.title for i in doc.ideas] == ["Idea One", "Idea Two", "Idea Three"]
+
+
+def test_hostile_wiki_fields_mentor_lists_and_long_lines_are_read_in_linear_time() -> None:
+    import time
+
+    from git_into_gsoc.gsoc.project_ideas import _assign, _sub_pages, wiki_template_ideas
+    from git_into_gsoc.models import ProjectIdea
+
+    # On main these took 90, 11 and 20 seconds: a template field of 100,000 "[", a
+    # mentors field of 16,000 short lines, and a line of 100,000 spaces above a link
+    # named "ideas" (audit, 2026-12-09). The bound is loose for a slow CI machine.
+    start = time.perf_counter()
+    field = "[" * 100_000
+    ideas = wiki_template_ideas("{{GSoC idea|title=T|summary=" + field + "}}", source_url="u")
+    assert [i.title for i in ideas] == ["T"]
+    idea = ProjectIdea(title="x", source_url="u")
+    _assign(idea, "mentors", "Ann Lee,\n" * 16_000)
+    assert idea.mentors == ["Ann Lee"]
+    _sub_pages(["x" + " " * 100_000 + "y", "- ideas (https://example.org/ideas)"])
+    assert time.perf_counter() - start < 2
+    # What the wiki patterns read is unchanged.
+    wikitext = (
+        "{{GSoC idea|title=[[Routing|Better routing]]"
+        "|mentors=[[User:Ann|Ann Lee]], [https://example.org/bob Bob Roe]}}"
+    )
+    (routing,) = wiki_template_ideas(wikitext, source_url="u")
+    assert (routing.title, routing.mentors) == ("Better routing", ["Ann Lee", "Bob Roe"])
+
+
+_LINKS = (
+    "[2026 list](https://example.org/gsoc/2026-ideas) [board](https://example.org/gsoc/board) "
+    "[more](https://example.org/gsoc/more-ideas)"
+)
+_MENUS = {
+    "years that link to each year's page": [
+        "# Summer of Code",
+        "## Ideas",
+        "- **2026**: [ideas for 2026](https://example.org/wiki/GSoC-2026-ideas)",
+        "- **2025**: [ideas for 2025](https://example.org/wiki/GSoC-2025-ideas)",
+        "- **2024**: [ideas for 2024](https://example.org/wiki/GSoC-2024-ideas)",
+        "- **2023**: [ideas for 2023](https://example.org/wiki/GSoC-2023-ideas)",
+    ],
+    "bold links to each area's page": [
+        "# GSoC",
+        "## Project Ideas",
+        "- **[Kernel](https://example.org/gsoc/kernel-ideas)**: the scheduler and its drivers",
+        "- **[Userland](https://example.org/gsoc/userland-ideas)**: the tools people run",
+        "- **[Docs](https://example.org/gsoc/docs-ideas)**: the manuals and the site",
+        "- **[Web](https://example.org/gsoc/web-ideas)**: the project site and its search",
+    ],
+    "steps for proposing your own": [
+        "# GSoC",
+        f"Our ideas: {_LINKS}",
+        "## Proposing your own ideas",
+        "- **Talk to us first** on the mailing list, before you write anything down.",
+        "- **Write a short abstract** of one page that says what you would build.",
+        "- **Open an issue** with the plan and the size you have in mind, 175 hours or 350.",
+        "- **Wait for feedback** from a mentor before applying on the site.",
+    ],
+    "projects from earlier years": [
+        "# GSoC",
+        f"This year: {_LINKS}",
+        "## Ideas from previous years",
+        "- **Faster tokenizer** (2024, 175 hours, completed by Ann Lee with two mentors)",
+        "- **New website** (2023, 350 hours, completed by Bob Roe with one mentor)",
+        "- **Plugin API** (2022, 175 hours, completed by Cy Poe with two mentors)",
+    ],
+    "a legend of project sizes": [
+        "# GSoC",
+        "## Project ideas",
+        "Projects come in three sizes:",
+        "- **Small** projects take 90 hours and suit a first contribution to the code.",
+        "- **Medium** projects take 175 hours and are what most contributors choose.",
+        "- **Large** projects take 350 hours and need a mentor to agree first.",
+        f"Find them on {_LINKS}.",
+    ],
+    "the mentors to ask": [
+        "# GSoC",
+        "## Ideas",
+        "Ask these people for ideas:",
+        "- **Ann Lee** (kernel)",
+        "- **Bob Roe** (docs)",
+        "- **Cy Poe** (web)",
+        _LINKS,
+    ],
+    "bold words beside real idea headings that link out": [
+        "## Ideas",
+        "- **Alpha** thing",
+        "- **Beta** thing",
+        "- **Gamma** thing",
+        "### Real idea one",
+        "See [issue](https://github.com/foo/a/issues/1)",
+        "### Real idea two",
+        "See [issue](https://github.com/foo/a/issues/2)",
+        "### Real idea three",
+        "See [issue](https://github.com/foo/a/issues/3)",
+    ],
+}
+
+
+def test_a_menu_of_bold_items_under_an_ideas_heading_is_not_a_list_of_ideas() -> None:
+    """The first rule for GCC's bold list read any three bold items under a heading with
+    "ideas" in it. Each of these pages is an index on main; read as ideas it was no longer
+    followed, and its years, areas, steps, sizes and mentors were the ideas (review,
+    2026-12-10)."""
+    for what, lines in _MENUS.items():
+        doc = extract_ideas(lines, source_url="https://example.org/gsoc")
+        assert (doc.layout, doc.ideas) == ("index", []), what
+        assert doc.sub_pages, what
+    html = (
+        "<html><body><h1>GSoC</h1><h2>{head}</h2><ul>"
+        '<li>{open}<a href="/gsoc/kernel-ideas">{b}Kernel ideas{e}</a>{close} the scheduler and '
+        "its drivers, 175 hours</li>"
+        '<li>{open}<a href="/gsoc/userland-ideas">{b}Userland ideas{e}</a>{close} the tools '
+        "people run, 175 hours</li>"
+        '<li>{open}<a href="/gsoc/docs-ideas">{b}Docs ideas{e}</a>{close} the manuals and the '
+        "site, 90 hours</li></ul></body></html>"
+    )
+    wraps = (("<strong>", "</strong>", "", ""), ("", "", "<strong>", "</strong>"))
+    for start, end, inner, inner_end in wraps:
+        page = html.format(head="Project ideas", open=start, close=end, b=inner, e=inner_end)
+        doc = extract_ideas(to_lines(page, base_url="https://example.org/gsoc"), source_url="u")
+        assert doc.ideas == [] and len(doc.sub_pages) == 3, page
+
+
+@respx.mock
+def test_an_index_whose_items_open_in_bold_is_still_followed() -> None:
+    from git_into_gsoc.service import GSoCToolkit
+
+    site = "https://example.org/wiki"
+    index = "# GSoC\n## Project Ideas\nEach area keeps its own page:\n" + "".join(
+        f"- **{area}**: the [{area} projects]({site}/{area}-projects) for this summer\n"
+        for area in ("Kernel", "Userland", "Docs")
+    )
+    respx.get(f"{site}/GSoC").mock(return_value=httpx.Response(200, text=index))
+    area = (
+        "## Faster parser\nMentors: Ann Lee\nSize: 175 hours\n\n## Better errors\nSize: 90 hours\n"
+    )
+    respx.get(f"{site}/Kernel-projects").mock(return_value=httpx.Response(200, text=area))
+    respx.get(url__regex=rf"{site}/\w+-projects").mock(return_value=httpx.Response(404))
+    doc, followed = GSoCToolkit().read_ideas_page(f"{site}/GSoC")
+    assert doc is not None and [p["url"] for p in followed] == [f"{site}/Kernel-projects"]
+    assert [i.title for i in doc.ideas] == ["Faster parser", "Better errors"]
+
+
+def test_points_under_a_bold_idea_are_part_of_it() -> None:
+    """Nested bold items became ideas of their own: three ideas, each with "Expected
+    outcome" and "Prerequisites" under it, read as nine (review, 2026-12-10)."""
+    lines = ["## Project Ideas"]
+    for name in ("Fast parser", "Docs site", "Better CI"):
+        lines += [
+            f"- **{name}**. Rework this part of the project over the summer.",
+            "  - **Expected outcome** a part that works and is covered by tests",
+            "  - **Prerequisites** Rust",
+            "  - **Phase one** read the code and write down what each module is for",
+        ]
+    doc = extract_ideas(lines, source_url="https://example.org/gsoc")
+    assert [i.title for i in doc.ideas] == ["Fast parser", "Docs site", "Better CI"]
+    assert doc.ideas[0].expected_outcome.startswith("a part that works")
+    assert doc.ideas[0].skills == ["Rust"]
+    # The same list in HTML, with <b>: a list inside an item is one level down.
+    items = "".join(
+        f"<li><b>{name}</b>. Rework this part of the project over the summer.<ul>"
+        "<li><b>Expected outcome</b> a part that works and is covered by tests</li>"
+        "<li><b>Phase one</b> read the code and write down what each module is for</li>"
+        "</ul></li>"
+        for name in ("Fast parser", "Docs site", "Better CI")
+    )
+    page = f"<html><body><h2>Project Ideas</h2><ul>{items}</ul></body></html>"
+    lines = to_lines(page, base_url="https://example.org/gsoc")
+    assert lines[1].startswith("- **Fast parser**") and lines[2].startswith("  - **Expected")
+    doc = extract_ideas(lines, source_url="https://example.org/gsoc")
+    assert [i.title for i in doc.ideas] == ["Fast parser", "Docs site", "Better CI"]
+
+
+def test_a_bold_title_keeps_its_underscore_and_only_a_statement_sets_a_field() -> None:
+    """ "**Port to x86_64**" was dropped and its text joined the idea above, and any bold
+    word set a field: "a **hard requirement** is Rust ... a **small part**" read as a
+    small, hard project at high confidence (review, 2026-12-10)."""
+    lines = [
+        "## Ideas",
+        "- **Port to x86_64**. Make the runtime build there. A **hard requirement** is Rust; "
+        "this is a **small part** of a larger effort with **high priority**.",
+        "- **Add foo_bar support**. Read the format in the loader. **Medium difficulty**, and "
+        "a **medium or large** project.",
+        "- **Fix the a*b parser**. It reads the product as a pointer. About **90 hours**; it "
+        "is **easy to get lost** in the **large codebase**.",
+        "- __Tidy the docs__. Every page gets an example, and it is **not difficult**.",
+        "  - Size: 175 hours",
+    ]
+    doc = extract_ideas(lines, source_url="https://example.org/gsoc")
+    read = [(i.title, i.size, i.difficulty) for i in doc.ideas]
+    assert read == [
+        ("Port to x86_64", None, None),
+        ("Add foo_bar support", "medium", "medium"),
+        ("Fix the a*b parser", "small", None),
+        ("Tidy the docs", "medium", None),
+    ]

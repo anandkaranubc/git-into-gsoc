@@ -1050,3 +1050,29 @@ def test_a_mistyped_login_reads_as_no_such_user(monkeypatch: pytest.MonkeyPatch)
     with pytest.raises(NotFoundError) as raised:
         toolkit.discover_repos("sympyy")
     assert str(raised.value) == "GitHub has no user or organization named sympyy."
+
+
+def test_to_text_finishes_on_one_long_unterminated_tag() -> None:
+    # "<" then 100,000 letters with no ">" took 29 s: the tag name and the attributes
+    # could split the same run of letters at every position (health audit, 2026-12-09).
+    page = "<" + "a" * 100_000
+    started = time.perf_counter()
+    text = to_text(page)
+    assert time.perf_counter() - started < 2
+    assert text == page  # nothing closed the tag, so it is text
+
+
+def test_to_text_reads_tags_whose_names_run_into_their_attributes() -> None:
+    # The name is taken whole and never handed back, so these pin what a tag still is.
+    assert to_text("<my-tag>a</my-tag><h1 class=x>b</h1><br/>c<!-- d -->") == " a b c "
+    assert to_text('<a-b href="https://example.org/x">y</a-b>') == " y "
+    assert "https://example.org/x" in to_text('<a\nhref="https://example.org/x">y</a>')
+
+
+def test_to_text_reads_a_page_with_an_overlong_character_reference() -> None:
+    # "&#" and 5,000 digits raised ValueError inside html.unescape (Python refuses to
+    # read a number that long), and nothing between the page and the command caught it
+    # (review, 2026-12-09). The other references on the page are still decoded.
+    text = to_text("<p>R&amp;D &#65; &#0000000066;</p>&#" + "9" * 5000 + ";")
+    assert text.startswith(" R&D A B ")
+    assert text.endswith("&#" + "9" * 5000 + ";")

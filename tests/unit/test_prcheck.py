@@ -454,3 +454,147 @@ def test_a_pull_request_that_cannot_be_read_does_not_stop_the_other_checks() -> 
     report = toolkit.check_proposal("My PR: https://github.com/acme/lib/pull/9", github="me")
     assert report["links"][0]["verified"] is False
     assert toolkit.github._pull_lookup()("acme/lib", 9) is None
+
+
+def test_one_ticked_option_under_a_question_settles_the_group() -> None:
+    """A body "What is this PR: [ ] Bug fix / [x] Addition of a new feature / [ ] Other"
+    gave "2 checklist item(s) unticked: Bug fix; Other" (audit, 2026-12-09)."""
+    from git_into_gsoc.github.prcheck import unticked_items
+
+    options = "- [ ] Bug fix\n- [x] Addition of a new feature\n- [ ] Other\n"
+    assert unticked_items("What is this PR:\n" + options) == []
+    assert (
+        unticked_items(
+            "## Type of change\n\nPlease delete options that are not relevant.\n\n" + options
+        )
+        == []
+    )
+    # No option ticked: nothing is settled, so each box is reported, as before.
+    assert unticked_items("What is this PR:\n- [ ] Bug fix\n- [ ] Other\n") == ["Bug fix", "Other"]
+
+
+def test_a_real_checklist_with_unticked_items_is_still_reported() -> None:
+    from git_into_gsoc.github.prcheck import unticked_items
+
+    done = "- [x] I have read the contributing guide\n- [ ] I have added tests\n- [ ] I have updated the docs\n"
+    for lead in ("## Checklist\n", "Before you submit:\n", ""):
+        assert unticked_items(lead + done) == ["I have added tests", "I have updated the docs"]
+    # A checklist after an options group, with no line of its own above it, is a checklist.
+    body = "What is this PR:\n- [x] Bug fix\n- [ ] Other\n\n" + done
+    assert unticked_items(body) == ["I have added tests", "I have updated the docs"]
+    # A common template says "all the boxes that apply" above its real checklist.
+    apply = "## Checklist:\n<!-- put an `x` in all the boxes that apply -->\n"
+    assert len(unticked_items(apply + done)) == 2
+
+
+def test_a_checklist_item_of_unclosed_links_is_read_quickly() -> None:
+    import time
+
+    from git_into_gsoc.github.prcheck import unticked_items
+
+    # 65,536 "[" in one item took 10 seconds on main (audit, 2026-12-09).
+    start = time.perf_counter()
+    assert len(unticked_items("- [ ] " + "[" * 65_536)) == 1
+    assert len(unticked_items("- [ ] " + " *a" * 5_000)) == 1
+    assert time.perf_counter() - start < 2
+    assert unticked_items("- [ ] I ran [the *tests*](https://example.org) **twice**") == [
+        "I ran the tests twice"
+    ]
+
+
+_DONE = "- [x] I have read the contributing guidelines\n- [ ] I have added tests\n"
+_REAL_CHECKLISTS = {
+    "a question, a line of description, then the checklist": (
+        "## What does this PR do?\nFixes the crash in the parser.\n\n"
+        + _DONE
+        + "- [ ] I have updated the changelog\n",
+        ["I have added tests", "I have updated the changelog"],
+    ),
+    "bold labels in place of headings": (
+        "**What does this PR do?**\nFixes foo.\n\n**Checklist**\n"
+        "- [x] I have read CONTRIBUTING\n- [ ] Tests added\n- [ ] Docs updated\n",
+        ["Tests added", "Docs updated"],
+    ),
+    "an answer to the question, then the checklist": (
+        "Type of change: bug fix\n\nBefore you submit:\n"
+        "- [x] I ran the tests\n- [ ] I added a changelog entry\n- [ ] I signed the CLA\n",
+        ["I added a changelog entry", "I signed the CLA"],
+    ),
+    "an answer on the line above short items": (
+        "Type of change: bug fix\n- [x] tests\n- [ ] docs\n",
+        ["docs"],
+    ),
+    "check one more time": (
+        "Please check one more time that:\n- [x] tests pass\n- [ ] docs build\n",
+        ["docs build"],
+    ),
+    "select one or more reviewers": (
+        "Select one or more reviewers, then confirm:\n- [x] CI is green\n- [ ] changelog updated\n",
+        ["changelog updated"],
+    ),
+    "a checklist named in its own heading": (
+        "### Checklist: what does this PR include\n- [x] tests\n- [ ] docs\n- [ ] changelog\n",
+        ["docs", "changelog"],
+    ),
+    "options that run on into statements": (
+        "## Type of change\n- [x] Bug fix\n- [ ] New feature\n"
+        "- [ ] I have added tests that prove my fix is effective\n"
+        "- [ ] I have added necessary documentation\n",
+        [
+            "New feature",
+            "I have added tests that prove my fix is effective",
+            "I have added necessary documentation",
+        ],
+    ),
+    "what the pull request changes, as nouns": (
+        "## What does this PR change?\n- [x] Code\n- [ ] Tests\n- [ ] Changelog\n",
+        ["Tests", "Changelog"],
+    ),
+    "what the pull request includes": (
+        "What does this pull request include?\n- [x] Docs\n- [ ] Tests\n",
+        ["Tests"],
+    ),
+    "no option ticked": (
+        "## Type of change\n- [ ] Bug fix\n- [ ] New feature\n",
+        ["Bug fix", "New feature"],
+    ),
+}
+
+
+def test_a_checklist_near_a_question_is_still_a_checklist() -> None:
+    """The first rule for options looked for the question in the three lines above the
+    checkboxes, so each of these reported nothing: a newcomer was told no box was left
+    (review, 2026-12-10). The answers are main's."""
+    from git_into_gsoc.github.prcheck import unticked_items
+
+    for what, (body, left) in _REAL_CHECKLISTS.items():
+        assert unticked_items(body) == left, what
+
+
+def test_options_directly_under_their_question_are_settled_by_one_tick() -> None:
+    from git_into_gsoc.github.prcheck import unticked_items
+
+    # The pull request the audit read (the Neuroinformatics Unit's movement), as GitHub
+    # sends it: a bold question, a blank line, the options, with "\r\n" line ends.
+    movement = (
+        "Only the last commit is unique to this PR.\r\n\r\n**What is this PR**\r\n\r\n"
+        "- [ ] Bug fix\r\n- [x] Addition of a new feature\r\n- [ ] Other\r\n\r\n"
+        "**Why is this PR needed?**\r\n\r\nIt is fairly standard.\r\n"
+    )
+    assert unticked_items(movement) == []
+    classic = (
+        "## Types of changes\n<!--- What types of changes does your code introduce? -->\n"
+        "- [x] Bug fix (non-breaking change which fixes an issue)\n- [ ] New feature\n"
+        "- [ ] Breaking change\n\n## Checklist:\n<!--- Go over all the following points -->\n"
+        "- [x] My code follows the code style of this project.\n"
+        "- [ ] I have updated the documentation accordingly.\n"
+    )
+    assert unticked_items(classic) == ["I have updated the documentation accordingly."]
+    vue = (
+        "**What kind of change does this PR introduce?** (check at least one)\n\n"
+        "- [x] Bugfix\n- [ ] Feature\n\n"
+        "**Does this PR introduce a breaking change?** (check one)\n\n- [ ] Yes\n- [x] No\n\n"
+        "**The PR fulfills these requirements:**\n\n"
+        "- [x] It's submitted to the `dev` branch\n- [ ] All tests are passing\n"
+    )
+    assert unticked_items(vue) == ["All tests are passing"]

@@ -21,6 +21,9 @@ from git_into_gsoc.guidance import journey_overview
 
 OCT_2026 = datetime(2026, 10, 20, tzinfo=UTC)
 
+# These tests are about 2027 while it was unpublished; the package now ships its dates.
+pytestmark = pytest.mark.usefixtures("dates_before_2027_were_published")
+
 
 def test_embedded_history_has_official_years() -> None:
     history = load_history()

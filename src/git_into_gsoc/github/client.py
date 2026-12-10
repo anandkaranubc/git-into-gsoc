@@ -3,9 +3,11 @@ how a project treats newcomers."""
 
 from __future__ import annotations
 
+import contextlib
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import ContextVar
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from urllib.parse import quote
@@ -136,6 +138,28 @@ def _candidate_from_search(item: dict[str, Any]) -> IssueCandidate | None:
     )
 
 
+# Reads that answer "nothing" on failure and got no answer: the request limit, a token
+# GitHub rejects, a server error, a blocked repository, a dropped connection. `orient`
+# raises one, because a sheet built from such reads is empty and looks like an empty
+# repository. A 404 is an answer ("not there"), and so is the 409 GitHub gives for a
+# repository with no commits. Kept per call, not on the client: the MCP server shares one
+# client between tools running at once, so another tool's failed read stopped `orient`, and
+# a second `orient` cleared the first one's record (review, 2026-12-10).
+_REFUSED: ContextVar[list[HttpError] | None] = ContextVar("refused_reads", default=None)
+
+
+@contextlib.contextmanager
+def recording_refused_reads() -> Iterator[list[HttpError]]:
+    """Collect the reads made in this context, and in threads started with a copy of it,
+    that got no answer."""
+    record: list[HttpError] = []
+    token = _REFUSED.set(record)
+    try:
+        yield record
+    finally:
+        _REFUSED.reset(token)
+
+
 class GitHubClient:
     """Every GitHub read the tool makes, through the shared caching HTTP client.
 
@@ -160,6 +184,13 @@ class GitHubClient:
         # Set when a timeline read hit the request limit, so a list of issues marked
         # "unknown" can say why instead of failing quietly.
         self.rate_limited: RateLimitError | None = None
+
+    def _note_refused(self, err: HttpError, *, also_an_answer: tuple[int, ...] = ()) -> None:
+        limited = isinstance(err, RateLimitError)
+        answered = isinstance(err, NotFoundError) or err.status_code in (404, 409, *also_an_answer)
+        record = _REFUSED.get()
+        if record is not None and (limited or not answered):
+            record.append(err)
 
     def _headers(self) -> dict[str, str]:
         headers = {
@@ -420,7 +451,8 @@ class GitHubClient:
     def get_raw_file(self, owner: str, repo: str, path: str) -> str | None:
         try:
             return self._raw_file(owner, repo, path)
-        except HttpError:
+        except HttpError as err:
+            self._note_refused(err)
             return None
 
     def _raw_file(self, owner: str, repo: str, path: str) -> str | None:
@@ -465,7 +497,8 @@ class GitHubClient:
             data = self._api(f"repos/{owner}/{repo}/community/profile")
         except NotFoundError:
             return {}
-        except HttpError:
+        except HttpError as err:
+            self._note_refused(err)
             return None
         return data if isinstance(data, dict) else {}
 
@@ -519,7 +552,8 @@ class GitHubClient:
                 params={"per_page": 100},
                 ttl=self.settings.archive_ttl_seconds,
             )
-        except HttpError:
+        except HttpError as err:
+            self._note_refused(err)
             return None
         if not isinstance(data, list):
             return None
@@ -1126,14 +1160,16 @@ class GitHubClient:
                 params={"recursive": "1"},
                 ttl=86400,
             )
-        except HttpError:
+        except HttpError as err:
+            self._note_refused(err)
             return {}
         return data if isinstance(data, dict) else {}
 
     def languages(self, owner: str, repo: str) -> dict[str, int]:
         try:
             data = self._api(f"repos/{owner}/{repo}/languages", ttl=86400)
-        except HttpError:
+        except HttpError as err:
+            self._note_refused(err)
             return {}
         return {str(k): int(v) for k, v in data.items()} if isinstance(data, dict) else {}
 
@@ -1144,7 +1180,8 @@ class GitHubClient:
             data = self._api(
                 f"repos/{owner}/{repo}/commits", params={"since": since, "per_page": per_page}
             )
-        except HttpError:
+        except HttpError as err:
+            self._note_refused(err)
             return []
         return data if isinstance(data, list) else []
 
@@ -1167,7 +1204,8 @@ class GitHubClient:
                 params={"per_page": 100},
                 ttl=604800,
             )
-        except HttpError:
+        except HttpError as err:
+            self._note_refused(err)
             return []
         return data if isinstance(data, list) else []
 
@@ -1266,7 +1304,10 @@ class GitHubClient:
         """
         try:
             data = self._api(f"repos/{owner}/{repo}/rules/branches/{quote(branch, safe='')}")
-        except HttpError:
+        except HttpError as err:
+            # A token that may not read rulesets gets 403 "Resource not accessible": no
+            # rulesets found, as above, and no reason to stop `orient`.
+            self._note_refused(err, also_an_answer=(403,))
             return []
         return [r for r in data if isinstance(r, dict)] if isinstance(data, list) else []
 
@@ -1283,8 +1324,8 @@ class GitHubClient:
                 names.extend(
                     str(r.get("name")) for r in runs.get("check_runs") or [] if r.get("name")
                 )
-        except HttpError:
-            pass
+        except HttpError as err:
+            self._note_refused(err)
         try:
             status = self._api(
                 f"repos/{owner}/{repo}/commits/{quote(ref, safe='')}/status", ttl=604800
@@ -1293,8 +1334,8 @@ class GitHubClient:
                 names.extend(
                     str(s.get("context")) for s in status.get("statuses") or [] if s.get("context")
                 )
-        except HttpError:
-            pass
+        except HttpError as err:
+            self._note_refused(err)
         return list(dict.fromkeys(names))
 
     def search_code(self, query: str, *, per_page: int = 10) -> list[dict[str, Any]]:

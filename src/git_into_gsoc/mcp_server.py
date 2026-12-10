@@ -29,7 +29,7 @@ from git_into_gsoc.install.distribution import ICONS, SHORT_DESCRIPTION
 from git_into_gsoc.models import JourneyPhase, LogEntry
 from git_into_gsoc.onboarding import TOPIC_CHOICES
 from git_into_gsoc.service import GSoCToolkit
-from git_into_gsoc.text import strip_hidden_all
+from git_into_gsoc.text import strip_hidden, strip_hidden_all
 from git_into_gsoc.validation import split_csv
 
 mcp = MCPServer(
@@ -117,9 +117,9 @@ def _call(fn: Any, *args: Any, **kwargs: Any) -> str:
         data = fn(*args, **kwargs)
     except GigError as exc:
         hint = f" {exc.hint}" if exc.hint else ""
-        raise ToolError(f"{exc}.{hint}".strip()) from exc
+        raise ToolError(strip_hidden(f"{exc}.{hint}".strip())) from exc
     if isinstance(data, dict) and data.get("found") is False:
-        raise ToolError(f"{data.get('error')}. {data.get('hint', '')}".strip())
+        raise ToolError(strip_hidden(f"{data.get('error')}. {data.get('hint', '')}".strip()))
     return _dump(data)
 
 
@@ -134,7 +134,9 @@ def guarded(func: _F) -> _F:
     """
 
     def detail(exc: GigError) -> str:
-        return f"{exc} Hint: {exc.hint}" if exc.hint else str(exc)
+        # An error can quote a stranger's server (the "message" of a JSON error body),
+        # and hidden characters in it reached the assistant (review, 2026-12-09).
+        return strip_hidden(f"{exc} Hint: {exc.hint}" if exc.hint else str(exc))
 
     if inspect.iscoroutinefunction(func):
 
