@@ -807,6 +807,8 @@ def org_cmd(
             "Check its website to see whether it plans to apply again.[/yellow]"
         )
     console.print(Panel(Text.from_markup("\n".join(lines)), title=title))
+    if data.get("shortlisted"):
+        console.print(f"[green]Saved {org['name']} to your shortlist.[/green] `next` follows it.")
     _print_gsoc_posts(data.get("gsoc_posts") or {}, data.get("statement_on_file"))
     if org.get("recent_projects"):
         table = Table(title="Recent accepted projects (for scope reference, never copy)")

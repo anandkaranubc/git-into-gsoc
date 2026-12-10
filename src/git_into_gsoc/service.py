@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import difflib
 import re
+import shlex
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from itertools import zip_longest
@@ -1633,6 +1634,39 @@ class GSoCToolkit:
         owner_names, shortlist, note = self.gsoc_github_orgs(
             language=language, topics=topics, year=year
         )
+        if scope == "gsoc" and language and not (org or repo) and owner_names and not shortlist:
+            # The default scope is repositories GSoC organizations own (docs/cli.md). With
+            # no organization for the language, `issues --language klingon` searched all
+            # of GitHub without saying so and listed personal repositories at score 100
+            # (audit, 2026-12-09). `owner_names` is empty only when the list was not read.
+            elsewhere = self._skipped_off_github(language, year=year)
+            note = (
+                f"No GSoC organization that uses {language} keeps its code on GitHub"
+                if elsewhere
+                else f"No GSoC organization lists {language}"
+            ) + ", so nothing was searched."
+            if from_profile:
+                note += (
+                    f" {language} is the first language in your saved profile; pass "
+                    "--language to use another."
+                )
+            elif typed_language and language != typed_language:
+                note += f" Searched {language}: no language is called '{typed_language}'."
+            note += elsewhere or " Use --scope all to search every repository."
+            return {
+                "scope": "gsoc",
+                "language_used": language,
+                "labels_used": [label] if label else ["good first issue", "help wanted"],
+                "note": note,
+                "count": 0,
+                "issues": [],
+                "before_you_comment": BEFORE_YOU_COMMENT,
+                "next_steps": [
+                    "See which languages GSoC organizations use: git-into-gsoc orgs",
+                    "Search all of GitHub on purpose: git-into-gsoc issues --language "
+                    f"{shlex.quote(language)} --scope all",
+                ],
+            }
         narrowed = bool(topics) and "match your interests" in note
         # --org may be a GSoC organization's name: search its GitHub owners and the
         # organizations whose repositories its ideas page names (Open Robotics lists
@@ -2612,6 +2646,7 @@ class GSoCToolkit:
         owner, repo = (raw.get("full_name") or f"{owner}/{repo}").split("/", 1)
         branch = str(raw.get("default_branch") or "HEAD")
         workers = self.settings.max_concurrency
+        self.github.refused = None
         with ThreadPoolExecutor(max_workers=workers) as pool:
             tree_f = pool.submit(self.github.git_tree, owner, repo, branch)
             langs_f = pool.submit(self.github.languages, owner, repo)
@@ -2653,6 +2688,12 @@ class GSoCToolkit:
                 texts[key] = future.result() or ""
             for path, future in wf_futures.items():
                 workflow_texts[path] = future.result() or ""
+        if self.github.refused is not None:
+            # Each read above answers "nothing" when it fails. With the request limit
+            # used up and the repository itself in the cache, `orient` printed an empty
+            # sheet and exited 0: "Languages: unknown", no rows, and a footer saying
+            # every row names a real file (audit, 2026-12-09).
+            raise self.github.refused
         found["test_dirs"] = ci_test_dirs_first(found.get("test_dirs") or [], workflow_texts)
 
         merged = [p for p in pulls if p.get("merged_at") and not is_bot(p.get("user"))]

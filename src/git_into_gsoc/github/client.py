@@ -160,6 +160,14 @@ class GitHubClient:
         # Set when a timeline read hit the request limit, so a list of issues marked
         # "unknown" can say why instead of failing quietly.
         self.rate_limited: RateLimitError | None = None
+        # Set when a read that answers "nothing" on failure was refused outright: the
+        # request limit, or a token GitHub rejects. `orient` raises it, because a sheet
+        # built from such reads is empty and looks like an empty repository.
+        self.refused: HttpError | None = None
+
+    def _note_refused(self, err: HttpError) -> None:
+        if isinstance(err, RateLimitError) or err.status_code == 401:
+            self.refused = err
 
     def _headers(self) -> dict[str, str]:
         headers = {
@@ -420,7 +428,8 @@ class GitHubClient:
     def get_raw_file(self, owner: str, repo: str, path: str) -> str | None:
         try:
             return self._raw_file(owner, repo, path)
-        except HttpError:
+        except HttpError as err:
+            self._note_refused(err)
             return None
 
     def _raw_file(self, owner: str, repo: str, path: str) -> str | None:
@@ -1126,14 +1135,16 @@ class GitHubClient:
                 params={"recursive": "1"},
                 ttl=86400,
             )
-        except HttpError:
+        except HttpError as err:
+            self._note_refused(err)
             return {}
         return data if isinstance(data, dict) else {}
 
     def languages(self, owner: str, repo: str) -> dict[str, int]:
         try:
             data = self._api(f"repos/{owner}/{repo}/languages", ttl=86400)
-        except HttpError:
+        except HttpError as err:
+            self._note_refused(err)
             return {}
         return {str(k): int(v) for k, v in data.items()} if isinstance(data, dict) else {}
 
@@ -1144,7 +1155,8 @@ class GitHubClient:
             data = self._api(
                 f"repos/{owner}/{repo}/commits", params={"since": since, "per_page": per_page}
             )
-        except HttpError:
+        except HttpError as err:
+            self._note_refused(err)
             return []
         return data if isinstance(data, list) else []
 
@@ -1266,7 +1278,8 @@ class GitHubClient:
         """
         try:
             data = self._api(f"repos/{owner}/{repo}/rules/branches/{quote(branch, safe='')}")
-        except HttpError:
+        except HttpError as err:
+            self._note_refused(err)
             return []
         return [r for r in data if isinstance(r, dict)] if isinstance(data, list) else []
 

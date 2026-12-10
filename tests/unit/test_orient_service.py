@@ -347,3 +347,53 @@ def test_ci_tox_and_sign_off_are_explained_in_plain_words(monkeypatch: Any) -> N
     assert "adds a 'Signed-off-by' line" in result.output
     read_first = result.output.split("Read first", 1)[1].split("\n\n", 1)[0]
     assert read_first.count("docs/C.rst") == 1
+
+
+@respx.mock
+def test_orient_stops_at_the_request_limit_instead_of_printing_an_empty_sheet() -> None:
+    """With the repository in the cache and the hourly limit used up, `orient` printed
+    "Languages: unknown", no rows, and a footer saying every row names a real file, and
+    exited 0 (audit, 2026-12-09)."""
+    import pytest
+
+    from conftest import rate_limited
+    from git_into_gsoc.errors import RateLimitError
+
+    _mock_repo(respx)  # the reads an earlier `repo` run left in the cache still answer
+    for read in ("git/trees/main", "languages", "commits", "rules/branches/main"):
+        respx.get(f"{API}/{read}").mock(return_value=rate_limited())
+    respx.get(url__startswith=f"{API}/contents/").mock(return_value=rate_limited())
+    with pytest.raises(RateLimitError):
+        GSoCToolkit().orient_repo("acme/lib")
+    result = runner.invoke(app, ["orient", "acme/lib"])
+    assert result.exit_code == 1
+    assert "rate limit" in result.output.lower()
+    assert "Code map" not in result.output
+
+
+@respx.mock
+def test_orient_still_prints_a_sheet_for_a_repository_with_no_files() -> None:
+    # An empty repository answers 409 for its tree: that is "nothing there", not a
+    # refusal, so the sheet is still printed.
+    _mock_repo(respx)
+    respx.get(f"{API}/git/trees/main").mock(
+        return_value=httpx.Response(409, json={"message": "Git Repository is empty."})
+    )
+    data = GSoCToolkit().orient_repo("acme/lib")
+    assert data["code_map"] == [] and data["as_of_commit"] is None
+    assert data["languages"][0]["name"] == "Python"
+
+
+@respx.mock
+def test_orient_stops_when_github_refuses_the_token() -> None:
+    import pytest
+
+    from git_into_gsoc.errors import HttpError
+
+    _mock_repo(respx)
+    respx.get(f"{API}/git/trees/main").mock(
+        return_value=httpx.Response(401, json={"message": "Bad credentials"})
+    )
+    with pytest.raises(HttpError) as refused:
+        GSoCToolkit().orient_repo("acme/lib")
+    assert refused.value.status_code == 401

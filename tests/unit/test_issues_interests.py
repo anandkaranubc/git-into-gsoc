@@ -254,3 +254,38 @@ def test_an_org_search_includes_common_beginner_label_names(monkeypatch: Any) ->
     monkeypatch.setattr(toolkit.github, "find_beginner_issues", lambda **k: seen.update(k) or [])
     toolkit.find_issues(org="Learning Unlimited", max_results=5)
     assert "starter" in seen["labels"] and seen["labels"][-1] == "help wanted"
+
+
+def test_a_language_no_gsoc_organization_lists_is_not_searched_on_all_of_github(
+    monkeypatch: Any,
+) -> None:
+    """`issues --language klingon` said "Searching all of GitHub" and listed personal
+    repositories at score 100, though the default scope is GSoC organizations (audit,
+    2026-12-09)."""
+    toolkit, searched = _toolkit(monkeypatch, [[_issue("someone/klingon", 1)]])
+    monkeypatch.setattr(toolkit.gsoc, "search_organizations", lambda **k: (None, []))
+    data = toolkit.find_issues(language="klingon")
+    assert searched == []
+    assert (data["scope"], data["count"], data["issues"]) == ("gsoc", 0, [])
+    assert data["note"].startswith("No GSoC organization lists klingon, so nothing was searched.")
+    assert "--scope all" in data["note"]
+    assert "issues --language klingon --scope all" in data["next_steps"][-1]
+    # Asked for on purpose, all of GitHub is still searched.
+    wide = toolkit.find_issues(language="klingon", scope="all")
+    assert searched and wide["count"] == 1 and wide["scope"] == "custom"
+
+
+def test_cli_issues_says_no_gsoc_organization_lists_the_language(monkeypatch: Any) -> None:
+    from typer.testing import CliRunner
+
+    from git_into_gsoc import cli
+
+    toolkit, searched = _toolkit(monkeypatch, [[]])
+    monkeypatch.setattr(toolkit.gsoc, "search_organizations", lambda **k: (None, []))
+    monkeypatch.setattr(cli, "_toolkit", lambda: toolkit)
+    result = CliRunner().invoke(
+        cli.app, ["issues", "--language", "klingon"], env={"COLUMNS": "200"}
+    )
+    assert result.exit_code == 0 and searched == []
+    assert "No GSoC organization lists klingon" in result.output
+    assert "Searching all of GitHub" not in result.output
