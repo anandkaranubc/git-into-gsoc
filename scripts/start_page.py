@@ -11,8 +11,6 @@ browser has only those.
 from __future__ import annotations
 
 import json
-import re
-import shlex
 from typing import Any
 
 from git_into_gsoc.coach import hours_note
@@ -25,8 +23,9 @@ from git_into_gsoc.validation import split_csv
 # As `start` shows: three organizations, with two spares in case one sits the year out.
 LIMIT = 3
 SPARES = 2
-# Characters no shell reads specially inside double quotes: "c++, c#", "node.js", "R&D".
-_PLAIN = re.compile(r"[\w ,.+#/:()&'@-]*")
+# Besides letters and digits, what a command's quoted argument may hold: nothing here is
+# read specially inside double quotes by sh, bash, zsh, cmd.exe or PowerShell.
+_SAFE = frozenset(" -_.,+#/:()&|°'@")
 
 
 def load_index(data: dict[str, Any]) -> OrgIndex:
@@ -45,10 +44,17 @@ def shell_quote(value: str) -> str:
 
     A link to the page can carry the first answer, and `/start/#know=python, $(touch x)`
     once came back as `--tech "python, $(touch x)"`: pasted into sh, the `$(...)` ran.
-    Ordinary words keep double quotes, which cmd.exe and PowerShell read too. Anything
-    else is quoted so a POSIX shell (sh, bash, zsh) takes every character literally.
+    Quoting it the POSIX way with single quotes then broke Windows, where the page also
+    says to paste: cmd.exe does not read `'` as a quote, so `'a & calc'` ran calc, and
+    PowerShell takes a curly quote (U+2019) as the end of a single-quoted string.
+    No one way of quoting holds in all five shells, so the value always goes in double
+    quotes and every character one of them reads specially inside those is dropped.
+    "c++", "C#", "node.js", "R&D" and words in any script come through whole.
     """
-    return f'"{value}"' if _PLAIN.fullmatch(value) else shlex.quote(value)
+    kept = "".join(
+        " " if c.isspace() else c for c in value if c.isalnum() or c.isspace() or c in _SAFE
+    )
+    return '"' + " ".join(kept.split()) + '"'
 
 
 def _org(match: OrgMatch) -> dict[str, Any]:

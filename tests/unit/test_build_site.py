@@ -236,17 +236,19 @@ def _official_page_data(tmp_path: Path, names: dict[str, str]) -> Path:
 
 def test_an_organization_name_cannot_run_inside_its_terminal_commands(tmp_path: Path) -> None:
     # "Joomla!" in double quotes is history expansion in an interactive bash, and a name
-    # is data from the official list, so it gets the same quoting as a visitor's answer.
+    # is data from the official list, so it gets the same quoting as a visitor's answer:
+    # always double quotes, without the characters a shell reads inside them. The lookup
+    # is fuzzy, so `org "Joomla"` still finds Joomla!.
     names = {"plain": "Plain Org", "joomla": "Joomla!", "evil": "Evil $(touch x) `id`"}
     out = tmp_path / "site"
     build(out, _official_page_data(tmp_path, names))
     page = (out / "orgs/plain/index.html").read_text(encoding="utf-8")
     assert 'git-into-gsoc org "Plain Org" --shortlist' in page
     page = (out / "orgs/joomla/index.html").read_text(encoding="utf-8")
-    assert "git-into-gsoc repos 'Joomla!'\n" in page
+    assert 'git-into-gsoc repos "Joomla"\n' in page
     page = (out / "orgs/evil/index.html").read_text(encoding="utf-8")
-    assert "git-into-gsoc issues --org 'Evil $(touch x) `id`'</code>" in page
-    assert 'org "Evil' not in page
+    assert 'git-into-gsoc issues --org "Evil (touch x) id"</code>' in page
+    assert "org 'Evil" not in page and 'org "Evil $' not in page
 
 
 def test_the_wall_of_doors_stays_out_of_the_tab_order(tmp_path: Path) -> None:
@@ -283,6 +285,31 @@ def test_the_start_page_recovers_from_a_matcher_that_failed() -> None:
     # one line of the error, and no "(undefined)" when there is none
     assert '.split("\\n").pop().slice(0, 160)' in fail
     assert '(why ? " (" + why + ")" : "")' in fail
+    assert "clearTimeout(slow);" in fail
+
+
+def test_the_start_page_says_so_when_the_matcher_is_slow_and_keeps_loading() -> None:
+    # A CDN that accepts the connection and never answers raises no error, so the page
+    # said "Loading the matcher" for ever. A slow phone must not lose a load that works.
+    assert (
+        "slow = setTimeout(function () { late = true; say(SLOW, true); }, 30000);" in START_SCRIPT
+    )
+    slow = START_SCRIPT.split('var SLOW = "')[1].split('";')[0]
+    for part in ("longer than usual", "keep waiting", "reload", "git-into-gsoc start"):
+        assert part in slow, part
+    timer = START_SCRIPT.split("slow = setTimeout(")[1].split("\n")[0]
+    assert "terminate" not in timer and "fail(" not in timer
+    # when the matcher does arrive, the message goes and a waiting run starts
+    arrived = START_SCRIPT.split("if (data.ready) {")[1].split("return;")[0]
+    assert "clearTimeout(slow);" in arrived and 'say("Matching...", true)' in arrived
+    assert 'late ? SLOW : "Still loading' in START_SCRIPT
+
+
+def test_saved_answers_come_back_only_to_the_page_that_ran_them() -> None:
+    # A new visit to the start page later in the same tab opened on the last results.
+    assert "} else if (history.state && history.state.ran) {\n      restore();" in START_SCRIPT
+    assert "history.replaceState({ ran: true }," in START_SCRIPT
+    assert START_SCRIPT.count("restore();") == 1
     assert START_SCRIPT.count("fail(") == 3  # the definition, a failed load, a worker error
     assert "event.message + " not in START_SCRIPT and "data.failed + " not in START_SCRIPT
 
@@ -317,6 +344,9 @@ def test_each_counted_event_has_something_to_listen_to_and_a_question(tmp_path: 
         assert f'id="{wanted}"' in orgs + start + home, wanted
     assert ".lane .cat" in track and 'class="lane"><button type="button" class="cat"' in orgs
     assert 'querySelector("form.ask")' in track and '<form class="ask"' in home
+    # Enter pressed twice while the door opens is one visit to the start page
+    ask = track.split('querySelector("form.ask")')[1].split("\n")[2]
+    assert 'count("to-start/"' in ask and ask.rstrip().endswith("{ once: true });")
     # one submit per run the visitor started with answers, one result per run that showed some
     for signal in ("gig-run", "gig-results"):
         assert track.count(f'"{signal}"') == 1 and START_SCRIPT.count(f'"{signal}"') == 1, signal
@@ -358,3 +388,5 @@ def test_the_privacy_page_names_every_other_site_the_pages_load_from(tmp_path: P
     website = privacy.split("## The website")[1].split("\n## ")[0]
     for host in sorted(asked):
         assert host in website, host
+    # the one request that can carry an answer: the home page's form, submitted early
+    assert "GitHub, which hosts the site, receives it in that one request" in website

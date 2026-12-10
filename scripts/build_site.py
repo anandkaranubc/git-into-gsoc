@@ -753,6 +753,11 @@ START_SCRIPT = """<script>
     // Runs the visitor started with the button and that have not answered yet. A run the
     // page starts itself, from saved answers, is not one of them and is never counted.
     var asked = 0;
+    // A CDN that accepts the connection and then never answers gives no error, so the
+    // page said "Loading the matcher" for ever. After half a minute the words change.
+    // The load is left running: 8 MB on a slow phone can take longer and still arrive.
+    var slow = 0, late = false;
+    var SLOW = "This is taking longer than usual. You can keep waiting, reload the page, or run git-into-gsoc start in a terminal.";
     var SLUG = /^[a-z0-9][a-z0-9-]*$/;
     var statusText = status.querySelector("[data-status-text]");
     var loading = status.querySelector("[data-loading]");
@@ -777,12 +782,14 @@ START_SCRIPT = """<script>
       if (worker) return;
       say("Loading the matcher (about DOWNLOAD_MB MB the first time; your browser keeps it).", true);
       worker = new Worker("worker.js");
+      slow = setTimeout(function () { late = true; say(SLOW, true); }, 30000);
       worker.onmessage = function (event) {
         var data = event.data;
         if (data.ready) {
-          ready = true;
+          ready = true; late = false;
+          clearTimeout(slow);
           if (pending) say("Matching...", true);
-          else if (statusText.textContent.indexOf("Loading") === 0) say("");
+          else if (!loading.hidden) say("");
           return;
         }
         if (data.failed) { fail(data.failed); return; }
@@ -798,7 +805,8 @@ START_SCRIPT = """<script>
     // loading the matcher" and nothing more happened.
     function fail(reason) {
       if (worker) worker.terminate();
-      worker = null; ready = false; pending = false; asked = 0;
+      clearTimeout(slow);
+      worker = null; ready = false; pending = false; asked = 0; late = false;
       // Only the last line of the reason, which names the error: a missing wheel once put
       // a 1,272-character Python traceback here, and a worker file that did not load
       // gave "(undefined)".
@@ -853,7 +861,7 @@ START_SCRIPT = """<script>
     function run(given) {
       boot();
       pending = true;
-      say(ready ? "Matching..." : "Still loading the matcher; your answers run as soon as it is ready.", true);
+      say(ready ? "Matching..." : late ? SLOW : "Still loading the matcher; your answers run as soon as it is ready.", true);
       worker.postMessage(given);
     }
     function answers() {
@@ -945,13 +953,14 @@ START_SCRIPT = """<script>
     form.addEventListener("pointerdown", boot, { once: true });
     // The home page asks question one and hands the answer over as #know= (the script in
     // this page's head turns a ?know= into that), so the matcher starts loading before
-    // the visitor reads question two. With no new answer in the address, the answers
-    // this tab last ran come back with their results.
+    // the visitor reads question two. A reload of a page that ran answers, or coming
+    // back to it, brings them back with their results. A new visit in the same tab
+    // starts empty: it used to open on the last visit's results.
     var known = new URLSearchParams(location.hash.slice(1)).get("know");
     if (known) {
       form.elements.technologies.value = known.slice(0, 200);
       boot();
-    } else {
+    } else if (history.state && history.state.ran) {
       restore();
     }
     Array.prototype.forEach.call(form.querySelectorAll("[data-q]"), function (q) { q.dispatchEvent(new Event("input")); });
@@ -968,9 +977,10 @@ START_SCRIPT = """<script>
         return;
       }
       keep();
-      // The #know= answer has been used. Without it in the address, coming back to
-      // this page restores what was just submitted, not the home page's first answer.
-      if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+      // Marks this entry in the tab's history as one that ran answers, which is what a
+      // reload or the back button checks. It also drops a used #know= from the address,
+      // so coming back restores what was submitted, not the home page's first answer.
+      history.replaceState({ ran: true }, "", location.pathname + location.search);
       asked += 1;
       form.dispatchEvent(new Event("gig-run"));
       run(given);

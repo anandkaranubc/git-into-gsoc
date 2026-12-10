@@ -119,42 +119,74 @@ def test_blank_answers_rank_nothing(page_index: OrgIndex) -> None:
 
 
 HOSTILE = [
+    "python, c++",
+    "R&D",
     "python, $(touch x)",
-    "python, `touch x`",
-    "it's c++!",
-    'say "hi" \\ $HOME',
-    "a; touch x | b && c > x",
-    "two\nlines",
+    "a`id`",
+    "a!b",
+    "100%PATH%",
+    'x" & calc & "',
+    "a$ & calc & rem ",
+    "x | calc !",
+    "it's $HOME",
+    "x\N{RIGHT SINGLE QUOTATION MARK}; calc; \N{LEFT SINGLE QUOTATION MARK}",
+    "x\N{RIGHT DOUBLE QUOTATION MARK}; calc; \N{LEFT DOUBLE QUOTATION MARK}",
+    "café, 日本語",
+    "line1\nline2",
+    "tab\there",
+    "back\\slash",
+    "-n",
+    "--help",
 ]
+# Inside double quotes, sh, bash, zsh, cmd.exe and PowerShell read none of these specially.
+ALLOWED = " -_.,+#/:()&|°'@"
 
 
 @pytest.mark.parametrize("value", HOSTILE)
-def test_a_quoted_answer_is_one_literal_word_to_a_shell(value: str, tmp_path: Path) -> None:
-    # /start/#know=python, $(touch x) once came back as --tech "python, $(touch x)",
-    # and pasting that into sh ran the $(...).
-    import shlex
+def test_a_quoted_answer_reaches_every_shell_as_plain_text(value: str, tmp_path: Path) -> None:
+    # /start/#know=python, $(touch x) once came back as --tech "python, $(touch x)", and
+    # pasting that into sh ran the $(...). Single quotes fixed sh and broke Windows:
+    # cmd.exe ran the calc in 'a$ & calc & rem', and PowerShell ends a single-quoted
+    # string at a curly quote. cmd.exe and PowerShell cannot run here, so their proof is
+    # the shape: double quotes around nothing they read specially.
     import shutil
     import subprocess
 
     from scripts.start_page import shell_quote
 
     quoted = shell_quote(value)
-    assert quoted.startswith("'")
-    assert shlex.split(f"git-into-gsoc start --tech {quoted}")[-1] == value
-    if shutil.which("sh"):
-        ran = subprocess.run(
-            ["sh", "-c", f"printf %s {quoted}"], cwd=tmp_path, capture_output=True, text=True
-        )
-        assert ran.stdout == value
-        assert not list(tmp_path.iterdir())
+    inner = quoted[1:-1]
+    assert quoted == f'"{inner}"'
+    assert all(c.isalnum() or c in ALLOWED for c in inner), quoted
+    for dropped in '"$`\\%!^;<>*?~={}[]\n\t\N{LEFT SINGLE QUOTATION MARK}\N{RIGHT SINGLE QUOTATION MARK}\N{LEFT DOUBLE QUOTATION MARK}\N{RIGHT DOUBLE QUOTATION MARK}':
+        assert dropped not in inner, (dropped, quoted)
+    for shell in ("sh", "zsh"):
+        if shutil.which(shell):
+            ran = subprocess.run(
+                [shell, "-c", f"printf %s {quoted}"], cwd=tmp_path, capture_output=True, text=True
+            )
+            assert ran.stdout == inner and not ran.stderr, shell
+    assert not list(tmp_path.iterdir())
 
 
-def test_ordinary_answers_keep_double_quotes_that_every_shell_reads() -> None:
+def test_ordinary_answers_come_through_whole() -> None:
     from scripts.start_page import shell_quote
 
-    # cmd.exe does not read single quotes, so they are kept for the values that need them
-    for value in ("python", "c++, c#, node.js", "machine learning", "R&D (hardware)"):
+    for value in (
+        "c++",
+        "C#",
+        "node.js",
+        "R&D",
+        "machine learning",
+        "日本語",
+        "café",
+        "Ste||ar group",
+        "52°North (GmbH)",
+    ):
         assert shell_quote(value) == f'"{value}"'
+    # what is dropped leaves no doubled or trailing space behind
+    assert shell_quote("a$ & calc & rem ") == '"a & calc & rem"'
+    assert shell_quote("%COMSPEC%") == '"COMSPEC"'
 
 
 def test_the_terminal_command_cannot_run_what_a_link_put_in_an_answer(
@@ -162,5 +194,5 @@ def test_the_terminal_command_cannot_run_what_a_link_put_in_an_answer(
 ) -> None:
     result = answer(page_index, technologies="python, $(touch x)", interests="`id`, science")
     assert result["commands"] == [
-        "git-into-gsoc start --tech 'python, $(touch x)' --interests '`id`, science'"
+        'git-into-gsoc start --tech "python, (touch x)" --interests "id, science"'
     ]
