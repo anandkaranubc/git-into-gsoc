@@ -140,6 +140,17 @@ class Sandbox:
         listing.parent.mkdir(parents=True, exist_ok=True)
         listing.write_text(json.dumps(folders), encoding="utf-8")
 
+    def trust_for_claude(self) -> None:
+        # Since Claude Code 2.1.337, `claude mcp list` starts no server in a folder the
+        # person has not trusted and prints "Not checked". The weekly run on the newest
+        # CLIs failed on that on 2026-12-07. Older versions ignore the extra key.
+        config = self.home / ".claude" / ".claude.json"
+        data = json.loads(config.read_text(encoding="utf-8")) if config.is_file() else {}
+        projects = data.setdefault("projects", {})
+        for folder in (str(self.cwd), str(self.cwd.resolve())):
+            projects.setdefault(folder, {})["hasTrustDialogAccepted"] = True
+        config.write_text(json.dumps(data), encoding="utf-8")
+
     def smoke(self, entry: dict[str, Any], cwd: str | None = None) -> str:
         argv = [entry["command"], *entry.get("args", [])]
         env = self.env()
@@ -183,6 +194,7 @@ def plugin_claude(box: Sandbox, source: str) -> tuple[str, str]:
         box.run(["claude", "plugin", "validate", source, "--profile", "directory"])
     box.run(["claude", "plugin", "marketplace", "add", source])
     box.run(["claude", "plugin", "install", PLUGIN_ID])
+    box.trust_for_claude()
     line = _line_with(box.run(["claude", "mcp", "list"]), f"plugin:{NAME}")
     if not line or "Connected" not in line:
         raise CheckFailed(f"`claude mcp list` did not show the plugin server connected: {line}")
@@ -267,6 +279,7 @@ def setup_claude(box: Sandbox, gig: str) -> tuple[str, str]:
         if not step:
             raise CheckFailed(f"setup neither ran nor printed `claude mcp add`: {plan}")
         box.run(step.split(": ", 1)[1].split())
+    box.trust_for_claude()
     line = _line_with(box.run(["claude", "mcp", "list"]), f"{NAME}:")
     if not line or "Connected" not in line:
         raise CheckFailed(f"`claude mcp list` did not show the server connected: {line}")
