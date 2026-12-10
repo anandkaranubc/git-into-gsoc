@@ -17,14 +17,11 @@ from git_into_gsoc.coach import (
     STANDARD_CODING_WEEKS,
     fitting_size,
     project_weeks,
+    quoted,
 )
 from git_into_gsoc.matching.profile import ContributorProfile
 
 GUIDE = "https://github.com/anandkaranubc/git-into-gsoc/blob/main/docs/guide"
-
-
-def _quote(name: str) -> str:
-    return '"' + name.replace('"', "") + '"'
 
 
 def _pace(hours: int) -> str:
@@ -74,7 +71,7 @@ def learning_path(
     application itself.
     """
     top = orgs[0] if orgs else None
-    name = _quote(top["name"]) if top else '"ORG"'
+    name = quoted(top["name"]) if top else '"ORG"'
     level = person.experience or "some"
     learn: list[str] = []
     org_name = str((top or {}).get("name") or "").lower()

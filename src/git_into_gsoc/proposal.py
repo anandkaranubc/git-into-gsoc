@@ -104,9 +104,17 @@ GENERIC_PHRASES = (
     "amazing community",
 )
 
-# `(?!\()` keeps Markdown link text such as "[Add type hints to solvers](url)" out.
+# `(?![(\[:])` keeps Markdown link text out: "[Add type hints to solvers](url)",
+# "[link][1]", and the "[link]: url" that defines it. A checkbox, "[ ]" or "[x]", starts
+# with none of the words. Templates also say what to write ("[Describe deliverables
+# here]"), name a field ("[University Name]"), or ask for a link ("[link to PR]"); a
+# draft holding all three read "No template placeholders left" (audit, 2026-12-09).
 PLACEHOLDER_RE = re.compile(
-    r"\[(?:your|insert|add|name|org|project|date|mentor)[^\]]*\](?!\()|<(?:insert|your|add)[^>]*>"
+    r"\[(?:(?:your|insert|add|name|org|project|date|mentor)"
+    r"|(?:describe|explain|link|list|enter|write|provide|fill in|specify|paste"
+    r"|university|college|email|github|title|time ?zone)\b)[^\]]{0,200}\](?![(\[:])"
+    r"|\[[^\]\n]{1,80}\bhere\](?![(\[:])"
+    r"|<(?:insert|your|add)[^>]*>"
     r"|\bTODO\b|\bTBD\b|\bXXX\b|lorem ipsum|\{\{[^}]+\}\}",
     re.IGNORECASE,
 )

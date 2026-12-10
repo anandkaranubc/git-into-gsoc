@@ -112,6 +112,12 @@ def _bounded(value: str, what: str, limit: int = MAX_TEXT_CHARS) -> str:
     return value
 
 
+# Saved names and links are printed in the commands `next` suggests. These characters
+# end a quoted argument or start a command inside one, and no organization's name or
+# project link needs them (audit, 2026-12-09).
+_SHELL_UNSAFE_RE = re.compile(r'["$`\\\x00-\x1f\x7f]')
+
+
 def _web_links(links: list[str]) -> list[str]:
     """Check that every link is a plain web address; a bare `github.com/...` gets https://."""
     if len(links) > MAX_LINKS:
@@ -154,6 +160,8 @@ def other_host_link(value: str) -> str | None:
     raw = (value or "").strip()
     if not raw.startswith(("https://", "http://")):
         return None
+    if re.search(r"\s", raw) or _SHELL_UNSAFE_RE.search(raw):
+        return None  # a link holds no spaces; the rest would be read as a command
     parsed = urlparse(raw)
     # hostname, not netloc: "github.com:443" is still GitHub.
     host = (parsed.hostname or "").lower()
@@ -401,6 +409,12 @@ class ProgressStore:
     @_mutating
     def shortlist_org(self, name: str) -> ProgressState:
         name = _bounded(_require(name, "organization name"), "organization name", MAX_NAME_CHARS)
+        if _SHELL_UNSAFE_RE.search(name):
+            raise InputError(
+                "An organization name cannot hold a double quote, $, backtick, backslash, "
+                "or line break.",
+                hint='Pass the name as the GSoC site spells it, for example --value "SymPy".',
+            )
         state = self.load()
         if name.lower() not in {org.lower() for org in state.shortlisted_orgs}:
             state.shortlisted_orgs.append(name)

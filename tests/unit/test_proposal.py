@@ -303,3 +303,24 @@ def test_links_and_code_blocks_do_not_count_as_words() -> None:
     assert word_count(f"I fixed {links}\nsee {code}\nthe end") == 5
     assert mirrored_fraction(code, code) == 0.0
     assert _by_id(check_proposal(STRONG))["length"]["status"] == "warn"
+
+
+def test_placeholders_that_say_what_to_write_are_found() -> None:
+    """A draft holding "[Describe deliverables here]", "[University Name]" and "[link to
+    PR]" read "No template placeholders left" (audit, 2026-12-09)."""
+    from git_into_gsoc.proposal import placeholders
+
+    left = ["[Describe deliverables here]", "[University Name]", "[link to PR]"]
+    assert placeholders("## Deliverables\n" + "\n".join(left)) == left
+    assert placeholders("[Add timeline here] and [Title of your proposal]") == [
+        "[Add timeline here]",
+        "[Title of your proposal]",
+    ]
+    # Links, reference links and their definitions, checkboxes, and citations are not.
+    fine = (
+        "- [ ] write tests\n- [x] read the guide\n[link](https://example.org) [docs][d] "
+        "[click here](https://example.org) [1] [Smith 2020] [GSoC 2026] [Listed below]\n"
+        "[link]: https://example.org\n[github]: https://github.com/me\n"
+    )
+    assert placeholders(fine) == []
+    assert placeholders("[your" * 50_000) == []  # an unclosed run is read once
