@@ -46,7 +46,10 @@ _OPTIONS_LEAD_RE = re.compile(
     r"\b(?:types?|kinds?|categor(?:y|ies)|nature) of (?:th(?:e|is) |your )?"
     r"(?:changes?|pr|pull request|contribution|patch)\b|"
     r"\bwhat (?:kind|type|sort) of (?:changes?|pr|pull request|contribution|patch)\b|"
-    r"\bwhat (?:is|does) this (?:pr|pull request|change|patch)\b|"
+    # "What does this PR change?" asks what it holds, and "Tests", "Changelog" under it
+    # are a checklist: one ticked box silenced the rest (review, 2026-12-10).
+    r"\bwhat (?:is|does) this (?:pr|pull request|change|patch)\b"
+    r"(?!\s+(?:change|include|add|contain|touch)s?\b)|"
     r"\b(?:choose|select|pick|tick|check|mark) (?:only |at least |exactly )?one\b"
     r"(?=\s*(?:of\b|option|box|[:).]|$))|"
     r"\boptions that are not relevant\b",
@@ -62,7 +65,14 @@ _STATEMENT_ITEM_RE = re.compile(
     r"was|were|been|pass(?:es|ing)?|added|updated|tested|reviewed|signed|followed|ran|read)\b",
     re.I,
 )
-_COMMENT_LINE_RE = re.compile(r"\s*<!--.*-->\s*")
+
+
+def _is_comment_line(line: str) -> bool:
+    """A line that is one whole HTML comment, such as a template's hint above its boxes.
+    Read one line at a time, it never needs to span lines; a regex for it was flagged by
+    CodeQL as an HTML filter that misses comments with newlines (review, 2026-12-10)."""
+    text = line.strip()
+    return text.startswith("<!--") and text[4:].endswith("-->")
 
 
 def _is_choice(lead: str, run: list[tuple[bool, str]]) -> bool:
@@ -142,7 +152,7 @@ def unticked_items(body: str) -> list[str]:
             # line of its own above it, is never taken for more options.
             items += [] if _is_choice(lead, run) else run
             run, lead = None, ""
-        if line.strip() and not _COMMENT_LINE_RE.fullmatch(line):
+        if line.strip() and not _is_comment_line(line):
             lead = line.strip()[:300]
     unticked: list[str] = []
     i = 0

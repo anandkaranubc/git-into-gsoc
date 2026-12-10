@@ -901,11 +901,24 @@ _TITLE_ACTION_RE = re.compile(
 _TITLE_READ_RE = re.compile(
     r"(?:github\.event|context\.payload)\.pull_request\.title|\bpr view\b.{0,80}\btitle\b", re.I
 )
-_TITLE_TEST_RE = re.compile(
-    r"exit 1|setFailed|grep|=~|\.match\(|\.test\(|commitlint|regex|"
-    r"title[\w-]{0,40}\.(?:py|js|mjs|cjs|ts|sh|rb)\b",
+# A test of the title is not a check unless a failed test fails the step: a script that
+# ran `.test(title)` only to add a label, a `grep` of the title before `&& gh pr edit
+# --add-label`, and `curl -d "PR: <title>" $HOOK || exit 1` each read as a gate (review,
+# 2026-12-10). These fail the step that reads the title, whatever the line.
+_TITLE_FAILS_RE = re.compile(
+    r"setFailed|commitlint|"
+    r"(?:(?:check|lint|valid\w{0,8}|verify|enforce)[\w-]{0,20}title|title[-_](?:check|lint|valid))"
+    r"[\w-]{0,20}\.(?:py|js|mjs|cjs|ts|sh|rb)\b|"
+    r"^(?:-\s+)?name\s*:.{0,40}\b(?:(?:check|lint|valid\w{0,8}|verify|enforce)\b.{0,20}\btitle|"
+    r"title\b.{0,20}\b(?:check|lint|valid))",
     re.I,
 )
+_TITLE_VAR_RE = re.compile(r"(\w+)\s*[:=]\s*[\"']?\$\{\{\s*github\.event\.pull_request\.title")
+_SHELL_TEST_RE = re.compile(r"=~|\bgrep\b|\[\[?\s|\.match\(|\.test\(")
+_EXIT_RE = re.compile(r"\bexit\s+(?:1|\"?\$\?\"?)(?![\w$])")
+# A lone `grep -q` fails the step under the runner's `bash -e`; one in a condition does not.
+_QUIET_GREP_RE = re.compile(r"\bgrep\s+(?:-\w*q|--quiet)")
+_CONDITION_RE = re.compile(r"&&|\|\||\b(?:if|then|while|until)\b|\$\(")
 _STEP_START_RE = re.compile(r"\s*-\s+(?:name|uses|run|id|env|if|with|shell|working-directory)\s*:")
 _IF_LINE_RE = re.compile(r"(?:-\s+)?if\s*:")
 
@@ -946,9 +959,30 @@ def _lints_title(workflow: str) -> bool:
     for above, step in _workflow_steps(workflow):
         # `if: contains(github.event.pull_request.title, 'WIP')` picks when to run; it
         # checks nothing. A title passed in the job's `env:` reaches every step.
-        own = "\n".join(line for line in step if not _IF_LINE_RE.match(line))
-        passed = "\n".join(line for line in above if not _IF_LINE_RE.match(line))
-        if _TITLE_TEST_RE.search(own) and _TITLE_READ_RE.search(f"{passed}\n{own}"):
+        own = [line for line in step if not _IF_LINE_RE.match(line)]
+        passed = [line for line in above if not _IF_LINE_RE.match(line)]
+        if _TITLE_READ_RE.search("\n".join([*passed, *own])) and _fails_on_title(passed, own):
+            return True
+    return False
+
+
+def _fails_on_title(passed: list[str], own: list[str]) -> bool:
+    names = {m.group(1) for line in [*passed, *own] if (m := _TITLE_VAR_RE.search(line))}
+    title_ref = re.compile(
+        "|".join(
+            [r"(?i:title)", *(rf"\$\{{?{re.escape(n)}\b|env\.{re.escape(n)}\b" for n in names)]
+        )
+    )
+    tested = False
+    for line in own:
+        if _TITLE_FAILS_RE.search(line):
+            return True
+        test = bool(_SHELL_TEST_RE.search(line) and title_ref.search(line))
+        if test and _QUIET_GREP_RE.search(line) and not _CONDITION_RE.search(line):
+            return True
+        # `exit 1` after a test of the title, not after a network call that quotes it.
+        tested = tested or test
+        if tested and _EXIT_RE.search(line) and not re.search(r"\b(?:curl|wget)\b", line):
             return True
     return False
 

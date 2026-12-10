@@ -546,6 +546,14 @@ _REAL_CHECKLISTS = {
             "I have added necessary documentation",
         ],
     ),
+    "what the pull request changes, as nouns": (
+        "## What does this PR change?\n- [x] Code\n- [ ] Tests\n- [ ] Changelog\n",
+        ["Tests", "Changelog"],
+    ),
+    "what the pull request includes": (
+        "What does this pull request include?\n- [x] Docs\n- [ ] Tests\n",
+        ["Tests"],
+    ),
     "no option ticked": (
         "## Type of change\n- [ ] Bug fix\n- [ ] New feature\n",
         ["Bug fix", "New feature"],

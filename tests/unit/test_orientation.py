@@ -950,6 +950,17 @@ _TITLE_CHECKS = {
         "on: pull_request\njobs:\n  t:\n    uses: org/.github/.github/workflows/pr-title.yml@main\n"
     ),
     "a quoted action": _job('      - uses: "amannn/action-semantic-pull-request@v5"\n'),
+    "a step named for the check that passes the title to a script": _job(
+        "      - uses: actions/checkout@v4\n      - name: Validate PR title\n"
+        f"        env:\n          PR_TITLE: {_TITLE}\n"
+        '        run: ./scripts/lint.sh "$PR_TITLE"\n'
+    ),
+    "a test of the title, then exit 1 on a later line": _job(
+        f"      - env:\n          T: {_TITLE}\n        run: |\n"
+        "          if ! echo \"$T\" | grep -Eq '^(feat|fix): '; then\n"
+        "            echo 'Start the title with feat: or fix:'\n            exit 1\n"
+        "          fi\n"
+    ),
 }
 _NO_TITLE_CHECK = {
     "a chat notice with the title, and a failing step in another job": (
@@ -968,6 +979,21 @@ _NO_TITLE_CHECK = {
     ),
     "an action that writes a title": (
         "on: schedule\njobs:\n  r:\n    steps:\n      - uses: foo/set-pr-title@v1\n"
+    ),
+    "a script that tests the title only to add a label": _job(
+        "      - uses: actions/github-script@v7\n        with:\n          script: |\n"
+        "            const title = context.payload.pull_request.title;\n"
+        "            if (/^docs/.test(title)) await github.rest.issues.addLabels({labels: ['docs']});\n"
+    ),
+    "a grep of the title that only adds a label": _job(
+        f"      - env:\n          TITLE: {_TITLE}\n"
+        "        run: echo \"$TITLE\" | grep -qi '^docs' && gh pr edit --add-label docs\n"
+    ),
+    "a notice with the title that fails when the network does": _job(
+        f'      - run: curl -d "PR: {_TITLE}" $HOOK || exit 1\n'
+    ),
+    "the title in the job's env, and a test step that does not use it": _job(
+        "      - run: pytest || exit 1\n", above=f"    env:\n      PR_TITLE: {_TITLE}\n"
     ),
 }
 
