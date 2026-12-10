@@ -306,8 +306,11 @@ def _register(plan: SetupPlan, assistant: Assistant, *, dry_run: bool) -> Change
     if link := _project_link(plan, path, backup_path(path)):
         return Change(assistant.label, "mcp", path, "skipped", _link_note(link, plan))
     fmt = target.fmt_for(plan.scope)
+    # A project's file comes with the repository, so only the person's own (user) file
+    # keeps what was added to our entry.
+    keep = plan.scope == "user"
     if fmt == "toml-codex":
-        action, note = register_codex_toml(path, plan.command, dry_run=dry_run)
+        action, note = register_codex_toml(path, plan.command, dry_run=dry_run, keep_extras=keep)
         by_hand = (
             f'[mcp_servers."{SERVER_NAME}"] with command = {json.dumps(plan.command[0])} '
             f"and args = {json.dumps(plan.command[1:])}"
@@ -315,7 +318,7 @@ def _register(plan: SetupPlan, assistant: Assistant, *, dry_run: bool) -> Change
     else:
         key = "servers" if fmt == "json-servers" else "mcpServers"
         entry = server_entry(plan.command, fmt, target.style_for(plan.scope))
-        action, note = register_json(path, key, entry, dry_run=dry_run)
+        action, note = register_json(path, key, entry, dry_run=dry_run, keep_extras=keep)
         by_hand = f'inside "{key}": "{SERVER_NAME}": {json.dumps(entry)}'
     if action == "skipped":
         # The file was left alone (comments, invalid syntax); say exactly what to add.
