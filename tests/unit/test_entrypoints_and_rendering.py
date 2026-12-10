@@ -275,3 +275,37 @@ def test_draft_check_reads_messages_saved_by_any_common_editor(
     )
     assert result.exit_code == 0, result.output[-600:]
     assert json.loads(result.output)["words"] == 6
+
+
+def test_python_m_mcp_help_prints_help_and_does_not_start_the_server(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys,  # type: ignore[no-untyped-def]
+) -> None:
+    # `python -m git_into_gsoc mcp --help` started the server and waited on stdin.
+    from git_into_gsoc import mcp_server
+
+    started: list[bool] = []
+    monkeypatch.setattr(mcp_server, "main", lambda: started.append(True))
+    monkeypatch.setattr("sys.argv", ["git-into-gsoc", "mcp", "--help"])
+    with pytest.raises(SystemExit) as exit_info:
+        entry.main()
+    assert exit_info.value.code in (0, None)
+    assert "Run the MCP server" in capsys.readouterr().out and started == []
+    monkeypatch.setattr("sys.argv", ["git-into-gsoc", "mcp"])
+    entry.main()
+    assert started == [True]
+
+
+@respx.mock
+def test_org_shortlist_says_it_saved() -> None:
+    # `org NAME --shortlist` saved the name and printed nothing about it.
+    from git_into_gsoc.progress.store import ProgressStore
+
+    for source in (OFFICIAL, ARCHIVE, "https://api.github.com/"):
+        respx.get(url__startswith=source).mock(return_value=httpx.Response(503))
+    result = runner.invoke(app, ["org", "SymPy", "--shortlist"], env={"COLUMNS": "200"})
+    assert result.exit_code == 0, result.output
+    assert "Saved SymPy to your shortlist." in result.output
+    assert ProgressStore().load().shortlisted_orgs == ["SymPy"]
+    plain = runner.invoke(app, ["org", "SymPy"], env={"COLUMNS": "200"})
+    assert "to your shortlist" not in plain.output
