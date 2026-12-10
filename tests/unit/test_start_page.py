@@ -116,3 +116,51 @@ def test_blank_answers_rank_nothing(page_index: OrgIndex) -> None:
     result = answer(page_index, technologies="", interests="", hours=None, experience=None)
     assert result["organizations"] == []
     assert result["commands"] == ["git-into-gsoc start"]
+
+
+HOSTILE = [
+    "python, $(touch x)",
+    "python, `touch x`",
+    "it's c++!",
+    'say "hi" \\ $HOME',
+    "a; touch x | b && c > x",
+    "two\nlines",
+]
+
+
+@pytest.mark.parametrize("value", HOSTILE)
+def test_a_quoted_answer_is_one_literal_word_to_a_shell(value: str, tmp_path: Path) -> None:
+    # /start/#know=python, $(touch x) once came back as --tech "python, $(touch x)",
+    # and pasting that into sh ran the $(...).
+    import shlex
+    import shutil
+    import subprocess
+
+    from scripts.start_page import shell_quote
+
+    quoted = shell_quote(value)
+    assert quoted.startswith("'")
+    assert shlex.split(f"git-into-gsoc start --tech {quoted}")[-1] == value
+    if shutil.which("sh"):
+        ran = subprocess.run(
+            ["sh", "-c", f"printf %s {quoted}"], cwd=tmp_path, capture_output=True, text=True
+        )
+        assert ran.stdout == value
+        assert not list(tmp_path.iterdir())
+
+
+def test_ordinary_answers_keep_double_quotes_that_every_shell_reads() -> None:
+    from scripts.start_page import shell_quote
+
+    # cmd.exe does not read single quotes, so they are kept for the values that need them
+    for value in ("python", "c++, c#, node.js", "machine learning", "R&D (hardware)"):
+        assert shell_quote(value) == f'"{value}"'
+
+
+def test_the_terminal_command_cannot_run_what_a_link_put_in_an_answer(
+    page_index: OrgIndex,
+) -> None:
+    result = answer(page_index, technologies="python, $(touch x)", interests="`id`, science")
+    assert result["commands"] == [
+        "git-into-gsoc start --tech 'python, $(touch x)' --interests '`id`, science'"
+    ]

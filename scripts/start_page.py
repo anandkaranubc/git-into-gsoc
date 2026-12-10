@@ -11,6 +11,8 @@ browser has only those.
 from __future__ import annotations
 
 import json
+import re
+import shlex
 from typing import Any
 
 from git_into_gsoc.coach import hours_note
@@ -23,6 +25,8 @@ from git_into_gsoc.validation import split_csv
 # As `start` shows: three organizations, with two spares in case one sits the year out.
 LIMIT = 3
 SPARES = 2
+# Characters no shell reads specially inside double quotes: "c++, c#", "node.js", "R&D".
+_PLAIN = re.compile(r"[\w ,.+#/:()&'@-]*")
 
 
 def load_index(data: dict[str, Any]) -> OrgIndex:
@@ -36,8 +40,15 @@ def load_index(data: dict[str, Any]) -> OrgIndex:
     )
 
 
-def _shell(value: str) -> str:
-    return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+def shell_quote(value: str) -> str:
+    """One argument of a command the visitor may paste into a terminal.
+
+    A link to the page can carry the first answer, and `/start/#know=python, $(touch x)`
+    once came back as `--tech "python, $(touch x)"`: pasted into sh, the `$(...)` ran.
+    Ordinary words keep double quotes, which cmd.exe and PowerShell read too. Anything
+    else is quoted so a POSIX shell (sh, bash, zsh) takes every character literally.
+    """
+    return f'"{value}"' if _PLAIN.fullmatch(value) else shlex.quote(value)
 
 
 def _org(match: OrgMatch) -> dict[str, Any]:
@@ -90,9 +101,13 @@ def answer(
     if experience:
         commands.append(f"git-into-gsoc profile --experience {experience}")
     options = [
-        *(["--tech", _shell(", ".join(w.raw for w in person.skills))] if person.skills else []),
         *(
-            ["--interests", _shell(", ".join(w.raw for w in person.interests))]
+            ["--tech", shell_quote(", ".join(w.raw for w in person.skills))]
+            if person.skills
+            else []
+        ),
+        *(
+            ["--interests", shell_quote(", ".join(w.raw for w in person.interests))]
             if person.interests
             else []
         ),

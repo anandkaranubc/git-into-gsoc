@@ -4,17 +4,24 @@ cover every official organization and never let data text break the HTML."""
 from __future__ import annotations
 
 import json
+import re
 import sys
 import zipfile
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from scripts.build_site import (  # noqa: E402
     ANALYTICS,
+    KEEP_ANSWER_LOCAL,
     PLAN_PATH,
     PLAN_YEAR,
+    PYODIDE_URL,
+    SITE_URL,
+    START_SCRIPT,
+    WHEELS,
     breadcrumbs,
     build,
     history_for,
@@ -213,3 +220,141 @@ def test_an_organization_page_quotes_its_ai_rules_escaped(tmp_path: Path) -> Non
     page = (out / "orgs/jenkins/index.html").read_text(encoding="utf-8")
     assert "You may not paste &lt;AI&gt; code." in page
     assert 'href="https://x.org/ai-policy" data-out="org-link/ai-policy"' in page
+
+
+def _official_page_data(tmp_path: Path, names: dict[str, str]) -> Path:
+    data = tmp_path / "data"
+    data.mkdir()
+    orgs = [{"name": n, "slug": s, "categories": [], "tech_tags": []} for s, n in names.items()]
+    (data / "official_orgs.json").write_text(
+        json.dumps({"year": 2026, "generated": "2026-12-09", "organizations": orgs})
+    )
+    (data / "org_signals.json").write_text(json.dumps({"organizations": {}}))
+    (data / "org_history.json").write_text(json.dumps({"organizations": {}}))
+    return data
+
+
+def test_an_organization_name_cannot_run_inside_its_terminal_commands(tmp_path: Path) -> None:
+    # "Joomla!" in double quotes is history expansion in an interactive bash, and a name
+    # is data from the official list, so it gets the same quoting as a visitor's answer.
+    names = {"plain": "Plain Org", "joomla": "Joomla!", "evil": "Evil $(touch x) `id`"}
+    out = tmp_path / "site"
+    build(out, _official_page_data(tmp_path, names))
+    page = (out / "orgs/plain/index.html").read_text(encoding="utf-8")
+    assert 'git-into-gsoc org "Plain Org" --shortlist' in page
+    page = (out / "orgs/joomla/index.html").read_text(encoding="utf-8")
+    assert "git-into-gsoc repos 'Joomla!'\n" in page
+    page = (out / "orgs/evil/index.html").read_text(encoding="utf-8")
+    assert "git-into-gsoc issues --org 'Evil $(touch x) `id`'</code>" in page
+    assert 'org "Evil' not in page
+
+
+def test_the_wall_of_doors_stays_out_of_the_tab_order(tmp_path: Path) -> None:
+    # 183 doors repeated the cards' links: 222 presses of Tab to reach the first card.
+    build(tmp_path)
+    index = (tmp_path / "orgs/index.html").read_text(encoding="utf-8")
+    doors = re.findall(r'<a class="door"[^>]*>', index)
+    assert len(doors) > 100
+    assert all('tabindex="-1"' in door and "href=" in door for door in doors)
+    # the note under the wall repeated every door's name to a screen reader
+    note = re.search(r"<p[^>]*data-wall-note[^>]*>", index)
+    assert note and "aria-live" not in note.group(0)
+
+
+def test_the_first_answer_leaves_the_address_before_the_counter_reads_it(tmp_path: Path) -> None:
+    # The home page's form sends ?know= when home.js has not loaded yet, and the
+    # counter's script sends the query string with the page view.
+    build(tmp_path)
+    page = (tmp_path / "start/index.html").read_text(encoding="utf-8")
+    assert page.count(KEEP_ANSWER_LOCAL) == 1
+    assert page.index(KEEP_ANSWER_LOCAL) < page.index(ANALYTICS)
+    assert 'query.delete("know")' in KEEP_ANSWER_LOCAL and "#know=" in KEEP_ANSWER_LOCAL
+    assert KEEP_ANSWER_LOCAL not in (tmp_path / "orgs/index.html").read_text(encoding="utf-8")
+    # the page then reads the fragment only
+    assert "location.search).get(" not in START_SCRIPT
+
+
+def test_the_start_page_recovers_from_a_matcher_that_failed() -> None:
+    # Offline, the page said "Still loading the matcher" for ever: the dead worker was
+    # kept, so a later press of the button never started a new one.
+    fail = START_SCRIPT.split("function fail(reason) {")[1].split("\n    }\n")[0]
+    assert "worker.terminate();" in fail and "worker = null;" in fail
+    assert "press the button to try again" in fail and "git-into-gsoc start" in fail
+    # one line of the error, and no "(undefined)" when there is none
+    assert '.split("\\n").pop().slice(0, 160)' in fail
+    assert '(why ? " (" + why + ")" : "")' in fail
+    assert START_SCRIPT.count("fail(") == 3  # the definition, a failed load, a worker error
+    assert "event.message + " not in START_SCRIPT and "data.failed + " not in START_SCRIPT
+
+
+def test_the_start_page_keeps_answers_in_the_tab_and_sends_them_nowhere() -> None:
+    assert "sessionStorage.setItem(KEPT, JSON.stringify(kept))" in START_SCRIPT
+    assert "JSON.parse(sessionStorage.getItem(KEPT))" in START_SCRIPT
+    # The answers are personal free text. The only message the page sends is to its own worker.
+    for sender in ("fetch(", "XMLHttpRequest", "sendBeacon", "localStorage", "goatcounter"):
+        assert sender not in START_SCRIPT, sender
+    assert START_SCRIPT.count("postMessage(") == 1
+
+
+def test_the_start_page_says_results_arrived_and_scrolls_as_the_visitor_asked() -> None:
+    assert 'found + " organization"' in START_SCRIPT
+    assert "announce(data.result.organizations.length);" in START_SCRIPT
+    # the stylesheet owns smooth scrolling, and turns it off for prefers-reduced-motion
+    assert 'behavior: "smooth"' not in START_SCRIPT
+    css = (ROOT / "site/styles.css").read_text(encoding="utf-8")
+    assert "@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }" in css
+
+
+def test_each_counted_event_has_something_to_listen_to_and_a_question(tmp_path: Path) -> None:
+    # track.js listened for a select with the id org-category that no page had, so
+    # choosing a category on the organizations page was never counted.
+    build(tmp_path)
+    track = (ROOT / "site/track.js").read_text(encoding="utf-8")
+    home = (ROOT / "site/index.html").read_text(encoding="utf-8")
+    orgs = (tmp_path / "orgs/index.html").read_text(encoding="utf-8")
+    start = (tmp_path / "start/index.html").read_text(encoding="utf-8")
+    for wanted in re.findall(r'getElementById\("([^"]+)"\)', track):
+        assert f'id="{wanted}"' in orgs + start + home, wanted
+    assert ".lane .cat" in track and 'class="lane"><button type="button" class="cat"' in orgs
+    assert 'querySelector("form.ask")' in track and '<form class="ask"' in home
+    # one submit per run the visitor started with answers, one result per run that showed some
+    for signal in ("gig-run", "gig-results"):
+        assert track.count(f'"{signal}"') == 1 and START_SCRIPT.count(f'"{signal}"') == 1, signal
+    assert 'addEventListener("submit", function () { count("start/' not in track
+    rules = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+    table = rules.split("### Measuring the site")[1].split("\n### ")[0]
+    for name in re.findall(r'count\("([a-z-]+/)', track):
+        assert f"`{name}" in table, name
+
+
+def test_the_copy_button_takes_the_install_line_and_nothing_else() -> None:
+    # It took three lines: zsh on macOS stopped at "# then, in a new terminal:" with
+    # "command not found: #", then ran the last line before the install was on the PATH.
+    home = (ROOT / "site/index.html").read_text(encoding="utf-8")
+    for panel, opener in (("unix", "curl -fsSL "), ("windows", "irm ")):
+        block = home.split(f'<pre id="panel-{panel}"')[1].split("</pre>")[0]
+        copied = re.findall(r'<code class="copyable">(.*?)</code>', block, flags=re.S)
+        assert len(copied) == 1 and copied[0].startswith(opener) and "\n" not in copied[0]
+        assert "then, in a new" in block and block.rstrip().endswith("git-into-gsoc start</code>")
+
+
+def test_the_privacy_page_names_every_other_site_the_pages_load_from(tmp_path: Path) -> None:
+    # It named GoatCounter and YouTube only, while every page asked Google Fonts for a
+    # font and the start page asked jsDelivr and PyPI for the matcher.
+    build(tmp_path)
+    asked = {urlsplit(PYODIDE_URL).hostname, *(urlsplit(wheel).hostname for wheel in WHEELS)}
+    for page in (tmp_path / "start/index.html", ROOT / "site/index.html"):
+        asked |= set(
+            re.findall(
+                r'<(?:script|link|img|iframe)\b[^>]*\b(?:src|href)="https://([^/"]+)',
+                page.read_text(encoding="utf-8"),
+            )
+        )
+    pictures = (ROOT / "docs/assistants.md").read_text(encoding="utf-8")
+    asked |= set(re.findall(r"!\[[^\]]*\]\(https://([^/)]+)", pictures))
+    asked -= {urlsplit(SITE_URL).hostname}
+    assert {"fonts.gstatic.com", "cdn.jsdelivr.net", "img.shields.io"} <= asked
+    privacy = (ROOT / "docs/privacy.md").read_text(encoding="utf-8")
+    website = privacy.split("## The website")[1].split("\n## ")[0]
+    for host in sorted(asked):
+        assert host in website, host

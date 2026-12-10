@@ -163,10 +163,10 @@ The site counts page views and a few named clicks with GoatCounter; [docs/privac
 |---|---|
 | `copy/unix`, `copy/windows`, `copy/setup` | Which install commands get copied? |
 | `install/<app>` | Which one-click assistant install is used? |
-| `start/submit`, `start/results` | How often does the start page get as far as results? |
+| `start/submit`, `start/results` | How often does a run on the start page end with organizations? `start/submit` is one press of the button with at least one answer. `start/results` is one such run that showed organizations. Results divided by submits is the share of runs that finish. A run the page repeats from saved answers counts as neither. |
 | `org-link/<kind>` | Which links do visitors follow off an organization page (ideas, website, guide, source, contact, ai-policy)? |
-| `to-start/<page>` | Which kinds of page (home, orgs, org, docs, video) send visitors to the start page? |
-| `orgs/filter` | Does anyone use the organization filters, or only scroll? Counted once per visit; nothing typed is sent. |
+| `to-start/<page>` | Which kinds of page (home, orgs, org, docs, video) send visitors to the start page? Answering the home page's first question counts as `to-start/home`. |
+| `orgs/filter` | Does anyone use the organization filters (the search box, a technology, or a category), or only scroll? Counted once per visit; nothing typed is sent. |
 | `out/<host>` | Where else do visitors leave to? |
 | `to-video/<page>` | Which kinds of page send visitors to a video page? |
 | `video/play`, `video/chapter`, `video/transcript` | Does anyone press play on a video page, and from the picture, a chapter time, or the transcript? |
