@@ -73,3 +73,49 @@ def test_docs_pages_join_the_sitemap_once(tmp_path: Path) -> None:
     assert sitemap.count("<loc>https://gitintogsoc.me/docs/</loc>") == 1
     assert sitemap.count("<loc>") == 1 + len(list((ROOT / "docs").rglob("*.md")))
     assert sitemap.rstrip().endswith("</urlset>")
+
+
+def test_every_code_block_can_be_focused_so_a_keyboard_can_scroll_it(tmp_path: Path) -> None:
+    # A block with a long line scrolls sideways, and 72 of them in the docs could not be
+    # reached with the Tab key, so a keyboard user could not read the end of the line.
+    _build(tmp_path)
+    blocks = 0
+    for page in (tmp_path / "docs").rglob("index.html"):
+        html = page.read_text(encoding="utf-8")
+        assert "<pre>" not in html, page
+        blocks += html.count('<pre tabindex="0">')
+    assert blocks > 50
+
+
+def test_the_stylesheet_keeps_phone_widths_from_scrolling_sideways() -> None:
+    css = (ROOT / "site" / "styles.css").read_text(encoding="utf-8")
+    # A long command or address inside a sentence made seven docs pages wider than 375 px.
+    body = re.search(r"^body \{(.*?)^\}", css, flags=re.M | re.S)
+    assert body and "overflow-wrap: break-word;" in body.group(1)
+    # The header links needed 352 px: wider than a 360 px phone, and than 320 px.
+    narrow = re.search(r"^@media \(max-width: 380px\) \{(.*?)^\}", css, flags=re.M | re.S)
+    assert narrow and ".nav-links {" in narrow.group(1) and "flex-wrap: wrap" in narrow.group(1)
+    # The start page's button is one long phrase, wider than its column at 360 px.
+    assert ".questions .go { white-space: normal; }" in css
+
+
+def test_the_header_hides_its_optional_links_until_the_whole_row_fits() -> None:
+    # With every link the row needs 495 px inside the gutters. The links were hidden only
+    # up to 460 px, so from 461 to 537 px the home and brand pages scrolled sideways.
+    css = (ROOT / "site" / "styles.css").read_text(encoding="utf-8")
+    hidden = re.search(
+        r"^@media \(max-width: (\d+)px\) \{ \.nav-links \.optional \{ display: none; \} \}$",
+        css,
+        flags=re.M,
+    )
+    assert hidden and int(hidden.group(1)) >= 540
+
+
+def test_the_start_button_stays_on_one_line_on_common_phones() -> None:
+    # 286 px of button in a 266 px column at 360 px: wrapping it fixed the overflow, and
+    # a little less padding and type keeps it on one line at 360 and 375 px too.
+    css = (ROOT / "site" / "styles.css").read_text(encoding="utf-8")
+    narrow = re.search(r"^@media \(max-width: 380px\) \{(.*?)^\}", css, flags=re.M | re.S)
+    assert (
+        narrow and ".questions .go { padding-inline: 14px; font-size: 0.95rem; }" in narrow.group(1)
+    )
