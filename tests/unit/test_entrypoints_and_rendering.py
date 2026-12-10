@@ -78,12 +78,51 @@ def test_snapshot_refresh_command_writes_files(
     respx.get(f"{ARCHIVE}/organizations.json").mock(
         return_value=httpx.Response(200, json=load_fixture("archive_organizations.json"))
     )
+    program = load_fixture("official_program_2026.json")
+    respx.get(f"{OFFICIAL}/2026/").mock(return_value=httpx.Response(200, json=program))
+    # An unreadable answer for the coming year must not stop the rest of the refresh.
+    respx.get(f"{OFFICIAL}/2027/").mock(return_value=httpx.Response(200, json={"oops": 1}))
     monkeypatch.setattr(snapshot, "_data_dir", lambda: tmp_path)
     assert snapshot.main(["2026"]) == 0
     assert (tmp_path / snapshot.HISTORY_FILE).is_file()
     assert (tmp_path / snapshot.OFFICIAL_FILE).is_file()
+    programs = json.loads((tmp_path / snapshot.PROGRAMS_FILE).read_text(encoding="utf-8"))
+    assert list(programs["programs"]) == ["2026"]
+    assert programs["programs"]["2026"]["milestones"] == program["milestones"]
     respx.get(f"{OFFICIAL}/2031/organizations/").mock(return_value=httpx.Response(404))
     assert snapshot.main(["2031"]) == 1
+
+
+def test_program_dates_gain_a_year_keep_the_others_and_do_not_churn(tmp_path: Path) -> None:
+    # Google published 2027 on 2026-12-09. Nothing refreshed the file, so the site's
+    # dates page went on saying "Google has not published the dates yet".
+    y2026 = {"stats": {"orgs_accepted": 184}, "milestones": [{"name": "a"}], "slug": "2026"}
+    y2027 = {"stats": {}, "milestones": [{"name": "b"}], "date_updated": "2026-12-08"}
+    path = snapshot.write_programs({2026: y2026}, tmp_path)
+    first = path.read_bytes()
+    assert snapshot.write_programs({2026: y2026}, tmp_path).read_bytes() == first
+    assert snapshot.write_programs({}, tmp_path).read_bytes() == first
+    snapshot.write_programs({2027: y2027}, tmp_path)
+    saved = json.loads(path.read_text(encoding="utf-8"))["programs"]
+    assert saved == {
+        "2026": {"stats": {"orgs_accepted": 184}, "milestones": [{"name": "a"}]},
+        "2027": {"stats": {}, "milestones": [{"name": "b"}]},
+    }
+
+
+def test_the_package_ships_the_published_2027_dates() -> None:
+    from datetime import UTC, datetime
+
+    from git_into_gsoc.gsoc.timeline import program_status
+
+    status = program_status(
+        2027, official_program=None, offline=True, now=datetime(2026, 12, 10, tzinfo=UTC)
+    )
+    assert status["dates_are_official"] is True
+    assert status["phase"]["id"] != "before_announcement"
+    dates = {m["key"]: m["at"][:10] for m in status["timeline"]}
+    assert dates["prog_announce"] == "2026-12-09"
+    assert dates["proposal_deadline"] == "2027-03-30"
 
 
 @respx.mock

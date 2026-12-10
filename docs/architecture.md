@@ -71,7 +71,7 @@ Scoring lives in `scoring/` and `matching/` and is pure Python with no network, 
 | `github/pulls.py` | A contributor's open pull requests | The part of `next` that says which pull requests need the person and which are waiting |
 | `gsoc/archive.py` | Official archive of completed projects | `mentors`: who mentored which project, per year |
 | `gsoc/project_ideas.py` | An organization's ideas page | `ideas`: the page split into structured project ideas with a confidence per idea |
-| `gsoc/snapshot.py` | Embedded organization data in `data/` | Organization history that works offline and without downloading the full archive |
+| `gsoc/snapshot.py` | Embedded organization data and official program dates in `data/` | Organization history and published dates that work offline and without downloading the full archive |
 | `progress/store.py` | Local `progress.json` in the user's data directory | Phases, shortlist, tracked links, notes, inferred profile. Nothing leaves the machine. |
 | `guidance.py` | Static | Official links, anti-spam rules, journey phases, proposal checklist |
 

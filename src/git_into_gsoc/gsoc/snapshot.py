@@ -10,6 +10,9 @@ source is down, and never needs the 15 MB archive just to rank organizations:
   (name, tags, description, links, channels), used when the live site and the
   archive are both unavailable, and by ranking for the description text.
 
+A third file, ``program_history.json``, holds each year's official dates. The
+site's dates page, offline runs, and estimates for an unpublished year read it.
+
 The snapshot-refresh workflow runs ``python -m git_into_gsoc.gsoc.snapshot`` every
 Monday and opens a pull request when the data changed; run it by hand before a
 release if that is sooner.
@@ -27,6 +30,8 @@ from typing import Any
 
 HISTORY_FILE = "org_history.json"
 OFFICIAL_FILE = "official_orgs.json"
+PROGRAMS_FILE = "program_history.json"
+_PROGRAM_FIELDS = ("stats", "project_sizes", "milestones")
 _OFFICIAL_FIELDS = (
     "name",
     "slug",
@@ -151,9 +156,30 @@ def write_snapshot(
     return history_path, official_path
 
 
+def write_programs(programs: dict[int, dict[str, Any]], out: Path) -> Path:
+    """Put each given year's official dates into ``program_history.json``. Years already
+    there stay, and an unchanged refresh leaves the file byte-identical."""
+    path = out / PROGRAMS_FILE
+    payload: dict[str, Any]
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        payload = {"source": "https://summerofcode.withgoogle.com/api/program/{year}/"}
+    before: dict[str, Any] = payload.get("programs") or {}
+    after = dict(before)
+    for year, program in programs.items():
+        after[str(year)] = {k: program[k] for k in _PROGRAM_FIELDS if k in program}
+    if after != before:
+        payload["fetched_at"] = datetime.now(UTC).date().isoformat()
+        payload["programs"] = dict(sorted(after.items()))
+        path.write_text(json.dumps(payload, indent=1) + "\n", encoding="utf-8")
+    return path
+
+
 def main(argv: list[str] | None = None) -> int:
     """Refresh the embedded snapshot from live sources (maintainers only)."""
     from git_into_gsoc.config import LATEST_ARCHIVED_YEAR, get_settings
+    from git_into_gsoc.errors import HttpError
     from git_into_gsoc.gsoc.official import OfficialGSoCClient
     from git_into_gsoc.http_client import CachedHttpClient
 
@@ -161,10 +187,27 @@ def main(argv: list[str] | None = None) -> int:
     year = int(args[0]) if args else LATEST_ARCHIVED_YEAR
     settings = get_settings()
     http = CachedHttpClient(settings)
-    official = OfficialGSoCClient(settings, http).organizations(year)
+    client = OfficialGSoCClient(settings, http)
+    official = client.organizations(year)
     if not official:
         print(f"No official organization list published for {year}", file=sys.stderr)
         return 1
+    # The site and offline runs read dates only from this file. Google published the
+    # 2027 dates on 2026-12-09 and the 2027 page kept calling them estimates, because
+    # nothing refreshed it. The year after `year` is the one people are preparing for.
+    programs: dict[int, dict[str, Any]] = {}
+    for each in (year, year + 1):
+        try:
+            program = client.program(each)
+        except HttpError as exc:
+            print(f"Program dates for {each} could not be read: {exc}", file=sys.stderr)
+            continue
+        if program:
+            programs[each] = program
+    programs_path = write_programs(programs, _data_dir())
+    print(
+        f"wrote {programs_path} (official dates for {', '.join(map(str, programs)) or 'no year'})"
+    )
     archive = http.get_json(f"{settings.gsoc_orgs_api_url.rstrip('/')}/organizations.json", ttl=0)
     if isinstance(archive, dict):
         archive = archive.get("organizations")
