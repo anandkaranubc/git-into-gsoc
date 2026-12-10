@@ -1067,3 +1067,12 @@ def test_to_text_reads_tags_whose_names_run_into_their_attributes() -> None:
     assert to_text("<my-tag>a</my-tag><h1 class=x>b</h1><br/>c<!-- d -->") == " a b c "
     assert to_text('<a-b href="https://example.org/x">y</a-b>') == " y "
     assert "https://example.org/x" in to_text('<a\nhref="https://example.org/x">y</a>')
+
+
+def test_to_text_reads_a_page_with_an_overlong_character_reference() -> None:
+    # "&#" and 5,000 digits raised ValueError inside html.unescape (Python refuses to
+    # read a number that long), and nothing between the page and the command caught it
+    # (review, 2026-12-09). The other references on the page are still decoded.
+    text = to_text("<p>R&amp;D &#65; &#0000000066;</p>&#" + "9" * 5000 + ";")
+    assert text.startswith(" R&D A B ")
+    assert text.endswith("&#" + "9" * 5000 + ";")

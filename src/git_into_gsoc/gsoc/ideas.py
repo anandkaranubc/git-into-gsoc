@@ -104,6 +104,10 @@ def ideas_fetch_url(url: str) -> str | None:
 # "<" and 100,000 letters with no ">" took 29 s, because the letters could be split
 # between name and attributes at every position (health audit, 2026-12-09).
 _TAG_RE = re.compile(r"<(/?)([a-z!?][a-z0-9-]*+)([^<>]*)>", re.I)
+# html.unescape turns "&#" and digits into a number, and Python refuses to read one
+# longer than 4,300 digits: a page with "&#" and 5,000 nines was a ValueError traceback
+# (review, 2026-12-09). No real reference is near 100 digits, so those stay as written.
+_LONG_NUMBER_REF_RE = re.compile(r"&(?=#\d{100})")
 _HREF_RE = re.compile(r"""\bhref\s*=\s*["']([^"'<>]+)""", re.I)
 
 
@@ -127,7 +131,8 @@ def to_text(raw: str) -> str:
         at = tag.end()
     if skipping is None:
         parts.append(raw[at:])
-    return re.sub(r"\s+", " ", html.unescape(" ".join(parts)))[:MAX_CHARS]
+    text = _LONG_NUMBER_REF_RE.sub("&amp;", " ".join(parts))
+    return re.sub(r"\s+", " ", html.unescape(text))[:MAX_CHARS]
 
 
 def fetch_ideas_text(http: CachedHttpClient, url: str | None, ttl: int) -> str | None:
