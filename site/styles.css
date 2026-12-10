@@ -136,13 +136,17 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
   .brand .name { display: none; }
   .nav-links { gap: 12px; font-size: 0.95rem; }
 }
-@media (max-width: 460px) { .nav-links .optional { display: none; } }
+/* 540, not 460: with every link the row needs 495 px inside the gutters, so from 461 to 537 px
+   wide the home page and the brand page ran past the right edge and scrolled sideways */
+@media (max-width: 540px) { .nav-links .optional { display: none; } }
 /* The links needed 352 px, so every page scrolled sideways on a 360 px phone and at 320 px
    (a small phone, or a laptop zoomed to 400%). Tighter here, and they wrap when that is not enough. */
 @media (max-width: 380px) {
   .nav { gap: 8px; }
   .nav-links { gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
   .nav-links .cta a, .theme-toggle { padding-inline: 10px; }
+  /* keeps "Show organizations that fit me" on one line at 360 and 375 px; narrower, it wraps */
+  .questions .go { padding-inline: 14px; font-size: 0.95rem; }
 }
 
 /* --- hero: a dark room, the door, and you ----------------------------------------- */
@@ -599,6 +603,8 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 /* --- the home page film: self-hosted, so playing it asks no other site for anything --- */
 .player.film-player { max-width: none; margin: 0 0 14px; border: 1.5px solid var(--line); background: var(--gig-ink); }
 .film-player video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: var(--gig-ink); }
+/* drawn inside, as on the video pages' picture: the player clips what leaves it, so the ring around the focused film did not show */
+.film-player video:focus-visible { outline-offset: -3px; }
 /* the same button as the video pages' picture (.facade .play), on the film's own poster */
 .film-player .play {
   position: absolute; left: clamp(10px, 2.5vw, 24px); bottom: clamp(10px, 2.5vw, 24px); cursor: pointer;

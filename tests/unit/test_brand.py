@@ -74,3 +74,10 @@ def test_a_chosen_chip_keeps_its_small_text_readable_in_both_themes() -> None:
     assert dark.count("--accent-text: var(--gig-merge-soft);") == 2
     assert contrast(COLORS["paper"], COLORS["merge-deep"]) >= 4.5
     assert contrast(COLORS["ink"], COLORS["merge-soft"]) >= 4.5
+
+
+def test_the_focused_film_draws_its_ring_inside_the_player() -> None:
+    # The player clips what leaves it, so the ring around the focused video did not show.
+    css = _stylesheet()
+    assert re.search(r"^\.player \{[^}]*overflow: hidden;", css, flags=re.M)
+    assert ".film-player video:focus-visible { outline-offset: -3px; }" in css
