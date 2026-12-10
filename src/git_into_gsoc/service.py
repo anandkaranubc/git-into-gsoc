@@ -6,7 +6,9 @@ import contextlib
 import difflib
 import re
 import shlex
-from concurrent.futures import ThreadPoolExecutor
+from collections.abc import Callable
+from concurrent.futures import Future, ThreadPoolExecutor
+from contextvars import copy_context
 from datetime import UTC, datetime, timedelta
 from itertools import zip_longest
 from typing import Any
@@ -30,7 +32,7 @@ from git_into_gsoc.dates import parse_iso
 from git_into_gsoc.drafts import DRAFT_KINDS, claim_convention, manifest_commands, render_draft
 from git_into_gsoc.errors import GigError, InputError, RateLimitError, reset_phrase
 from git_into_gsoc.github.availability import CONTESTED_MIN_CLAIMANTS
-from git_into_gsoc.github.client import GitHubClient, license_name
+from git_into_gsoc.github.client import GitHubClient, license_name, recording_refused_reads
 from git_into_gsoc.github.orientation import (
     active_committers,
     branch_gates,
@@ -205,6 +207,14 @@ _RETIRED_RE = re.compile(
     r"read-only mirror|mirror of|archived)\b",
     re.I,
 )
+
+
+def _submit_here(
+    pool: ThreadPoolExecutor, fn: Callable[..., Any], *args: Any, **kw: Any
+) -> Future[Any]:
+    """`pool.submit` with this thread's context variables, which a pool's threads do not
+    inherit: `orient`'s record of reads without an answer is one."""
+    return pool.submit(copy_context().run, fn, *args, **kw)
 
 
 def _retired_repo(raw: dict[str, Any]) -> str | None:
@@ -2646,62 +2656,88 @@ class GSoCToolkit:
         owner, repo = (raw.get("full_name") or f"{owner}/{repo}").split("/", 1)
         branch = str(raw.get("default_branch") or "HEAD")
         workers = self.settings.max_concurrency
-        self.github.refused = None
-        with ThreadPoolExecutor(max_workers=workers) as pool:
-            tree_f = pool.submit(self.github.git_tree, owner, repo, branch)
-            langs_f = pool.submit(self.github.languages, owner, repo)
-            profile_f = pool.submit(self.github.community_profile, owner, repo)
-            commits_f = pool.submit(self.github.list_commits, owner, repo, since=since_iso(90))
-            pulls_f = pool.submit(self.github.list_pulls, owner, repo, state="closed", per_page=30)
-            rules_f = pool.submit(self.github.branch_rules, owner, repo, branch)
-            tree, langs = tree_f.result(), langs_f.result()
-            profile, commits, pulls = profile_f.result(), commits_f.result(), pulls_f.result()
-            branch_rules = rules_f.result()
-        entries = list(tree.get("tree") or [])
-        found = find_paths(entries)
-        if not found.get("contributing"):
-            html = ((profile.get("files") or {}).get("contributing") or {}).get("html_url")
-            if html and "/blob/" in html:
-                found["contributing"] = html.split("/blob/", 1)[1].split("/", 1)[1]
+        # A copy of this context goes with each read into the pools, so their failed reads
+        # land in this call's record and no other's.
+        with recording_refused_reads() as refused:
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                tree_f = _submit_here(pool, self.github.git_tree, owner, repo, branch)
+                langs_f = _submit_here(pool, self.github.languages, owner, repo)
+                profile_f = _submit_here(pool, self.github.community_profile, owner, repo)
+                commits_f = _submit_here(
+                    pool, self.github.list_commits, owner, repo, since=since_iso(90)
+                )
+                pulls_f = _submit_here(
+                    pool, self.github.list_pulls, owner, repo, state="closed", per_page=30
+                )
+                rules_f = _submit_here(pool, self.github.branch_rules, owner, repo, branch)
+                tree, langs = tree_f.result(), langs_f.result()
+                profile, commits, pulls = profile_f.result(), commits_f.result(), pulls_f.result()
+                branch_rules = rules_f.result()
+            entries = list(tree.get("tree") or [])
+            found = find_paths(entries)
+            if not found.get("contributing"):
+                html = ((profile.get("files") or {}).get("contributing") or {}).get("html_url")
+                if html and "/blob/" in html:
+                    found["contributing"] = html.split("/blob/", 1)[1].split("/", 1)[1]
 
-        workflow_paths = rank_workflows(found.get("workflows") or [])
-        gate_paths = rank_gate_workflows(found.get("workflows") or [], skip=workflow_paths)
-        raw_wanted = {
-            key: found[key]
-            for key in ("contributing", "pr_template", "pyproject", "package_json", "codeowners")
-            if found.get(key)
-        }
-        agent_paths = [p for p in found.get("agent_instructions") or [] if not p.endswith("/")]
-        raw_wanted.update({path: path for path in agent_paths[:2]})
-        texts: dict[str, str] = {}
-        workflow_texts: dict[str, str] = {}
-        with ThreadPoolExecutor(max_workers=workers) as pool:
-            futures = {
-                key: pool.submit(self.github.get_raw_file, owner, repo, path)
-                for key, path in raw_wanted.items()
+            workflow_paths = rank_workflows(found.get("workflows") or [])
+            gate_paths = rank_gate_workflows(found.get("workflows") or [], skip=workflow_paths)
+            raw_wanted = {
+                key: found[key]
+                for key in (
+                    "contributing",
+                    "pr_template",
+                    "pyproject",
+                    "package_json",
+                    "codeowners",
+                )
+                if found.get(key)
             }
-            wf_futures = {
-                path: pool.submit(self.github.get_raw_file, owner, repo, path)
-                for path in [*workflow_paths, *gate_paths]
-            }
-            for key, future in futures.items():
-                texts[key] = future.result() or ""
-            for path, future in wf_futures.items():
-                workflow_texts[path] = future.result() or ""
-        found["test_dirs"] = ci_test_dirs_first(found.get("test_dirs") or [], workflow_texts)
+            agent_paths = [p for p in found.get("agent_instructions") or [] if not p.endswith("/")]
+            raw_wanted.update({path: path for path in agent_paths[:2]})
+            texts: dict[str, str] = {}
+            workflow_texts: dict[str, str] = {}
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                futures = {
+                    key: _submit_here(pool, self.github.get_raw_file, owner, repo, path)
+                    for key, path in raw_wanted.items()
+                }
+                wf_futures = {
+                    path: _submit_here(pool, self.github.get_raw_file, owner, repo, path)
+                    for path in [*workflow_paths, *gate_paths]
+                }
+                for key, future in futures.items():
+                    texts[key] = future.result() or ""
+                for path, future in wf_futures.items():
+                    workflow_texts[path] = future.result() or ""
+            found["test_dirs"] = ci_test_dirs_first(found.get("test_dirs") or [], workflow_texts)
 
-        merged = [p for p in pulls if p.get("merged_at") and not is_bot(p.get("user"))]
-        check_names: list[str] = []
-        if merged and (merged[0].get("head") or {}).get("sha"):
-            check_names = self.github.check_run_names(owner, repo, str(merged[0]["head"]["sha"]))
-        example = self._example_outsider_pr(owner, repo, merged)
-        if self.github.refused is not None:
+            merged = [p for p in pulls if p.get("merged_at") and not is_bot(p.get("user"))]
+            check_names: list[str] = []
+            if merged and (merged[0].get("head") or {}).get("sha"):
+                check_names = self.github.check_run_names(
+                    owner, repo, str(merged[0]["head"]["sha"])
+                )
+            example = self._example_outsider_pr(owner, repo, merged)
+        if refused:
             # Each read above answers "nothing" when it fails. With the request limit
             # used up and the repository itself in the cache, `orient` printed an empty
             # sheet and exited 0: "Languages: unknown", no rows, and a footer saying
             # every row names a real file (audit, 2026-12-09). A 502, a blocked
             # repository and a dropped connection did the same (review, 2026-12-10).
-            raise self.github.refused
+            # With several reads failing, the limit is the clearest thing to say.
+            err = next((e for e in refused if isinstance(e, RateLimitError)), refused[0])
+            if isinstance(err, RateLimitError) or err.hint:
+                raise err
+            # "HTTP 502 from api.github.com" alone said neither what failed nor what to
+            # do (review, 2026-12-10).
+            raise HttpError(
+                f"GitHub did not answer one of the reads orient needs (HTTP {err.status_code})",
+                status_code=err.status_code,
+                url=err.url,
+                hint=f"Try again in a minute; `git-into-gsoc repo {owner}/{repo}` shows what "
+                "could be read.",
+            ) from err
 
         points = entry_points(
             entries, pyproject=texts.get("pyproject"), package_json=texts.get("package_json")

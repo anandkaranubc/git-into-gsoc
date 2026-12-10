@@ -472,3 +472,95 @@ def test_orient_prints_the_sheet_when_the_answer_is_not_there() -> None:
     data = GSoCToolkit().orient_repo("acme/lib")
     assert data["code_map"] == [] and data["languages"] == []
     assert data["maintainers"]["commits_90d"] == 0
+
+
+@pytest.mark.parametrize("status", [502, 451])
+@respx.mock
+def test_orient_says_what_to_try_when_github_does_not_answer(status: int) -> None:
+    # A 502 stopped `orient` with only "HTTP 502 from api.github.com" (review, 2026-12-10).
+    _mock_repo(respx)
+    respx.get(f"{API}/languages").mock(return_value=httpx.Response(status))
+    result = runner.invoke(app, ["orient", "acme/lib"])
+    said = " ".join(result.output.split())
+    assert result.exit_code == 1
+    assert f"GitHub did not answer one of the reads orient needs (HTTP {status})" in said
+    assert "Try again in a minute; `git-into-gsoc repo acme/lib` shows what could be read" in said
+
+
+def _mock_other_repo(router: respx.MockRouter, answer: httpx.Response) -> None:
+    other = "https://api.github.com/repos/acme/other"
+    router.get(other).mock(
+        return_value=httpx.Response(200, json={"full_name": "acme/other", "default_branch": "main"})
+    )
+    router.get(url__startswith=f"{other}/").mock(return_value=answer)
+
+
+def _in_thread(results: dict[str, Any], key: str, call: Any) -> Any:
+    import threading
+
+    def run() -> None:
+        try:
+            results[key] = call()
+        except Exception as exc:  # the outcome under test
+            results[key] = exc
+
+    thread = threading.Thread(target=run)
+    thread.start()
+    return thread
+
+
+@respx.mock
+def test_each_orient_keeps_its_own_record_of_reads_without_an_answer() -> None:
+    """The MCP server shares one toolkit and runs tools in threads at once. A second
+    `orient` cleared the record of the first, so the first printed a sheet with rows
+    missing (review, 2026-12-10)."""
+    import threading
+
+    from git_into_gsoc.errors import HttpError
+
+    toolkit = GSoCToolkit()
+    _mock_repo(respx)
+    _mock_other_repo(respx, httpx.Response(200, json=[]))
+    respx.get(f"{API}/languages").mock(return_value=httpx.Response(502))
+    waiting, go_on = threading.Event(), threading.Event()
+
+    def checks(request: httpx.Request) -> httpx.Response:
+        waiting.set()
+        go_on.wait(10)
+        return httpx.Response(200, json={"check_runs": []})
+
+    # The failing `orient` waits on its last read while the healthy one runs whole.
+    respx.get(f"{API}/commits/deadbeef/check-runs").mock(side_effect=checks)
+    results: dict[str, Any] = {}
+    failing = _in_thread(results, "lib", lambda: toolkit.orient_repo("acme/lib"))
+    assert waiting.wait(10)
+    _in_thread(results, "other", lambda: toolkit.orient_repo("acme/other")).join(10)
+    go_on.set()
+    failing.join(10)
+    assert isinstance(results["lib"], HttpError) and results["lib"].status_code == 502
+    assert results["other"]["code_map"] == []
+
+
+@respx.mock
+def test_a_read_that_fails_for_another_tool_does_not_stop_orient() -> None:
+    import threading
+
+    toolkit = GSoCToolkit()
+    _mock_repo(respx)
+    _mock_other_repo(respx, httpx.Response(502))
+    waiting, go_on = threading.Event(), threading.Event()
+
+    def checks(request: httpx.Request) -> httpx.Response:
+        waiting.set()
+        go_on.wait(10)
+        return httpx.Response(200, json={"check_runs": []})
+
+    respx.get(f"{API}/commits/deadbeef/check-runs").mock(side_effect=checks)
+    results: dict[str, Any] = {}
+    orient = _in_thread(results, "lib", lambda: toolkit.orient_repo("acme/lib"))
+    assert waiting.wait(10)
+    # A best-effort read for another tool (`pr_check`, `draft`) fails meanwhile.
+    assert toolkit.github.languages("acme", "other") == {}
+    go_on.set()
+    orient.join(10)
+    assert results["lib"]["repo"] == "acme/lib"
