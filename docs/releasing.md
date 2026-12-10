@@ -4,11 +4,11 @@ Releases are cut by [Release Please](https://github.com/googleapis/release-pleas
 
 ## 1. Refresh the embedded organization snapshot
 
-The package ships a compact copy of the official organization list and every organization's history so `orgs` works offline and never needs the large archive. Refresh it from the live sources before a release and commit the result:
+The package ships a compact copy of the official organization list and every organization's history so `orgs` works offline and never needs the large archive. It also ships each published year's official dates, which the site's dates page and offline runs of `program` read. Refresh both from the live sources before a release and commit the result:
 
 ```bash
 python -m git_into_gsoc.gsoc.snapshot
-git add src/git_into_gsoc/data/org_history.json src/git_into_gsoc/data/official_orgs.json
+git add src/git_into_gsoc/data/org_history.json src/git_into_gsoc/data/official_orgs.json src/git_into_gsoc/data/program_history.json
 git commit -m "chore(data): refresh the organization snapshot"
 ```
 
