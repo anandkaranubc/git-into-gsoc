@@ -162,8 +162,13 @@ def test_a_quoted_answer_reaches_every_shell_as_plain_text(value: str, tmp_path:
         assert dropped not in inner, (dropped, quoted)
     for shell in ("sh", "zsh"):
         if shutil.which(shell):
+            # Git's sh on the Windows runner wrote café as UTF-8, and text=True read it
+            # back in the runner's code page (cp1252): "cafÃ©".
             ran = subprocess.run(
-                [shell, "-c", f"printf %s {quoted}"], cwd=tmp_path, capture_output=True, text=True
+                [shell, "-c", f"printf %s {quoted}"],
+                cwd=tmp_path,
+                capture_output=True,
+                encoding="utf-8",
             )
             assert ran.stdout == inner and not ran.stderr, shell
     assert not list(tmp_path.iterdir())
