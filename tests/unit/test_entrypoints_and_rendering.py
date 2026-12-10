@@ -104,10 +104,17 @@ def test_program_dates_gain_a_year_keep_the_others_and_do_not_churn(tmp_path: Pa
     assert snapshot.write_programs({}, tmp_path).read_bytes() == first
     snapshot.write_programs({2027: y2027}, tmp_path)
     saved = json.loads(path.read_text(encoding="utf-8"))["programs"]
-    assert saved == {
+    good = {
         "2026": {"stats": {"orgs_accepted": 184}, "milestones": [{"name": "a"}]},
         "2027": {"stats": {}, "milestones": [{"name": "b"}]},
     }
+    assert saved == good
+    # A cut-off answer, or one without a field we hold, must not replace a good year.
+    snapshot.write_programs({2026: {"stats": {}, "milestones": []}}, tmp_path)
+    snapshot.write_programs({2027: {"milestones": [{"name": "b"}]}}, tmp_path)
+    assert json.loads(path.read_text(encoding="utf-8"))["programs"] == good
+    snapshot.write_programs({2027: {"stats": {}, "milestones": [{"name": "b"}, {}]}}, tmp_path)
+    assert len(json.loads(path.read_text(encoding="utf-8"))["programs"]["2027"]["milestones"]) == 2
 
 
 def test_the_package_ships_the_published_2027_dates() -> None:

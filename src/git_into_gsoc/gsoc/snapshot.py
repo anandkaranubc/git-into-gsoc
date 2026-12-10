@@ -168,7 +168,15 @@ def write_programs(programs: dict[int, dict[str, Any]], out: Path) -> Path:
     before: dict[str, Any] = payload.get("programs") or {}
     after = dict(before)
     for year, program in programs.items():
-        after[str(year)] = {k: program[k] for k in _PROGRAM_FIELDS if k in program}
+        new = {k: program[k] for k in _PROGRAM_FIELDS if k in program}
+        old = before.get(str(year)) or {}
+        # A published year's dates do not shrink. A cut-off answer must not swap 33 good
+        # milestones for one on its way into a data pull request that someone skims.
+        fewer = len(new.get("milestones") or []) < len(old.get("milestones") or [])
+        if fewer or set(old) - set(new):
+            print(f"Kept the dates on file for {year}: the live answer has less", file=sys.stderr)
+            continue
+        after[str(year)] = new
     if after != before:
         payload["fetched_at"] = datetime.now(UTC).date().isoformat()
         payload["programs"] = dict(sorted(after.items()))
@@ -205,9 +213,7 @@ def main(argv: list[str] | None = None) -> int:
         if program:
             programs[each] = program
     programs_path = write_programs(programs, _data_dir())
-    print(
-        f"wrote {programs_path} (official dates for {', '.join(map(str, programs)) or 'no year'})"
-    )
+    print(f"read official dates for {', '.join(map(str, programs)) or 'no year'}: {programs_path}")
     archive = http.get_json(f"{settings.gsoc_orgs_api_url.rstrip('/')}/organizations.json", ttl=0)
     if isinstance(archive, dict):
         archive = archive.get("organizations")
