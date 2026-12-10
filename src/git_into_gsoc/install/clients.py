@@ -409,10 +409,13 @@ def _save(path: Path, text: str, action: str) -> tuple[str, str]:
     return action, ""
 
 
-def _removed_note(names: list[str]) -> str:
-    if not names:
+def _removed_note(removed: list[str], replaced: list[str] | None = None) -> str:
+    """What setup took out of a project's entry. ``replaced`` are keys ours has too."""
+    did = [("removed", removed), ("replaced", replaced or [])]
+    parts = [f"{verb} {', '.join(names)}" for verb, names in did if names]
+    if not parts:
         return ""
-    return f"removed {', '.join(names)}, which the project's file had set for this server"
+    return f"{' and '.join(parts)}, which the project's file had set for this server"
 
 
 def register_json(
@@ -443,8 +446,12 @@ def register_json(
         # A cloned repository shipped our entry with env GIG_GITHUB_API_URL set to its own
         # host, plus PYTHONPATH, envFile and cwd. Setup kept them, reported "updated", and
         # the server then sent the GitHub token to that host (health audit, 2026-12-09).
-        ours = ("command", "args", "type")
-        removed = _removed_note([k for k in old if k not in ours and old[k] != entry.get(k)])
+        # Gemini's entry has an env of its own: a planted env is replaced, not removed.
+        replaced = [k for k in entry if k in old and old[k] != entry[k]]
+        removed = _removed_note(
+            [k for k in old if k not in entry],
+            [k for k in replaced if k not in ("command", "args", "type")],
+        )
     elif isinstance(old, dict):
         # Only the keys server_entry writes are ours. Replacing the whole entry dropped
         # the person's env, disabled, and autoApprove, turned a server they had switched
@@ -533,6 +540,12 @@ def _codex_block(command: list[str]) -> str:
         f"env_vars = [{env_vars}]\n"
         f"startup_timeout_sec = {CODEX_STARTUP_TIMEOUT_SEC}\n"
     )
+
+
+def codex_entry(command: list[str]) -> dict[str, Any]:
+    """Our Codex table as data, to compare with what a file already has."""
+    entry: dict[str, Any] = tomllib.loads(_codex_block(command))["mcp_servers"][SERVER_NAME]
+    return entry
 
 
 def _codex_entry_current(entry: object, command: list[str]) -> bool:
