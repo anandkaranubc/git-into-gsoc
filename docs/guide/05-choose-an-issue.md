@@ -2,6 +2,8 @@
 
 A GitHub **repository**, often shortened to **repo**, holds a project's files and history. An **issue** is a discussion about a bug, question, or requested change. A **pull request (PR)** proposes changes for maintainers to review. When maintainers accept a pull request they **merge** it (people also say it **lands**). A **commit** is one saved change in the project's history, and **continuous integration (CI)** is the set of automated tests that runs on each pull request.
 
+The examples use SymPy only to show what the commands print ([why only an example](04-find-organizations.md)); run them on your own shortlist. `OWNER/REPO#NUMBER` stands for an issue you chose: organization, repository, and issue number.
+
 ## Which of the organization's repositories?
 
 Many organizations own dozens of repositories, and only a few are where mentors spend their time.
@@ -9,8 +11,6 @@ Many organizations own dozens of repositories, and only a few are where mentors 
 ```bash
 git-into-gsoc repos "SymPy" --language python
 ```
-
-The examples on this page use SymPy only to show what the commands print. Run them on your own shortlist, and see the note on SymPy in [step 4](04-find-organizations.md). Issue references such as `OWNER/REPO#NUMBER` are placeholders. `OWNER` is for organization, `REPO` is for repository and `NUMBER` is for the issue number. Please replace them with an exact issue you choose.
 
 The table ranks the organization's active repositories. The strongest signal is whether the organization's GSoC ideas page names the repository. After that come open, unassigned beginner issues, recent pushes, stars, and whether the repository is written in your language. The caption tells you whether the ideas page could be read; some wikis block automated readers, in which case the ranking uses activity and beginner issues only. You can also pass a GitHub organization login directly, such as `repos sympy`.
 
@@ -20,22 +20,24 @@ The table ranks the organization's active repositories. The strongest signal is 
 git-into-gsoc repo sympy/sympy
 ```
 
-Expect a grade from A to F, the evidence behind it, and setup hints. The signals that matter most for you:
+Expect a grade from A to F, the evidence behind it, and setup hints.
 
-- **Merges outside contributors' PRs.** A project can have a high overall merge rate that is entirely core-team work. This signal looks only at PRs from people without write access. The tool reads who can be assigned issues in the repository (public, no token needed), so long-time contributors who are really maintainers are not counted as outsiders. Some projects never press GitHub's merge button: Go, for example, imports pull requests into its own review system and commits them there, so GitHub shows them as closed. The tool counts a closed outside pull request as landed when a later commit names it (a `GitHub-Pull-Request:` trailer, a `#123` reference, or a link) or credits its author as a co-author, and says how many it found. A trailer is a `Key: value` line at the end of a commit message, such as `Signed-off-by: Ada Lovelace`.
-- **Different outside authors merged recently.** Breadth of people without write access who got a PR in, which is direct proof that newcomers get through. The outside merge rate is only scored once at least ten outside PRs are in the sample; with fewer it is shown as evidence only. When it is scored, it also limits the grade: a repository that merged fewer than 40% of recent outside PRs gets at most a B, and fewer than 20% at most a C, however good everything else looks.
-- **Time to a first human reply.** The median time until someone other than the author (and not a bot) comments on or reviews an outside PR. This is the number that predicts whether newcomers keep contributing, so it replaces time to merge in the grade when it rests on at least five PRs; time to merge is still shown. With a token it is read from each PR's timeline; without one it is derived from the repository's newest 200 comments, which covers the last few days on a busy project and months on a quiet one, so the output says how many PRs it is based on.
-- **People who landed a single commit last year.** Counted from the repository's commit history by a community service, so it needs no token. Many single-commit authors means newcomers really do get through. A bus factor of one is flagged as a warning. The bus factor is how many people could stop contributing before the project stalls. Here it is one when a single person is behind more than half of the commits.
-- **Typical outside PR size.** The median lines changed in merged outside PRs, so you know how big a first PR usually is there.
-- **Open beginner issues** under the repository's actual beginner label, which may be "good first issue", "beginner friendly", or something project-specific. The count is of issues nobody is assigned to yet; when every one is assigned, the tool says so.
+The signals that matter most:
+
+- **Merges outside contributors' PRs.** The share of pull requests merged from people without write access. A high overall merge rate can be all core-team work, so this looks only at outsiders.
+- **Different outside authors merged recently.** Direct proof that newcomers get through.
+- **Time to a first human reply.** How long an outside PR waits for a comment from someone other than its author or a bot. This is the number that predicts whether newcomers keep contributing.
+- **People who landed a single commit last year.** Many means newcomers really do get through. A **bus factor** of one (one person behind more than half of the commits) is flagged as a warning.
+- **Typical outside PR size.** How big a first pull request usually is there.
+- **Open beginner issues** under the repository's own beginner label, counting only issues nobody is assigned to.
 - **CONTRIBUTING guide, Code of Conduct, issue and PR templates, CI.**
-- **Recent pushes.** The pull request figures above come from the latest closed pull requests, however old they are. When nothing has been pushed for over a year, the tool says so first, marks each of those figures "Before it went quiet", and grades the repository D at best, because a new pull request there may get no reply.
+- **Recent pushes.** When nothing has been pushed for over a year, the tool says so first and grades the repository D at best, because a new pull request there may get no reply.
 
 ### What the grade means
 
-Each signal adds points, and the points add up to 100; the grade, the advice under it, and the command to run next all follow the score. Under the checks, "Where it lost points" names each signal that earned less than its most, and why. [Sources and limitations](../sources.md#how-the-repository-grade-is-worked-out) has the point table, the grade boundaries, and the two rules that can hold a grade down.
+The signals add up to 100 points, and the grade, the advice, and the suggested next command follow the score. "Where it lost points" names each signal that fell short, and why. [Sources and limitations](../sources.md#how-the-repository-grade-is-worked-out) has the point table, the grade boundaries, and the two rules that can hold a grade down.
 
-"Getting set up" lists the toolchain files found in the repository root, whether a dev container exists (one click in Codespaces or VS Code gets you a working environment), the CONTRIBUTING link, and the chat channels it mentions. Read the README and CONTRIBUTING on GitHub before writing code. A high grade does not guarantee mentoring, and a missing file can mean the guide lives elsewhere. If the repository is archived, look for the project's current repository before continuing.
+Read the README and CONTRIBUTING on GitHub before writing code; [step 6](06-first-contribution.md#set-up-the-project) uses the output's "Getting set up" part. A high grade does not guarantee mentoring, and a missing file can mean the guide lives elsewhere. If the repository is archived, look for the project's current repository before continuing.
 
 ```bash
 git-into-gsoc repo sympy/sympy --track          # same check, and saves the repo to your progress
@@ -53,7 +55,11 @@ git-into-gsoc progress complete_phase --phase evaluate
 git-into-gsoc orient sympy/sympy
 ```
 
-Before you look for an issue, spend one session learning how the project is put together. `orient` prints a code map with entry points, the command CI really runs for tests, who writes most of the code (commit authors and CODEOWNERS), and the rules you must follow before opening one (sign-offs, commit style, templates, AI disclosure), each with the file it came from. CODEOWNERS is a GitHub file, in `.github/`, the repository root, or `docs/`, that names the people or teams asked to review changes to each path. A sign-off is a line in a commit message, usually `Signed-off-by: Your Name <you@example.com>`, that says you wrote the change or have the right to submit it. Then clone the repository, build it, run its test suite once, and read the files behind the feature you care about. When you can say where a change would go and how you would test it, mark the phase done:
+Before you look for an issue, spend one session learning how the project is put together. `orient` prints a code map with entry points, the command CI really runs for tests, who writes most of the code (commit authors and CODEOWNERS), and the rules to follow before opening a pull request (sign-offs, commit style, templates, AI disclosure), each with the file it came from.
+
+**CODEOWNERS** is a file in `.github/`, the repository root, or `docs/` that names who reviews each path. A **sign-off** is a commit-message line, usually `Signed-off-by: Your Name <you@example.com>`, saying you have the right to submit the change.
+
+Then clone the repository, build it, run its test suite once, and read the files behind the feature you care about. When you can say where a change would go and how you would test it, mark the phase done:
 
 ```bash
 git-into-gsoc progress complete_phase --phase orient
@@ -80,14 +86,14 @@ git-into-gsoc issues --repo sympy/sympy -n 5
 git-into-gsoc issues --language python -n 10
 ```
 
-Without `--repo` or `--org`, the search covers only repositories owned by GSoC organizations that use your language, and each result shows the organization it belongs to. Add `--scope all` to search every repository on GitHub. The search asks GitHub for open issues labelled "good first issue" or "help wanted" (with "good first issue" ranked first) that have no assignee, no linked PR, are not in archived repositories, and were updated in the last year. The top candidates are then verified against their timelines.
+Without `--repo` or `--org`, it searches repositories of GSoC organizations that use your language (`--scope all` searches all of GitHub). It looks for open, unassigned "good first issue" or "help wanted" issues with no linked PR, updated in the last year, then checks the top ones' timelines for claims.
 
 Each result has a status:
 
 | Status | Meaning | What to do |
 |---|---|---|
 | `available` | Open, unassigned, no open PR, no recent claim | Read the thread, reproduce the problem, then comment with a plan |
-| `claimed` | Someone asked to work on it and the claim was active in the last 30 days, a maintainer approved a claim that was active in the last 60 days, or a label marks it as taken. A claim stays active while its author keeps commenting or a maintainer checks in with them, so an approval from long ago no longer counts | Pick another issue; do not compete |
+| `claimed` | Someone asked for it in the last 30 days, a maintainer approved a claim active in the last 60, or a label marks it taken. A claim stays active while its author or a maintainer keeps commenting, so an old approval no longer counts | Pick another issue; do not compete |
 | `contested` | Three or more people asked in the last 60 days | Avoid; this is the GSoC-season trap |
 | `likely_taken` | An open PR references the issue, or a comment points at an open PR that covers it | Choose another unless the PR is abandoned |
 | `not_open` | A label such as "Idea for Discussion" or "on hold", or the project itself, says it is not taking claims yet, or the repository is archived (read-only) | Choose another; do not comment asking for it |
@@ -111,7 +117,7 @@ git-into-gsoc issue OWNER/REPO#NUMBER
 git-into-gsoc issue https://github.com/OWNER/REPO/issues/NUMBER
 ```
 
-It lists linked PRs with their state and author, every claim with its age and whether a maintainer approved it, whether maintainers have engaged at all, and caveats such as "Merged PR #12 mentions this issue; read it to see whether it already fixes part of it". A closed or merged pull request that only mentions the issue is marked "mentions this issue", so you can tell it from work on it. Below that is a short checklist to complete before you write anything in the thread. If an open pull request already references the issue but has been quiet for ninety days or more, it says so and suggests asking its author in the thread before you start. If an earlier pull request that said it fixes the issue was closed without merging, it says so: read that pull request's review comments before you start, because they show what the maintainers expect. A closed one that only mentions the issue is marked as a mention instead; if it did try, its review comments are still worth reading.
+It lists linked PRs with their state and author, every claim with its age and whether a maintainer approved it, whether maintainers have engaged, and caveats, then a short checklist to finish before you write in the thread. Two caveats ask you to act. An open PR that references the issue but has been quiet for 90 days or more: ask its author in the thread before you start. An earlier PR that said it fixes the issue but was closed without merging: read its review comments first, because they show what the maintainers expect. A PR that only mentions the issue is marked "mentions this issue", so you can tell it from work on it.
 
 Availability is an estimate from public data. The tool reads up to 500 timeline events, so very long threads may hide a claim. Read the discussion yourself before starting. Results are cached briefly; add `--output json` to see the full assessment.
 

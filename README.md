@@ -133,6 +133,7 @@ Each step is one command. The [beginner guide](docs/README.md) explains every st
 | I want to... | Start here |
 |---|---|
 | Understand GSoC and open source first | [Beginner guide](docs/README.md) |
+| Watch someone choose an organization and make a first contribution | [Videos with chapters and notes](https://gitintogsoc.me/videos/), or `git-into-gsoc videos "your question"` |
 | Look up a command | [Command reference](docs/cli.md) |
 | See the tools my assistant gets | [MCP reference](docs/mcp.md) |
 | Know how organizations are ranked | [How recommendations work](docs/recommendations.md) |

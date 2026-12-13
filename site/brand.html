@@ -46,10 +46,10 @@
     </a>
     <ul class="nav-links">
       <li><a href="orgs/">organizations</a></li>
-      <li class="optional"><a href="docs/">guide</a></li>
-      <li class="optional"><a href="docs/cli/">commands</a></li>
+      <li><a href="docs/">guide</a></li>
+      <li><a href="videos/">videos</a></li>
       <li><a href="https://github.com/anandkaranubc/git-into-gsoc">github</a></li>
-      <li><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">dark</button></li>
+      <li class="tools"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">dark</button></li>
       <li class="cta"><a href="start/" aria-label="git in: answer four questions in your browser">git in</a></li>
     </ul>
   </nav>
@@ -328,6 +328,19 @@
       paint();
     });
     paint();
+    // On a phone the theme switch and "git in" stand in the row above the page links. They are
+    // moved there in the page too, so the Tab key goes along each row in the order shown.
+    var links = document.querySelector(".nav-links");
+    var narrow = window.matchMedia("(max-width: 40em)");
+    function order() {
+      var ends = [links.querySelector(".tools"), links.querySelector(".cta")];
+      if (narrow.matches) links.prepend(ends[0], ends[1]);
+      else links.append(ends[0], ends[1]);
+    }
+    if (links && links.prepend) {
+      order();
+      if (narrow.addEventListener) narrow.addEventListener("change", order);
+    }
   })();
 </script>
 </body>

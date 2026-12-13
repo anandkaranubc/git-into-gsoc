@@ -1,6 +1,6 @@
 # Privacy
 
-git-into-gsoc runs on your own computer. It has no online service of its own and no account system, it collects no analytics, and the project never receives anything about you unless you choose to send it. This page applies to every way of running it: the command line, the MCP server that your AI assistant starts, the plugins and extensions, and the Agent Skill.
+git-into-gsoc runs on your own computer. It has no online service of its own and no account system, it collects no analytics, and the project never receives anything about you unless you choose to send it. This applies to the command line, the assistant server, the plugins, and the skill alike.
 
 ## What it reads from the internet
 
@@ -59,7 +59,7 @@ The pages also ask a few other sites for files. Each of those sites sees a norma
 | files.pythonhosted.org | Two more Python libraries, from PyPI | On the start page, at the same moment |
 | img.shields.io, cursor.com, and kiro.dev | The pictures on the install buttons | On the [assistants page](assistants.md) |
 
-The video pages under https://gitintogsoc.me/videos/ show a picture of the video, served by the site itself. Nothing loads from YouTube until you press play. Then the page loads YouTube's player from youtube-nocookie.com, YouTube's privacy-enhanced mode, and [Google's privacy policy](https://policies.google.com/privacy) applies to what you watch there, as it would on youtube.com. The site counts that you pressed play or a chapter time, not anything about you.
+The video pages under https://gitintogsoc.me/videos/ show a picture of the video, served by the site itself. On other pages, a link to a video moment opens the player over that page. Nothing loads from YouTube until you press play or such a link. Then the page loads YouTube's player from youtube-nocookie.com, YouTube's privacy-enhanced mode, and [Google's privacy policy](https://policies.google.com/privacy) applies to what you watch there, as it would on youtube.com. The site counts that you pressed play, a chapter time or a video link, and whether you used the question box on the videos page, never the words you typed in it. The `videos` command and the `gsoc_videos` tool read a list packaged with git-into-gsoc and send nothing anywhere.
 
 The film on the home page is served by the site itself, so playing it asks no other site for anything. Its video file loads only when you press play. The site counts that you pressed play, that the film passed its middle, that it reached the end, and whether you opened its transcript.
 

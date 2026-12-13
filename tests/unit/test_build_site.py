@@ -201,7 +201,10 @@ def test_plan_page_calls_published_dates_official(tmp_path: Path) -> None:
     # published the dates yet" over an "Estimated dates" table.
     build(tmp_path)
     page = (tmp_path / PLAN_PATH / "index.html").read_text(encoding="utf-8")
-    assert "These are the dates Google published." in page
+    assert (
+        'Dates from Google&#x27;s <a href="https://developers.google.com/open-source/gsoc/timeline">timeline page</a>.'
+        in page
+    )
     assert "<td>Program Announce Date</td><td>9 Dec 2026</td>" in page
     assert "stimate" not in page
 
@@ -253,11 +256,11 @@ def test_an_organization_name_cannot_run_inside_its_terminal_commands(tmp_path: 
     out = tmp_path / "site"
     build(out, _official_page_data(tmp_path, names))
     page = (out / "orgs/plain/index.html").read_text(encoding="utf-8")
-    assert 'git-into-gsoc org "Plain Org" --shortlist' in page
+    assert 'git-into-gsoc org "Plain Org" <span class="nb">--shortlist</span>' in page
     page = (out / "orgs/joomla/index.html").read_text(encoding="utf-8")
     assert 'git-into-gsoc repos "Joomla"\n' in page
     page = (out / "orgs/evil/index.html").read_text(encoding="utf-8")
-    assert 'git-into-gsoc issues --org "Evil (touch x) id"</code>' in page
+    assert 'git-into-gsoc issues <span class="nb">--org</span> "Evil (touch x) id"</code>' in page
     assert "org 'Evil" not in page and 'org "Evil $' not in page
 
 

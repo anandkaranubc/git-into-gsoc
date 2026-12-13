@@ -5,9 +5,9 @@ git-into-gsoc gives an assistant two things:
 - An **Agent Skill**: written instructions that teach the assistant to coach you through GSoC without inventing organizations, issues, or deadlines.
 - An **MCP server**: a small program on your computer that lets the assistant run the tool's searches and checks. MCP stands for Model Context Protocol.
 
-Neither the plugins nor setup pre-approve anything: your assistant still asks before running a tool, as its own settings say. Each tool declares whether it only reads or also saves to your local progress file, and assistants use that to decide when to ask.
+Neither the plugins nor setup pre-approve anything: your assistant still asks before running a tool, as its own settings say. Each tool declares whether it only reads or also saves to your local progress file, and assistants use that to decide when to ask. Four tools save to that file, and nothing else is saved.
 
-Pick your assistant below. Each route installs both parts, and each one says how to update and remove it. If you also want the `git-into-gsoc` command in your terminal, use the [one-line installer](guide/02-install.md). It also runs `git-into-gsoc setup`, which connects every assistant it finds. Use one route per assistant: one that has the plugin does not need setup as well.
+Pick your assistant below. Each route installs both parts, and each one says how to update and remove it. Want the `git-into-gsoc` command in your terminal too? Use the [one-line installer](guide/02-install.md); it connects every assistant it finds. [Plugin or setup?](#plugin-or-setup) compares the two routes.
 
 ## Before you start: install uv
 
@@ -33,7 +33,6 @@ Inside a Claude Code session you can type the same thing as `/plugin install git
 
 - **Update:** `claude plugin update git-into-gsoc@git-into-gsoc`. To update automatically, open `/plugin`, go to Marketplaces, and turn on auto-update for `git-into-gsoc`.
 - **Remove:** `claude plugin uninstall git-into-gsoc@git-into-gsoc`, then `claude plugin marketplace remove git-into-gsoc`.
-- **Permission questions:** Claude Code asks before it first uses each tool. Pick the answer that stops asking for that tool, and each question comes up only once. The tools read public data, and four of them save to your progress file on your computer and nowhere else.
 - **For a team:** commit this as `.claude/settings.json` in your project, and Claude Code offers the plugin to everyone who opens it:
 
   ```json
@@ -177,7 +176,8 @@ You only need this when setup could not write a file for your assistant, or you 
 
 The skill goes into one shared folder, `~/.agents/skills`, plus `~/.claude/skills` for Claude Code and `~/.gemini/config/skills` for Antigravity; the [command reference](cli.md#setup-and-maintenance) lists what each scope writes. Restart the assistant after any change.
 
-## What we test
+<details>
+<summary>What we test in CI</summary>
 
 CI installs git-into-gsoc into each assistant the way its users would, in a throwaway home folder with no sign-in and no model calls, and checks that the assistant can start the server. It runs on every change to the files these assistants read, and weekly with each assistant's newest release. Buttons cannot be clicked in a script, so for those it writes exactly what the app writes after you confirm. [Compatibility checks](distribution.md#compatibility-checks) describes the script.
 
@@ -190,8 +190,10 @@ CI installs git-into-gsoc into each assistant the way its users would, in a thro
 | Antigravity | Plugin and setup: the converted plugin's server answers |
 | Cursor | The button's config and setup: Cursor's agent CLI starts the server and lists its tools |
 | VS Code | The button's config: VS Code accepts it and the server answers |
-| Visual Studio | Not in CI, because Visual Studio runs only on Windows. A test decodes the button's link, and its redirect to Visual Studio was checked on 2026-10-22 |
+| Visual Studio | Not in CI, because Visual Studio runs only on Windows. A test decodes the button's link |
 | Claude Desktop | The bundle passes the MCP bundle validator, then is unpacked and started the way Desktop runs it |
+
+</details>
 
 Not checked automatically: the click itself in each app, VS Code's Install Plugin From Source, and Devin Desktop. Each follows its vendor's documented format. Please [report a problem](https://github.com/anandkaranubc/git-into-gsoc/issues) if one does not work for you.
 

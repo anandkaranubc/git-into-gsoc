@@ -10,14 +10,22 @@
 
 /* Gig Pixel cells are exactly 1/16 em: these sizes land on whole pixels. */
 :root {
-  --px-2: 32px;
-  --px-3: 48px;
-  --px-4: 64px;
-  --px-5: 80px;
-  --px-6: 96px;
-  --measure: 62ch;
-  --gutter: clamp(16px, 4vw, 40px);
-  --wrap: 1120px;
+  --px-2: 2rem;
+  --px-3: 3rem;
+  --px-4: 4rem;
+  --px-5: 5rem;
+  --px-6: 6rem;
+  --measure: 58ch;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  /* The page column: 70rem on a laptop, then 88% of the window. At a fixed 1120 px a 1920 px
+     screen used 58% of its width and a 2560 px one 38%. Running text keeps --measure inside it. */
+  --wrap: clamp(70rem, 88vw, 128rem);
+  /* Space above and below a section follows the window's shorter side: asked of the width
+     alone, a 1366 x 768 laptop put 123 px above every page heading. */
+  --section: clamp(3rem, min(8vw, calc(0.11 * var(--svh))), 7rem);
+  /* The window's height. svh where the browser has it (it leaves out a phone's sliding
+     toolbar); vh before that, or every rule that uses it would be dropped whole. */
+  --svh: 100vh;
   /* Motion: the world is a pixel grid, so things move in whole steps, not glides. */
   --step: steps(1, end);
   --out: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -38,7 +46,19 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scrollbar-color: var(--line) var(--bg); }
+/* Every size below is in rem and every breakpoint in em, so the page follows the reader's own
+   text size and zoom. Past 1536 px the root grows 2 px for each 1024 px of window: a 27 inch
+   monitor is read from further away than a laptop, and the same 17 px text looked lost on it. */
+html {
+  font-size: clamp(100%, 100% + (100vw - 1536px) / 512, 137.5%);
+  -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scrollbar-color: var(--line) var(--bg);
+}
+@supports (height: 1svh) { :root { --svh: 100svh; } }
+/* The pixel headings stay on the 16 px grid as the root grows: a cell is 1/16 em, so any other
+   size gives part-pixel cells and grey edges on a monitor that is not Retina. */
+@supports (width: round(1rem, 1px)) {
+  :root { --px-2: round(2rem, 16px); --px-3: round(3rem, 16px); --px-4: round(4rem, 16px); --px-5: round(5rem, 16px); --px-6: round(6rem, 16px); }
+}
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 body {
@@ -46,14 +66,18 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--gig-font-sans);
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1.55;
   font-feature-settings: "ss01", "cv05";
   caret-color: var(--cursor);
   /* A long command or web address in a sentence breaks where it must. Without this, seven
      guide pages were wider than a 375 px phone and scrolled sideways. */
   overflow-wrap: break-word;
+  /* A column as tall as the window, with the footer pushed to its end: on a 2560 x 1440
+     screen the start page is shorter than the window, and its footer floated mid-screen. */
+  display: flex; flex-direction: column; min-height: var(--svh);
 }
+main { flex: 1 0 auto; }
 ::selection { background: var(--accent); color: var(--gig-paper); }
 .hero ::selection, .term ::selection, .footer ::selection { background: var(--gig-open); color: var(--gig-ink); }
 
@@ -65,8 +89,8 @@ a:hover { text-decoration-thickness: 2.5px; }
    tiles are the same case the other way round in the dark theme. */
 .hero, .term, .footer, .player, .gallery li.dark { --cursor: var(--gig-open); }
 .gallery li.light { --cursor: var(--gig-ink); }
-.skip { position: absolute; left: var(--gutter); top: -100px; z-index: 10; background: var(--gig-open); color: var(--gig-ink); padding: 8px 14px; font-weight: 600; text-decoration: none; }
-.skip:focus { top: 12px; }
+.skip { position: absolute; left: var(--gutter); top: -6.25rem; z-index: 10; background: var(--gig-open); color: var(--gig-ink); padding: 0.5rem 0.875rem; font-weight: 600; text-decoration: none; }
+.skip:focus { top: 0.75rem; }
 
 .pixel {
   font-family: var(--gig-font-pixel);
@@ -78,12 +102,14 @@ a:hover { text-decoration-thickness: 2.5px; }
   text-wrap: balance;
 }
 
-h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -0.01em; }
+h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
 h2.pixel { font-size: var(--px-3); line-height: 1; }
 h3 { font-size: 1.05rem; }
-p { margin: 0 0 1em; max-width: var(--measure); }
+/* pretty: the last line of a paragraph is never one short word */
+p { margin: 0 0 1em; max-width: var(--measure); text-wrap: pretty; }
+li { text-wrap: pretty; }
 code, pre, kbd { font-family: var(--gig-font-mono); font-size: 0.94em; }
-p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius: 4px; }
+p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius: 0.25rem; }
 .mute { color: var(--fg-2); }
 
 .wrap { width: min(100% - 2 * var(--gutter), var(--wrap)); margin-inline: auto; }
@@ -102,8 +128,8 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 .go, .btn {
   appearance: none; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap;
   color: var(--gig-ink); background: var(--gig-open); border: 1.5px solid var(--gig-open);
-  border-radius: 999px; padding: 10px 20px; justify-self: start; text-decoration: none;
-  display: inline-flex; align-items: center; gap: 8px;
+  border-radius: 999px; padding: 0.625rem 1.25rem; justify-self: start; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 0.5rem;
   transition: transform var(--fast) var(--step), background var(--fast) linear;
 }
 .go:hover, .btn:hover { transform: translate(0, -2px); }
@@ -114,54 +140,76 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 @media (prefers-reduced-motion: reduce) { .go, .btn { transition: none; } .go:hover, .btn:hover { transform: none; } }
 
 /* --- nav ------------------------------------------------------------------- */
-.nav {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: 18px 0;
-}
-.brand { display: inline-flex; align-items: center; gap: 12px; color: var(--fg); text-decoration: none; }
-.brand .tile { width: 36px; height: 36px; flex: none; }
-.brand .name { font-size: var(--px-2); line-height: 1; margin-top: 4px; white-space: nowrap; }
-.nav-links { display: flex; align-items: center; gap: 20px; margin: 0; padding: 0; list-style: none; }
-.nav-links a { color: var(--fg); text-decoration: none; font-weight: 500; padding: 4px 0; border-bottom: 2px solid transparent; }
-.nav-links a:hover, .nav-links a[aria-current="page"] { border-bottom-color: var(--cursor); }
-.nav-links .cta a { color: var(--gig-ink); background: var(--gig-open); border: 0; border-radius: 999px; padding: 6px 14px; white-space: nowrap; }
+/* The row wraps before it overflows: with only the text doubled (text zoom, which leaves the
+   breakpoints where they are) the links ran 220 px past a 1280 px window. */
+.nav { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; padding: 0.5rem 0; }
+.brand { display: inline-flex; align-items: center; gap: 0.75rem; color: var(--fg); text-decoration: none; }
+.brand .tile { width: 2.25rem; height: 2.25rem; flex: none; }
+.brand .name { font-size: var(--px-2); line-height: 1; margin-top: 0.25rem; white-space: nowrap; }
+.nav-links { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0 1.25rem; margin: 0; padding: 0; list-style: none; }
+/* The padding makes each link 44 px tall for a finger. The line under the open page is drawn
+   on the word, not on the box, so it stays close to the text. */
+.nav-links a { display: block; color: var(--fg); text-decoration: none; font-weight: 500; padding: 0.5625rem 0; text-underline-offset: 0.4em; text-decoration-thickness: 2px; text-decoration-color: var(--cursor); }
+.nav-links a:hover, .nav-links a[aria-current="page"] { text-decoration-line: underline; }
+.nav-links .cta a { color: var(--gig-ink); background: var(--gig-open); border-radius: 999px; padding: 0.5625rem 1rem; white-space: nowrap; }
+.nav-links .cta a:hover, .nav-links .cta a[aria-current="page"] { text-decoration-line: none; }
 .nav-links .cta a:hover { background: var(--gig-paper); }
 .theme-toggle {
   appearance: none; border: 1.5px solid var(--line); background: transparent; color: var(--fg);
-  font: inherit; font-weight: 500; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+  font: inherit; font-weight: 500; min-height: 2.75rem; padding: 0 0.875rem; border-radius: 999px; cursor: pointer;
 }
 .theme-toggle:hover { border-color: var(--fg); }
 /* 900, not 760: at 768 px (tablets held upright) the name plus every link ran past the right edge */
-@media (max-width: 900px) {
+@media (max-width: 56.25em) {
   .brand .name { display: none; }
-  .nav-links { gap: 12px; font-size: 0.95rem; }
+  .nav-links { gap: 0 0.875rem; font-size: 0.95rem; }
 }
-/* 540, not 460: with every link the row needs 495 px inside the gutters, so from 461 to 537 px
-   wide the home page and the brand page ran past the right edge and scrolled sideways */
-@media (max-width: 540px) { .nav-links .optional { display: none; } }
-/* The links needed 352 px, so every page scrolled sideways on a 360 px phone and at 320 px
-   (a small phone, or a laptop zoomed to 400%). Tighter here, and they wrap when that is not enough. */
-@media (max-width: 380px) {
-  .nav { gap: 8px; }
-  .nav-links { gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-  .nav-links .cta a, .theme-toggle { padding-inline: 10px; }
+/* Phones: two rows. The tile, the theme switch and "git in" on the first; every page link on
+   the second, spread across it. One row had no room for them, so it dropped the guide and the
+   videos, and a phone could only reach those from the footer. */
+@media (max-width: 40em) {
+  .nav { padding: 0.375rem 0; }
+  .brand { position: absolute; left: 0; top: 0.375rem; height: 2.5rem; }
+  /* reading-flow: where a browser has it, the Tab key follows the rows as shown (the switch and
+     "git in" are written after the links). Others keep the written order. */
+  .nav-links { width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 0 0.75rem; reading-flow: flex-visual; }
+  .nav-links::before { content: ""; order: -1; flex-basis: 100%; }
+  /* the padding keeps the switch clear of the tile when a reader's text is twice the usual size */
+  .nav-links .tools { order: -3; margin-left: auto; padding-left: 3rem; }
+  .nav-links .cta { order: -2; }
+  .nav-links .cta a { padding-block: 0.5625rem; }
+  .theme-toggle { min-height: 2.5rem; }
+}
+@media (max-width: 23.75em) {
   /* keeps "Show organizations that fit me" on one line at 360 and 375 px; narrower, it wraps */
-  .questions .go { padding-inline: 14px; font-size: 0.95rem; }
+  .questions .go { padding-inline: 0.875rem; font-size: 0.95rem; }
 }
 
 /* --- hero: a dark room, the door, and you ----------------------------------------- */
 .hero {
   position: relative; overflow: hidden; isolation: isolate;
   background: var(--gig-ink); color: var(--gig-paper);
-  min-height: min(86svh, 820px); display: grid; align-items: start;
-  /* top-aligned and close under the header, so the whole first screen, down to the film link, fits a laptop */
-  padding: clamp(16px, 2.5vw, 36px) 0 clamp(40px, 6vw, 80px);
+  /* The window less the header (3.75rem), so the hero ends on the fold: at 86% of the window
+     the next section's heading was cut through its letters on 1280 x 800 and 1536 x 864. */
+  /* The words stand in the middle of the hall's height, level with the door. Top-aligned they
+     left 200 to 400 px of empty hall under the question box on a tall window. */
+  min-height: min(calc(var(--svh) - 3.75rem), 52.5rem); display: grid; align-items: center;
+  padding: clamp(1.25rem, 3vw, 3rem) 0;
 }
 .hero .scene { position: absolute; inset: 0; z-index: -1; }
 .hero .scene canvas { display: block; image-rendering: pixelated; }
 /* The still mark, for browsers without WebGL. The script hides it once the scene draws. */
-.hero .scene .mark { position: absolute; top: 50%; left: 66%; width: min(26vw, 340px); height: auto; transform: translateY(-50%); }
+.hero .scene .mark { position: absolute; top: 50%; left: 66%; width: min(26vw, 21.25rem); height: auto; transform: translateY(-50%); }
 .hero .scene.live .mark { display: none; }
+/* Stops the grains (site/scene.js adds it): anything that moves for more than five seconds needs a
+   way to stop it. Quiet until pointed at or focused. */
+.scene-pause {
+  position: absolute; right: var(--gutter); bottom: 1rem; z-index: 1; width: 2.75rem; height: 2.75rem; padding: 0; cursor: pointer;
+  display: grid; place-items: center; color: var(--gig-mute-on-ink); background: none; border: 0; border-radius: var(--gig-radius);
+}
+.scene-pause::before { content: ""; width: 0.75rem; height: 0.875rem; background: linear-gradient(to right, currentColor 0 34%, transparent 34% 66%, currentColor 66%); }
+.scene-pause.paused::before { background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.scene-pause:hover, .scene-pause:focus-visible { color: var(--gig-open); }
 .hero .scene .mark .g { fill: var(--gig-merge); }
 .hero .scene .mark .cursor { fill: var(--gig-open); animation: var(--gig-blink); }
 /* Keeps the copy readable over the hall: a scrim across the whole left half of the hero,
@@ -171,50 +219,44 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
   background: linear-gradient(90deg, rgba(21, 18, 30, 0.97) 0, rgba(21, 18, 30, 0.92) 46%, rgba(21, 18, 30, 0.45) 57%, rgba(21, 18, 30, 0) 67%);
 }
 .hero .wrap { position: relative; }
-.hero .grid { display: grid; min-width: 0; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(24px, 5vw, 72px); align-items: start; }
-.hero h1 { font-size: clamp(var(--px-2), 6.4vw, var(--px-6)); line-height: 1; margin: 0 0 20px; max-width: 12ch; }
-.hero .lede { font-size: clamp(1.05rem, 1.35vw, 1.2rem); line-height: 1.5; max-width: 44ch; margin-bottom: 26px; color: var(--gig-paper); }
+.hero .grid { display: grid; min-width: 0; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(1.5rem, 5vw, 4.5rem); align-items: start; }
+.hero h1 { font-size: clamp(var(--px-2), 6.4vw, 7.5rem); line-height: 1; margin: 0 0 1.25rem; max-width: 12ch; }
+.hero .lede { font-size: clamp(1.05rem, 1.35vw, 1.2rem); line-height: 1.5; max-width: 44ch; margin-bottom: 1.625rem; color: var(--gig-paper); }
 .hero .lede .mute { color: var(--gig-mute-on-ink); }
-.hero .term { border: 1.5px solid var(--gig-ink-3); box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.8); }
-.hero .fine { font-size: 0.9rem; color: var(--gig-mute-on-ink); margin: 16px 0 0; max-width: 56ch; }
+.hero .term { border: 1.5px solid var(--gig-ink-3); box-shadow: 0 1.5rem 3.75rem -1.875rem rgba(0, 0, 0, 0.8); }
+.hero .fine { font-size: 0.9rem; color: var(--gig-mute-on-ink); margin: 1rem 0 0; max-width: 56ch; }
 .hero .fine a { color: var(--gig-paper); font-weight: 600; }
 .hero p code { background: var(--gig-ink-2); color: var(--gig-paper); }
-/* The door's invitation: written by the script, because it describes what the script does. */
-/* A quiet second way in for visitors who want to see before they type. */
-.hero .watch { margin: -8px 0 22px; }
-/* an outlined button with a lime play square: easy to spot, still quieter than the lime "git in" */
-.hero .watch a {
-  display: inline-flex; align-items: center; gap: 12px; padding: 7px 16px 7px 7px;
-  color: var(--gig-paper); font-weight: 600; font-size: 0.98rem; text-decoration: none;
-  border: 1.5px solid var(--gig-ink-3); border-radius: var(--gig-radius); background: var(--gig-ink-2);
-  transition: border-color var(--fast) linear, translate var(--fast) var(--step);
-}
-.hero .watch svg { width: 30px; height: 30px; padding: 8px; box-sizing: border-box; fill: var(--gig-ink); background: var(--gig-open); border-radius: calc(var(--gig-radius) - 2px); shape-rendering: crispEdges; flex: none; }
-.hero .watch small { font-family: var(--gig-font-mono); font-weight: 400; font-size: 0.85em; color: var(--gig-mute-on-ink); }
-.hero .watch a:hover, .hero .watch a:focus-visible { border-color: var(--gig-open); translate: 0 -2px; }
-@media (prefers-reduced-motion: reduce) { .hero .watch a { transition: none; } }
-/* On wide screens the button sits on the door's left edge, level with the heading's first line.
-   The door's left edge comes from scene.js: min(60%, width - 32 units), a unit being 12 px below 1280 px wide and 16 px from there.
-   The link stays in the copy's reading order; only its picture moves. */
-@media (min-width: 861px) {
-  .hero .wrap { position: static; }
-  .hero .watch { position: absolute; z-index: 1; margin: 0; left: min(60%, calc(100% - 384px));
-    /* centred on the heading's first line: the hero's top padding plus half of one heading line, less half the button */
-    top: calc(clamp(16px, 2.5vw, 36px) + (clamp(var(--px-2), 6.4vw, var(--px-6)) - 47px) / 2); }
-}
-@media (min-width: 1280px) {
-  /* the door is full size from here (scene.js), so its left edge moves by the larger unit; the button grows with it */
-  .hero .watch { left: min(60%, calc(100% - 512px)); top: calc(clamp(16px, 2.5vw, 36px) + (clamp(var(--px-2), 6.4vw, var(--px-6)) - 64px) / 2); }
-  .hero .watch a { gap: 16px; padding: 10px 24px 10px 10px; font-size: 1.15rem; }
-  .hero .watch svg { width: 42px; height: 42px; padding: 11px; }
-}
-@media (max-width: 860px) {
+@media (max-width: 53.75em) {
   .hero { display: block; min-height: 0; padding-top: 0; }
+  .scene-pause { top: 0.25rem; bottom: auto; right: calc(var(--gutter) - 0.75rem); }
+  /* the brand page's hero has no door above its heading, which touched the header */
+  .hero:not(:has(.scene)) { padding-top: 1.5rem; }
   /* 260, not 400: on a phone the first question started below the first screen */
-  .hero .scene { position: relative; inset: auto; height: 260px; z-index: 0; margin-bottom: 16px; }
-  .hero .scene .mark { left: 28%; width: 130px; }
+  /* and less on a shorter phone, down to the 120 px the door itself needs: at 260 px for
+     everyone the first question was 60 px below the screen of a 667 px tall phone */
+  .hero .scene { position: relative; inset: auto; height: clamp(7.5rem, calc(0.4 * var(--svh) - 9.5rem), 16.25rem); z-index: 0; margin-bottom: 0.5rem; }
+  .hero .scene .mark { left: 28%; width: 8.125rem; }
   .hero::after { display: none; }
   .hero .grid { grid-template-columns: minmax(0, 1fr); }
+}
+/* an upright tablet: the question box and the words use the column, as every block below them does */
+@media (min-width: 40em) and (max-width: 53.75em) {
+  .hero .term { max-width: none; }
+  .hero .lede { max-width: 52ch; }
+}
+/* A phone on its side is about 390 px tall. The door alone filled that, and the heading began
+   below the first screen. There the words and the first question share the screen instead,
+   and the door is back when the phone is turned upright. */
+@media (max-width: 59.999em) and (max-height: 31.25em) and (orientation: landscape) {
+  .hero { display: block; min-height: 0; padding-top: 1rem; }
+  .hero .scene, .hero::after, .scene-pause { display: none; }
+  .hero .grid { grid-template-columns: minmax(0, 1fr); }
+  .hero-copy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 1.5rem; align-items: start; }
+  .hero-copy > * { grid-column: 1; }
+  .hero-copy > .term { grid-column: 2; grid-row: 1 / span 4; }
+  .hero h1 { margin-bottom: 0.75rem; }
+  .hero .lede { margin-bottom: 0.75rem; }
 }
 
 /* --- terminal block ------------------------------------------------------------- */
@@ -223,13 +265,21 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
   background: var(--gig-ink); color: var(--gig-paper);
   border-radius: var(--gig-radius-lg); overflow: hidden;
   box-shadow: 0 1px 0 rgba(21, 18, 30, 0.25) inset;
-  max-width: 640px;
+  max-width: 40rem;
 }
-.term-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; background: var(--gig-ink-2); font-size: 0.85rem; color: var(--gig-mute-on-ink); }
-.term-bar .dots { display: inline-flex; gap: 5px; margin-right: 10px; vertical-align: middle; }
-.term-bar .dots i { width: 8px; height: 8px; background: var(--gig-ink-3); display: block; }
+.term-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.625rem 1rem; background: var(--gig-ink-2); font-size: 0.85rem; color: var(--gig-mute-on-ink); }
+.term-bar .dots { display: inline-flex; gap: 0.3125rem; margin-right: 0.625rem; vertical-align: middle; }
+.term-bar .dots i { width: 0.5rem; height: 0.5rem; background: var(--gig-ink-3); display: block; }
 .term-bar .dots i:first-child { background: var(--gig-open); }
-.term pre { margin: 0; padding: 18px 20px 20px; overflow-x: auto; line-height: 1.6; font-size: 0.95rem; tab-size: 2; scrollbar-color: var(--gig-ink-3) var(--gig-ink); }
+.term pre {
+  margin: 0; padding: 1.125rem 1.25rem 1.25rem; overflow-x: auto; line-height: 1.6; font-size: 0.95rem; tab-size: 2; scrollbar-color: var(--gig-ink-3) var(--gig-ink);
+  /* A lime edge on the right while there is more to scroll to: a phone shows no scrollbar, and a
+     wide table cut at the edge read as broken. The ink cover travels with the text and hides
+     the edge once its end is reached. */
+  background:
+    linear-gradient(to left, var(--gig-ink), var(--gig-ink)) right / 1.25rem 100% no-repeat local,
+    linear-gradient(to left, color-mix(in srgb, var(--gig-open) 45%, transparent), transparent) right / 0.75rem 100% no-repeat scroll;
+}
 .term pre + pre { padding-top: 0; font-size: 0.85rem; }
 /* drawn inside: the terminal clips what leaves it, so the usual ring around a focused block was cut off whole */
 .term pre:focus-visible { outline-offset: -3px; }
@@ -244,84 +294,87 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 .term .cmd .c, .cmd .c { color: var(--gig-open); }
 .copy {
   appearance: none; border: 1.5px solid var(--gig-ink-3); background: transparent; color: var(--gig-paper);
-  font: inherit; font-size: 0.85rem; font-weight: 500; padding: 4px 10px; border-radius: 999px; cursor: pointer;
-  display: inline-flex; align-items: center; gap: 6px;
+  font: inherit; font-size: 0.85rem; font-weight: 500; padding: 0.25rem 0.625rem; border-radius: 999px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 0.375rem;
 }
 .copy[hidden] { display: none; }
 .copy:hover { border-color: var(--gig-paper); }
-.copy svg { width: 14px; height: 14px; fill: currentColor; }
+.copy svg { width: 0.875rem; height: 0.875rem; fill: currentColor; }
 .copy[data-done="1"] { color: var(--gig-open); border-color: var(--gig-open); }
 
 /* tabs inside the terminal bar */
-.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.tabs { display: flex; gap: 0.25rem; flex-wrap: wrap; }
 .tabs [role="tab"] {
   appearance: none; border: 1.5px solid transparent; background: transparent; color: var(--gig-mute-on-ink);
-  font: inherit; font-size: 0.85rem; font-weight: 500; padding: 3px 10px; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 0.85rem; font-weight: 500; padding: 3px 0.625rem; border-radius: 999px; cursor: pointer;
 }
 .tabs [role="tab"]:hover { color: var(--gig-paper); }
 .tabs [role="tab"][aria-selected="true"] { color: var(--gig-paper); border-color: var(--gig-ink-3); background: var(--gig-ink); }
 
 /* the first question of `start`, asked right here; the answer goes to start/ */
-.prompt { padding: 18px 20px 20px; font-family: var(--gig-font-mono); font-size: 0.95rem; line-height: 1.6; }
+.prompt { padding: 1.125rem 1.25rem 1.25rem; font-family: var(--gig-font-mono); font-size: 0.95rem; line-height: 1.6; }
 .prompt p { margin: 0; max-width: none; }
-.prompt label { display: block; margin-top: 10px; }
-.prompt .line { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.prompt label { display: block; margin-top: 0.625rem; }
+.prompt .line { display: flex; align-items: center; gap: 0.625rem; margin-top: 0.5rem; }
 .prompt .line .k { font-weight: 600; }
 .prompt input {
   flex: 1 1 12ch; min-width: 0; font: inherit; color: var(--gig-paper);
   background: var(--gig-ink-2); border: 1.5px solid var(--gig-ink-3); border-radius: var(--gig-radius);
-  padding: 8px 10px; caret-color: var(--gig-open);
+  padding: 0.5rem 0.625rem; caret-color: var(--gig-open);
 }
 .prompt input::placeholder { color: var(--gig-mute-on-ink); }
 .prompt input:focus { border-color: var(--gig-open); outline: none; }
-.prompt .go { font-family: var(--gig-font-sans); padding: 8px 16px; }
+.prompt .go { font-family: var(--gig-font-sans); padding: 0.5rem 1rem; }
 .prompt .go:hover { background: var(--gig-paper); border-color: var(--gig-paper); }
-.prompt .note { font-family: var(--gig-font-sans); font-size: 0.85rem; line-height: 1.5; margin-top: 12px; }
-@media (max-width: 480px) {
+.prompt .note { font-family: var(--gig-font-sans); font-size: 0.85rem; line-height: 1.5; margin-top: 0.75rem; }
+@media (max-width: 30em) {
   .prompt .line { flex-wrap: wrap; }
   .prompt .go { width: 100%; justify-content: center; }
 }
 
 /* --- sections ---------------------------------------------------------------- */
-.section { padding: clamp(64px, 9vw, 128px) 0; }
+.section { padding: var(--section) 0; }
+/* a page that opens with its own heading starts close under the header */
+.section.org-index, .section.start, .section.org { padding-top: clamp(1.25rem, calc(0.04 * var(--svh)), 3rem); }
 .section + .section { border-top: 1.5px solid var(--line); }
-.section-head { margin-bottom: clamp(28px, 4vw, 52px); }
-.section-head p { margin-top: 18px; color: var(--fg-2); font-size: 1.1rem; max-width: 56ch; }
+.section-head { margin-bottom: clamp(1.75rem, 4vw, 3.25rem); }
+.section-head p { margin-top: 1.125rem; color: var(--fg-2); font-size: 1.1rem; max-width: 56ch; }
 .section-head p b { color: var(--fg); font-weight: 500; }
-.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.75rem, 5vw, 4.5rem); align-items: start; }
 
 /* proof: a real `orgs` run with callouts that light the lines they talk about */
 .proof .term { max-width: none; }
 .proof .two { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
 /* after the two-column rules, so it wins on narrow screens (before, phones kept two cramped columns) */
-@media (max-width: 860px) { .two, .proof .two { grid-template-columns: minmax(0, 1fr); } }
-.proof .term pre { font-size: clamp(0.75rem, 0.9vw, 0.76rem); line-height: 1.5; }
-.proof .ln { display: block; margin: 0 -20px; padding: 0 20px; transition: background var(--fast) linear; }
+@media (max-width: 53.75em) { .two, .proof .two { grid-template-columns: minmax(0, 1fr); } }
+/* 0.875rem at the top: capped at 0.76rem the recordings stayed 13.7 px beside 19 px text on a 2560 px screen */
+.proof .term pre { font-size: clamp(0.75rem, 0.9vw, 0.875rem); line-height: 1.5; }
+.proof .ln { display: block; margin: 0 -1.25rem; padding: 0 1.25rem; transition: background var(--fast) linear; }
 .proof .ln.on { background: var(--gig-ink-3); }
-.callouts { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.callouts li { padding: 14px 16px; border: 1.5px solid var(--line); border-radius: var(--gig-radius-lg); cursor: default; }
+.callouts { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.375rem; }
+.callouts li { padding: 0.875rem 1rem; border: 1.5px solid var(--line); border-radius: var(--gig-radius-lg); cursor: default; }
 .callouts li:hover, .callouts li:focus-within, .callouts li.on { border-color: var(--accent); }
-.callouts b { display: block; margin-bottom: 4px; }
+.callouts b { display: block; margin-bottom: 0.25rem; }
 .callouts p { margin: 0; font-size: 0.95rem; color: var(--fg-2); }
-.callouts .tag { display: inline-block; font-family: var(--gig-font-mono); font-size: 0.78rem; color: var(--accent-text); margin-top: 6px; }
+.callouts .tag { display: inline-block; font-family: var(--gig-font-mono); font-size: 0.78rem; color: var(--accent-text); margin-top: 0.375rem; }
 
 /* the journey: a rail with a marker per step, the visitor's cursor pinned mid-screen, and
    on wide screens a terminal that stays put while the real output for the lit step
    changes inside it */
-.path .section-head { margin-bottom: clamp(16px, 3vw, 32px); }
+.path .section-head { margin-bottom: clamp(1rem, 3vw, 2rem); }
 .track {
-  --rail: 24px; --gap: clamp(16px, 3vw, 40px);
+  --rail: 1.5rem; --gap: clamp(1rem, 3vw, 2.5rem);
   position: relative; display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); column-gap: var(--gap);
 }
-.track::before { content: ""; position: absolute; left: 11px; top: 0; bottom: 0; width: 2px; background: var(--line); }
+.track::before { content: ""; position: absolute; left: 0.6875rem; top: 0; bottom: 0; width: 2px; background: var(--line); }
 .track .you {
   position: sticky; top: 45vh; grid-row: 1 / span 2; align-self: start; z-index: 1;
-  width: 12px; height: 20px; margin-left: 6px; background: var(--cursor); animation: var(--gig-blink);
+  width: 0.75rem; height: 1.25rem; margin-left: 0.375rem; background: var(--cursor); animation: var(--gig-blink);
 }
 .journey { list-style: none; margin: 0; padding: 0; counter-reset: step; }
 .journey li {
-  position: relative; display: grid; grid-template-columns: 56px 28px minmax(0, 1fr); column-gap: 16px; align-items: start;
-  padding: 22px 0 26px; border-top: 1.5px solid var(--line);
+  position: relative; display: grid; grid-template-columns: 3.5rem 1.75rem minmax(0, 1fr); column-gap: 1rem; align-items: start;
+  padding: 1.375rem 0 1.625rem; border-top: 1.5px solid var(--line);
 }
 .journey li::before {
   counter-increment: step; content: counter(step, decimal-leading-zero);
@@ -329,20 +382,21 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
   color: color-mix(in srgb, var(--accent) calc(var(--lit) * 100%), var(--fg-2));
 }
 .journey li::after {
-  content: ""; position: absolute; top: -7px; left: calc(6px - var(--gap) - var(--rail)); width: 12px; height: 12px;
+  content: ""; position: absolute; top: -0.4375rem; left: calc(0.375rem - var(--gap) - var(--rail)); width: 0.75rem; height: 0.75rem;
   background: color-mix(in srgb, var(--accent) calc(var(--lit) * 100%), var(--line));
 }
-.journey .ico { width: 28px; height: 28px; margin-top: 4px; fill: var(--fg); opacity: calc(0.4 + 0.6 * var(--lit)); }
-.journey h3 { grid-column: 3; font-size: 1.15rem; margin: 4px 0; color: color-mix(in srgb, var(--fg) calc(var(--lit) * 100%), var(--fg-2)); }
-.journey p { grid-column: 3; font-size: 0.97rem; color: var(--fg-2); margin: 0 0 8px; }
-.journey .links { grid-column: 3; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; font-size: 0.92rem; }
+.journey .ico { width: 1.75rem; height: 1.75rem; margin-top: 0.25rem; fill: var(--fg); opacity: calc(0.4 + 0.6 * var(--lit)); }
+.journey h3 { grid-column: 3; font-size: 1.15rem; margin: 0.25rem 0; color: color-mix(in srgb, var(--fg) calc(var(--lit) * 100%), var(--fg-2)); }
+.journey p { grid-column: 3; font-size: 0.97rem; color: var(--fg-2); margin: 0 0 0.5rem; }
+/* one under the other in every step: side by side, some steps fitted on one line and others took two */
+.journey .links { grid-column: 3; display: flex; flex-direction: column; align-items: flex-start; gap: 0.375rem; font-size: 0.92rem; }
 .journey .links code { font-size: 0.85rem; color: var(--fg); }
-.journey .run { grid-column: 3; margin-top: 10px; }
+.journey .run { grid-column: 3; margin-top: 0.625rem; }
 .journey .run summary { cursor: pointer; font-size: 0.9rem; color: var(--accent-text); }
-.journey .run .term { margin-top: 10px; max-width: none; }
-.journey .run pre { font-size: clamp(0.75rem, 0.9vw, 0.76rem); line-height: 1.5; max-height: 420px; overflow: auto; }
-.arrival { grid-column: 2; margin: 12px 0 0; }
-.arrival img { width: min(100%, 420px); height: auto; }
+.journey .run .term { margin-top: 0.625rem; max-width: none; }
+.journey .run pre { font-size: clamp(0.75rem, 0.9vw, 0.875rem); line-height: 1.5; max-height: 26.25rem; overflow: auto; }
+.arrival { grid-column: 2; margin: 0.75rem 0 0; }
+.arrival img { width: min(100%, 26.25rem); height: auto; }
 @keyframes step-lit { from { --lit: 0; } to { --lit: 1; } }
 @supports (animation-timeline: view()) {
   /* Flip the moment a step's top edge passes 45% down the screen, where the cursor sits. */
@@ -350,19 +404,19 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 }
 /* the pinned terminal: present only on wide screens, filled by the script */
 .track .screen { display: none; }
-@media (min-width: 1000px) {
+@media (min-width: 62.5em) {
   .js .track { grid-template-columns: var(--rail) minmax(0, 1fr) minmax(0, 1.05fr); }
-  .js .track .screen { display: block; grid-column: 3; grid-row: 1 / span 2; position: sticky; top: max(16px, calc(45vh - 260px)); align-self: start; }
+  .js .track .screen { display: block; grid-column: 3; grid-row: 1 / span 2; position: sticky; top: max(1rem, calc(45vh - 16.25rem)); align-self: start; }
   .js .track .screen .term { max-width: none; }
-  .js .track .screen pre { font-size: clamp(0.75rem, 0.85vw, 0.76rem); line-height: 1.5; height: 520px; overflow: auto; }
+  .js .track .screen pre { font-size: clamp(0.72rem, 0.9vw, 0.875rem); line-height: 1.5; height: 32.5rem; overflow: auto; }
   .js .track .screen .term-bar .step { color: var(--gig-paper); font-weight: 500; }
   .js .journey .run { display: none; }
 }
-@media (max-width: 720px) {
-  .track { --rail: 16px; --gap: 14px; }
-  .track::before { left: 7px; }
+@media (max-width: 45em) {
+  .track { --rail: 1rem; --gap: 0.875rem; }
+  .track::before { left: 0.4375rem; }
   .track .you { margin-left: 2px; }
-  .journey li { grid-template-columns: 44px minmax(0, 1fr); }
+  .journey li { grid-template-columns: 2.75rem minmax(0, 1fr); }
   .journey li::after { left: calc(2px - var(--gap) - var(--rail)); }
   .journey .ico { display: none; }
   .journey h3, .journey p, .journey .links, .journey .run { grid-column: 2; }
@@ -373,89 +427,93 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 .steps li { margin-bottom: 0.6em; }
 
 /* house rules: a sticker wall */
-.rules { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 48px; }
-.rule { display: grid; gap: 14px; align-content: start; }
-.rule img { width: min(100%, 300px); height: auto; display: block; transition: transform var(--fast) var(--step); }
+.rules { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 3rem; }
+.rule { display: grid; gap: 0.875rem; align-content: start; }
+.rule img { width: min(100%, 18.75rem); height: auto; display: block; transition: transform var(--fast) var(--step); }
 .rule:hover img { transform: translate(2px, -2px) rotate(0deg) !important; }
 .rule:nth-child(1) img { transform: rotate(-2deg); }
 .rule:nth-child(2) img { transform: rotate(1.5deg); }
 .rule:nth-child(3) img { transform: rotate(-1deg); }
-.rule:nth-child(4) img { transform: rotate(2deg); max-width: 110px; }
+.rule:nth-child(4) img { transform: rotate(2deg); max-width: 6.875rem; }
 .rule p { margin: 0; color: var(--fg-2); }
-@media (max-width: 700px) { .rules { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+@media (max-width: 43.75em) { .rules { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; } }
 
 /* assistants */
 .assist .term { max-width: none; }
-.clients { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; padding: 0; list-style: none; }
-.clients li { border: 1.5px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 0.9rem; }
+.clients { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
+.clients li { border: 1.5px solid var(--line); border-radius: 999px; padding: 0.25rem 0.75rem; font-size: 0.9rem; }
 .assist .clients li:has(a) { padding: 0; border: 0; }
-.assist .clients a { display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid var(--line); border-radius: 999px; padding: 6px 14px 6px 10px; color: var(--fg); text-decoration: none; font-weight: 500; transition: border-color var(--fast) linear; }
-.assist .clients a::before { content: ""; width: 10px; height: 14px; background: var(--accent); clip-path: polygon(0 0, 100% 0, 100% 30%, 60% 30%, 60% 70%, 100% 70%, 100% 100%, 0 100%); }
+.assist .clients a { display: inline-flex; align-items: center; gap: 0.5rem; border: 1.5px solid var(--line); border-radius: 999px; padding: 0.375rem 0.875rem 0.375rem 0.625rem; color: var(--fg); text-decoration: none; font-weight: 500; transition: border-color var(--fast) linear; }
+.assist .clients a::before { content: ""; width: 0.625rem; height: 0.875rem; background: var(--accent); clip-path: polygon(0 0, 100% 0, 100% 30%, 60% 30%, 60% 70%, 100% 70%, 100% 100%, 0 100%); }
 .assist .clients a:hover { border-color: var(--accent); }
 .assist .clients a:hover::before { background: var(--cursor); }
 
 /* --- footer -------------------------------------------------------------------- */
-.footer { background: var(--gig-ink); color: var(--gig-paper); padding: 56px 0 44px; }
-.footer .cols { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.footer { background: var(--gig-ink); color: var(--gig-paper); padding: 3.5rem 0 2.75rem; }
+.footer .cols { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
 .footer p { color: var(--gig-mute-on-ink); font-size: 0.92rem; }
 .footer a { color: var(--gig-paper); }
-.footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-.footer .tagline { font-size: var(--px-3); color: var(--gig-paper); margin: 0 0 16px; line-height: 1; }
+/* 9rem on a phone, so the twelve links are two columns and not one long list. From a tablet
+   up 11.5rem: at 9rem an 820 px tablet got two 147 px columns and wrapped its longest link to three lines. */
+.footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem 1.25rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+@media (min-width: 43.75em) { .footer ul { grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr)); } }
+.footer .tagline { font-size: var(--px-3); color: var(--gig-paper); margin: 0 0 1rem; line-height: 1; }
 .footer .tagline .cursor { display: inline-block; width: 0.375em; height: 0.75em; background: var(--gig-open); vertical-align: -0.05em; margin-left: 0.2em; animation: var(--gig-blink); }
-@media (max-width: 700px) { .footer .cols { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 43.75em) { .footer .cols { grid-template-columns: minmax(0, 1fr); } }
 
 /* --- brand page --------------------------------------------------------------- */
-.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
-.swatch { border-radius: var(--gig-radius-lg); padding: 14px; min-height: 120px; display: flex; flex-direction: column; justify-content: flex-end; border: 1.5px solid var(--line); }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9.375rem, 100%), 1fr)); gap: 0.875rem; margin: 0; padding: 0; list-style: none; }
+.swatch { border-radius: var(--gig-radius-lg); padding: 0.875rem; min-height: 7.5rem; display: flex; flex-direction: column; justify-content: flex-end; border: 1.5px solid var(--line); }
 .swatch b { font-weight: 600; }
 .swatch code { font-size: 0.85rem; }
 /* Neither ink nor paper reaches 4.5:1 on merge itself, so its labels sit on ink chips. */
-.swatch.chips > * { align-self: flex-start; background: var(--gig-ink); color: var(--gig-paper); padding: 1px 6px; border-radius: 4px; margin-top: 3px; opacity: 1; }
-.specimen { font-size: var(--px-3); margin: 0 0 12px; overflow-wrap: anywhere; }
+.swatch.chips > * { align-self: flex-start; background: var(--gig-ink); color: var(--gig-paper); padding: 1px 0.375rem; border-radius: 0.25rem; margin-top: 3px; opacity: 1; }
+.specimen { font-size: var(--px-3); margin: 0 0 0.75rem; overflow-wrap: anywhere; }
 .specimen.small { font-size: var(--px-2); color: var(--fg-2); }
-.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
-.gallery li { border: 1.5px solid var(--line); border-radius: var(--gig-radius-lg); padding: 14px; background: var(--bg-2); }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(11.25rem, 100%), 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.gallery li { border: 1.5px solid var(--line); border-radius: var(--gig-radius-lg); padding: 0.875rem; background: var(--bg-2); }
 .gallery li.light { background: var(--gig-paper); color: var(--gig-ink); border-color: var(--gig-paper-3); }
 .gallery li.light a { color: var(--gig-merge-deep); }
 .gallery li.dark { background: var(--gig-ink); }
 .gallery li.dark a { color: var(--gig-paper); }
 .gallery li.wide { grid-column: span 2; }
-@media (max-width: 420px) { .gallery { grid-template-columns: minmax(0, 1fr); } .gallery li.wide { grid-column: auto; } }
+@media (max-width: 26.25em) { .gallery { grid-template-columns: minmax(0, 1fr); } .gallery li.wide { grid-column: auto; } }
 .gallery li.violet { background: #8466F9; color: var(--gig-ink); } /* as .hero: AA contrast for ink text */
 .gallery li.violet a, .gallery li.violet figcaption { color: var(--gig-ink); }
-.gallery img { width: 100%; height: 96px; object-fit: contain; display: block; }
-.gallery figcaption { font-size: 0.85rem; color: var(--fg-2); margin-top: 8px; }
+.gallery img { width: 100%; height: 6rem; object-fit: contain; display: block; }
+.gallery figcaption { font-size: 0.85rem; color: var(--fg-2); margin-top: 0.5rem; }
 .gallery li.dark figcaption { color: var(--gig-paper); }
 .gallery li.light figcaption { color: var(--gig-mute); }
-.icons { display: flex; flex-wrap: wrap; gap: 18px; margin: 0; padding: 0; list-style: none; }
-.icons li { display: grid; justify-items: center; gap: 6px; font-size: 0.8rem; color: var(--fg-2); width: 72px; }
-.icons svg { width: 36px; height: 36px; fill: var(--fg); }
-.dont { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px 40px; }
+.icons { display: flex; flex-wrap: wrap; gap: 1.125rem; margin: 0; padding: 0; list-style: none; }
+.icons li { display: grid; justify-items: center; gap: 0.375rem; font-size: 0.8rem; color: var(--fg-2); width: 4.5rem; }
+.icons svg { width: 2.25rem; height: 2.25rem; fill: var(--fg); }
+.dont { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16.25rem, 100%), 1fr)); gap: 1.125rem 2.5rem; }
 .dont ul { padding-left: 1.2em; margin: 0; }
 .dont li { margin-bottom: 0.4em; }
-.construction { background: var(--bg-2); border-radius: var(--gig-radius-lg); padding: 24px; display: grid; place-items: center; }
-.construction svg { width: min(100%, 420px); height: auto; }
+.construction { background: var(--bg-2); border-radius: var(--gig-radius-lg); padding: 1.5rem; display: grid; place-items: center; }
+.construction svg { width: min(100%, 26.25rem); height: auto; }
 
 /* --- page heads shared by the generated pages ------------------------------------- */
 .page-head h1.pixel { font-size: clamp(var(--px-2), 5vw, var(--px-4)); line-height: 1; }
-.page-head p { margin-top: 16px; color: var(--fg-2); font-size: 1.05rem; }
+.page-head p { margin-top: 1rem; color: var(--fg-2); font-size: 1.05rem; }
 .page-head p b { color: var(--fg); font-weight: 500; }
 
 /* --- organization explorer (generated by scripts/build_site.py) ---------------- */
 .org-index h1.pixel { font-size: clamp(var(--px-2), 5vw, var(--px-4)); line-height: 1; }
-.filters { display: grid; gap: 14px; margin-bottom: clamp(24px, 4vw, 40px); }
-.filters label { display: grid; gap: 6px; font-weight: 500; max-width: 420px; }
-.filters .row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; max-width: 640px; }
-@media (max-width: 560px) { .filters .row { grid-template-columns: minmax(0, 1fr); } }
+.filters { display: grid; gap: 0.875rem; margin-bottom: clamp(1.5rem, 4vw, 2.5rem); }
+.filters label { display: grid; gap: 0.375rem; font-weight: 500; max-width: 26.25rem; }
+.filters .row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0.875rem; max-width: 40rem; }
+@media (max-width: 35em) { .filters .row { grid-template-columns: minmax(0, 1fr); } }
 .filters input, .filters select {
   font: inherit; color: var(--fg); background: var(--bg); border: 1.5px solid var(--line);
-  border-radius: 8px; padding: 9px 12px; min-width: 0;
+  border-radius: 0.5rem; padding: 0.5625rem 0.75rem; min-width: 0;
 }
-.filters input:focus, .filters select:focus { border-color: var(--fg); outline: none; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+/* not the radio buttons: a border colour does nothing on one, so removing the ring left no sign of focus */
+.filters input:not([type="radio"]):focus, .filters select:focus { border-color: var(--fg); outline: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .chip {
   appearance: none; font: inherit; font-size: 0.9rem; cursor: pointer; color: var(--fg);
-  background: transparent; border: 1.5px solid var(--line); border-radius: 999px; padding: 4px 12px;
+  background: transparent; border: 1.5px solid var(--line); border-radius: 999px; padding: 0.25rem 0.75rem;
   transition: border-color var(--fast) linear;
 }
 .chip small { color: var(--fg-2); font-size: 0.8em; }
@@ -468,104 +526,225 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 
 /* the wall of doors: one tile per organization, in lanes by its first category, brighter the
    longer it has taken part; the filter dims what it hides in the list below */
-.wall { margin: 0 0 clamp(28px, 4vw, 48px); padding: 0; list-style: none; display: grid; gap: 10px; }
-.lane { display: grid; grid-template-columns: minmax(120px, 180px) minmax(0, 1fr); gap: 12px; align-items: start; }
+.wall { margin: 0 0 clamp(1.75rem, 4vw, 3rem); padding: 0; list-style: none; display: grid; gap: 0.625rem; }
+.lane { display: grid; grid-template-columns: minmax(7.5rem, 11.25rem) minmax(0, 1fr); gap: 0.75rem; align-items: start; }
 .lane .cat { appearance: none; border: 0; background: none; padding: 2px 0 0; text-align: left; cursor: pointer; font: inherit; font-size: 0.85rem; color: var(--fg-2); }
-.lane .cat small { font-variant-numeric: tabular-nums; margin-left: 4px; }
-.lane .cat:hover, .lane .cat[aria-pressed="true"] { color: var(--fg); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
-.filters .clear { appearance: none; border: 0; background: none; padding: 0; margin-left: 8px; font: inherit; color: var(--accent-text); text-decoration: underline; cursor: pointer; }
-.doors { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.lane .cat small { font-variant-numeric: tabular-nums; margin-left: 0.25rem; }
+.lane .cat:hover, .lane .cat[aria-pressed="true"] { color: var(--fg); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.25rem; }
+.filters .clear { appearance: none; border: 0; background: none; padding: 0; margin-left: 0.5rem; font: inherit; color: var(--accent-text); text-decoration: underline; cursor: pointer; }
+.doors { display: flex; flex-wrap: wrap; gap: 0.25rem 0.375rem; }
 .door {
   --tenure: 0.5;
-  display: block; width: 18px; height: 24px; position: relative;
+  display: block; width: 1.125rem; height: 1.5rem; position: relative;
   background: color-mix(in srgb, var(--accent) calc(30% + var(--tenure) * 70%), var(--line));
   clip-path: polygon(0 0, 100% 0, 100% 30%, 62% 30%, 62% 70%, 100% 70%, 100% 100%, 0 100%);
   transition: background var(--fast) linear, transform var(--fast) var(--step);
 }
-.door::after { content: ""; position: absolute; right: 0; top: 35%; width: 6px; height: 30%; background: var(--cursor); opacity: 0; }
+.door::after { content: ""; position: absolute; right: 0; top: 35%; width: 0.375rem; height: 30%; background: var(--cursor); opacity: 0; }
 .door:hover, .door:focus-visible, .door.lit { background: var(--accent); transform: translateY(-2px); }
 .door:hover::after, .door:focus-visible::after, .door.lit::after { opacity: 1; }
 .door.off { background: var(--line); }
 .door.off:hover { background: var(--fg-2); }
-.wall-note { font-size: 0.9rem; color: var(--fg-2); margin: -6px 0 0; min-height: 1.5em; }
+.wall-note { font-size: 0.9rem; color: var(--fg-2); margin: -0.375rem 0 1.25rem; min-height: 1.5em; }
 .wall-note b { color: var(--fg); }
-/* on a phone the wall was 750 px of doors before the first result: only its categories show, as chips */
-@media (max-width: 560px) {
-  .wall { display: flex; flex-wrap: wrap; gap: 8px; }
-  .lane { display: block; }
+/* On a phone, and on any touch screen narrower than a laptop, the wall was 750 px of doors
+   before the first result, and a door there is an unnamed 18 px target: only its categories
+   show, as chips. The languages and the categories are one row each, swiped sideways and cut at the
+   screen's edge so it shows there is more: wrapped, they were ten rows, and the first
+   organization began 1044 px down a 844 px screen. A phone on its side gets the same. */
+@media (max-width: 35em), (pointer: coarse) and (max-width: 63.999em), (pointer: coarse) and (max-height: 31.25em) {
+  .wall { display: flex; gap: 0.5rem; }
+  .lane { display: block; flex: none; }
   .lane .doors, .wall-note { display: none; }
-  .lane .cat { border: 1.5px solid var(--line); border-radius: 999px; padding: 4px 12px; color: var(--fg); }
+  .lane .cat { border: 1.5px solid var(--line); border-radius: 999px; padding: 0.25rem 0.75rem; color: var(--fg); white-space: nowrap; }
   .lane .cat[aria-pressed="true"] { border-color: var(--accent); text-decoration: none; background: var(--bg-2); }
+  .explorer .chips, .wall { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
+  .explorer .chips::-webkit-scrollbar, .wall::-webkit-scrollbar { display: none; }
+  .explorer .chips > * { flex: none; }
+  .explorer .wall { margin-bottom: 1.25rem; }
 }
 
-.orgs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
-.org-card { border: 1.5px solid var(--line); border-radius: var(--gig-radius-lg); padding: 18px; display: grid; gap: 8px; align-content: start; transition: border-color var(--fast) linear; }
+/* From a tablet on its side up, the title and the filters sit beside the wall, so the first
+   organizations are on the first screen. Stacked, a 768 px tall laptop showed none of them. */
+@media (min-width: 64em) {
+  .explorer { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: clamp(2rem, 4vw, 4.5rem); align-items: start; }
+  .explorer .orgs { grid-column: 1 / -1; margin-top: clamp(1.5rem, 3vw, 2.5rem); }
+  .explorer .section-head { margin-bottom: 1.5rem; }
+  .explorer .filters, .explorer .wall { margin-bottom: 0; }
+  .explorer h1.pixel { font-size: clamp(var(--px-2), 3.4vw, var(--px-4)); }
+  .explorer .wall-note { margin: 0.75rem 0 0; }
+  .explorer .filters .row { grid-template-columns: minmax(0, 1fr); }
+  /* each category's name sits above its doors; the three biggest keep a row each and the
+     small ones stand three to a row, so the wall is about as tall as the filters beside it */
+  .wall { --per-row: 21; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.875rem 1.5rem; container-type: inline-size; }
+  .lane { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; align-content: start; }
+  .lane:nth-child(-n+3) { grid-column: 1 / -1; }
+  /* A door's width is a share of the wall's, so a full row always holds the same number and
+     ends flush: at a fixed 18 px a lane of 55 wrapped 27 + 27 + 1, one door alone on a row. */
+  @supports (width: 1cqw) { .door { width: calc((100cqw + 0.375rem) / var(--per-row) - 0.375rem); height: auto; aspect-ratio: 3 / 4; } }
+}
+@media (min-width: 80em) { .wall { --per-row: 28; } }
+@media (min-width: 100em) { .wall { --per-row: 35; } }
+@media (min-width: 150em) { .wall { --per-row: 42; } }
+/* a tablet held upright keeps the wall under the filters; its small categories pair up */
+@media (min-width: 40em) and (max-width: 63.999em) {
+  .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
+  .lane { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; align-content: start; }
+  .lane:nth-child(-n+3) { grid-column: 1 / -1; }
+}
+
+/* min(…, 100%): with text set to twice the usual size, 17.5rem is wider than a phone */
+.orgs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17.5rem, 100%), 1fr)); gap: 1.125rem; }
+.org-card { border: 1.5px solid var(--line); border-radius: var(--gig-radius-lg); padding: 1.125rem; display: grid; gap: 0.5rem; align-content: start; transition: border-color var(--fast) linear; }
 .org-card:hover, .org-card.lit { border-color: var(--accent); }
 .org-card[hidden] { display: none; }
 .org-card h2 { font-size: 1.1rem; }
-.org-card h2 a { color: var(--fg); text-decoration: none; }
+/* a block: the whole title row is the target, not only a short name's 23 px */
+.org-card h2 a { display: block; color: var(--fg); text-decoration: none; }
 .org-card h2 a:hover { text-decoration: underline; }
 .org-card p { margin: 0; font-size: 0.95rem; color: var(--fg-2); }
 .org-card .clients { margin: 2px 0 0; }
-.org-card .clients li { font-size: 0.8rem; padding: 2px 9px; }
+.org-card .clients li { font-size: 0.8rem; padding: 2px 0.5625rem; }
 .org-card .facts { font-size: 0.85rem; color: var(--fg); }
-.org .crumb { color: var(--fg-2); font-size: 0.95rem; margin-bottom: 12px; }
-.org-name { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.1; margin-bottom: 12px; overflow-wrap: anywhere; }
+/* 183 cards in one column was 44 screens of a phone. There a card is three lines: the name, what
+   the organization does (two lines at most; the rest is on its own page) and its facts. The
+   language tags are left out, because the row of languages above filters by them. Every card and
+   link is still in the page, so nothing is hidden from a search engine or a screen reader. */
+@media (max-width: 40em) {
+  .orgs { gap: 0; border-top: 1.5px solid var(--line); }
+  .org-card { padding: 0.75rem 0; gap: 0.125rem; border: 0; border-bottom: 1.5px solid var(--line); border-radius: 0; }
+  .org-card p:not(.facts) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  .org-card .clients { display: none; }
+  .org-card .facts { color: var(--fg-2); }
+}
+/* A way back to the search and the filters from anywhere in the list, where a thumb reaches: the
+   list is twenty screens long, and the filters are at its top. */
+.to-filters { display: none; }
+@media (max-width: 40em) {
+  .to-filters { display: block; position: sticky; bottom: 0.75rem; z-index: 2; max-width: none; margin: 1rem 0 0; text-align: right; pointer-events: none; }
+  .to-filters a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; pointer-events: auto; font-weight: 600; text-decoration: none; color: var(--gig-ink); background: var(--gig-open); border: 1.5px solid var(--gig-ink); border-radius: 999px; }
+  .to-filters a::after { content: "\2191"; margin-left: 0.375rem; }
+}
+/* it appears once the filters have scrolled away, where the browser can tell; elsewhere it is always there */
+@supports (animation-timeline: scroll()) {
+  @media (max-width: 40em) {
+    .to-filters { animation: to-filters-in linear both; animation-timeline: scroll(root); animation-range: 20rem 28rem; }
+  }
+}
+@keyframes to-filters-in { from { opacity: 0; visibility: hidden; } to { opacity: 1; visibility: visible; } }
+.org .crumb { color: var(--fg-2); font-size: 0.95rem; margin-bottom: 0.75rem; }
+.org-name { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.1; margin-bottom: 0.75rem; overflow-wrap: anywhere; }
 .org .lede { font-size: 1.15rem; color: var(--fg-2); }
-.org h2 { font-size: 1.15rem; margin: 28px 0 10px; }
-.org .two { margin-top: 12px; }
+.org h2 { font-size: 1.15rem; margin: 1.75rem 0 0.625rem; }
+/* Who they are, what you could build, where to go next. Stacked on a phone. With room the
+   links and the commands move beside the description, so they are on the first screen; a wide
+   screen gives each of the three its own column. */
+.org-grid { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 4.5rem); align-items: start; }
+@media (min-width: 64em) {
+  /* each column holds the parts in the order the page is written (head, ideas, links, history),
+     so the Tab key goes down one column and then the next */
+  .org-grid { grid-template-columns: minmax(0, 1fr) minmax(18rem, 26rem); grid-template-rows: auto auto 1fr; grid-template-areas: "head side" "ideas side" "ideas facts"; }
+  .org-head { grid-area: head; }
+  .org-ideas { grid-area: ideas; }
+  .org-facts { grid-area: facts; }
+  .org-side { grid-area: side; }
+  .org-side > h2:first-child { margin-top: 0; }
+}
+/* the list of ideas fills the middle: without one the centre of the screen was blank paper */
+@media (min-width: 100em) {
+  .org-grid:has(.ideas) { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 1fr; grid-template-areas: "head ideas side" "head ideas facts"; }
+  .org-grid:has(.ideas) .org-ideas > h2:first-child { margin-top: 0; }
+  /* without a list, the links take the middle and the history the third column */
+  .org-grid:not(:has(.ideas)) { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 1fr; grid-template-areas: "head side facts" "ideas side facts"; }
+  .org-grid:not(:has(.ideas)) .org-facts > h2:first-child { margin-top: 0; }
+}
 .org .ideas { padding-left: 1.3em; max-width: var(--measure); }
 .org .ideas li { margin-bottom: 0.4em; }
-.org .tag { display: inline-block; border: 1.5px solid var(--line); border-radius: 999px; padding: 0 8px; font-size: 0.8rem; color: var(--fg-2); margin-left: 4px; }
-.org .tag.d { border-color: transparent; background: var(--bg-2); color: var(--fg); }
-.org .more-ideas summary { cursor: pointer; margin: 4px 0 12px; color: var(--accent-text); }
-.org .links { padding-left: 0; list-style: none; margin: 0 0 20px; display: grid; gap: 6px; overflow-wrap: anywhere; }
+.org .tag { display: inline-block; border: 1.5px solid var(--line); border-radius: 999px; padding: 0 0.5rem; font-size: 0.8rem; color: var(--fg-2); margin-left: 0.25rem; }
+/* difficulty is filled and bold, size is outlined: "medium project" and "medium" looked the same */
+.org .tag.d { border-color: transparent; background: var(--bg-2); color: var(--fg); font-weight: 600; }
+.org .more-ideas summary { cursor: pointer; margin: 0.25rem 0 0.75rem; color: var(--accent-text); }
+.org .links { padding-left: 0; list-style: none; margin: 0 0 1.25rem; display: grid; gap: 0.375rem; overflow-wrap: anywhere; }
 .org .term { max-width: none; }
-.org .fine { font-size: 0.9rem; color: var(--fg-2); margin-top: 12px; }
-.years { display: flex; align-items: flex-end; gap: 3px; height: 44px; margin: 8px 0 6px; }
-.years i { display: block; width: 14px; background: var(--accent); min-height: 3px; }
+/* an organization's name makes these commands long; wrapped, the whole command shows. A flag
+   stays whole (.nb): a line that ended "--" with "shortlist" on the next read as a broken command. */
+.org .term pre { white-space: pre-wrap; overflow-wrap: break-word; }
+.nb { white-space: nowrap; }
+.org .fine { font-size: 0.9rem; color: var(--fg-2); margin-top: 0.75rem; }
+.years { display: flex; align-items: flex-end; gap: 3px; height: 2.75rem; margin: 0.5rem 0 0.375rem; }
+.years i { display: block; width: 0.875rem; background: var(--accent); min-height: 3px; }
 .years i[data-n="0"] { background: var(--line); }
 
 /* --- start page (generated by scripts/build_site.py) --------------------------- */
 .start h1.pixel { font-size: clamp(var(--px-2), 5vw, var(--px-4)); line-height: 1; }
-.questions { gap: 28px; max-width: 720px; }
-.questions .q { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 14px; align-items: start; }
+/* .start: the same class name has been used for a list on another page, and this width reached it */
+.start .questions { gap: 1.75rem; max-width: 45rem; }
+/* min(…, 13vw): the number's column is 3rem only while that is a small share of the screen. With
+   text at twice the usual size it took 96 px of a 390 px phone and pushed the button off the page. */
+.questions .q { display: grid; grid-template-columns: min(3rem, 13vw) minmax(0, 1fr); gap: 0.875rem; align-items: start; }
 .questions .q .n { font-family: var(--gig-font-pixel); font-size: var(--px-2); line-height: 1; color: var(--fg-2); margin-top: 2px; }
 .questions .q.answered .n { color: var(--accent); }
-.questions .q > div { display: grid; gap: 10px; }
+.questions .q > div { display: grid; gap: 0.625rem; min-width: 0; }
 .questions label, .questions legend { font-weight: 500; }
 .questions .hint { font-weight: 400; color: var(--fg-2); font-size: 0.95rem; }
-.questions fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; }
-.questions legend { padding: 0; margin-bottom: 4px; }
-.questions input[type="text"], .questions input[type="number"] { width: 100%; max-width: 440px; }
-.questions .level { display: flex; gap: 8px; align-items: baseline; font-weight: 400; max-width: none; }
+/* Not a grid: Safari lays out a grid fieldset once and keeps its legend at that width, so
+   turning a phone upright left the start page 537 px wide on a 390 px screen. */
+.questions fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.questions fieldset > * + * { margin-top: 0.625rem; }
+.questions legend { padding: 0; margin-bottom: 0.25rem; }
+.questions input[type="text"], .questions input[type="number"] { width: 100%; max-width: 27.5rem; }
+.questions .level { display: flex; gap: 0.5rem; align-items: baseline; font-weight: 400; max-width: none; }
+.questions .level input { flex: none; }
+.questions .level span, .questions .go { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .questions .level b { font-weight: 600; }
-.questions .actions { display: grid; gap: 10px; grid-column: 2; }
+.questions .actions { display: grid; gap: 0.625rem; grid-column: 2; }
 /* "Show organizations that fit me" on one line is wider than its column on a 360 px phone */
-.questions .go { white-space: normal; }
-.results { margin-top: clamp(32px, 5vw, 56px); }
-.results h2 { font-size: 1.3rem; margin: 0 0 16px; }
+.questions .go { white-space: normal; text-wrap: balance; }
+/* two columns from a tablet on its side, so all four questions and the button fit one laptop screen */
+@media (min-width: 64em) {
+  .start .questions { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(2rem, 5vw, 4.5rem); max-width: 84rem; }
+  .start .questions > .q:nth-child(2) { grid-row: 2 / span 2; }
+  .start .questions > .q:nth-child(3) { grid-column: 2; grid-row: 1; }
+  .start .questions > .q:nth-child(4) { grid-column: 2; grid-row: 2; }
+  .start .questions > .q:nth-child(5) { grid-column: 2; grid-row: 3; }
+}
+/* on a 720 px tall laptop the last field sat on the fold */
+@media (max-height: 46em) { .start .section-head { margin-bottom: 1rem; } }
+.results { margin-top: clamp(2rem, 5vw, 3.5rem); }
+.results h2 { font-size: 1.3rem; margin: 0 0 1rem; }
 .results h2.pixel { font-size: var(--px-2); }
-.matches { padding: 0; list-style: none; margin: 0 0 24px; display: grid; gap: 14px; }
-.matches li { border: 1.5px solid var(--line); border-radius: var(--gig-radius-lg); padding: 18px 20px; display: grid; gap: 6px; }
+.matches { padding: 0; list-style: none; margin: 0 0 1.5rem; display: grid; gap: 0.875rem; }
+.matches li { border: 1.5px solid var(--line); border-radius: var(--gig-radius-lg); padding: 1.125rem 1.25rem; display: grid; gap: 0.375rem; }
 .matches h3 { font-size: 1.15rem; margin-bottom: 2px; }
 .matches h3 a { color: var(--fg); }
 .matches p { margin: 0; }
-.matches details { margin: 4px 0 2px; font-size: 0.92rem; color: var(--fg-2); }
+.matches details { margin: 0.25rem 0 2px; font-size: 0.92rem; color: var(--fg-2); }
 .matches details summary { cursor: pointer; }
-.matches details ul { padding-left: 1.2em; margin: 6px 0 0; }
+.matches details ul { padding-left: 1.2em; margin: 0.375rem 0 0; }
 .matches .why, .fine { font-size: 0.92rem; color: var(--fg-2); }
 .tick { color: var(--open-text); }
 .warn { color: var(--fg); }
-.fit { display: inline-block; margin-left: 10px; border: 1.5px solid var(--line); border-radius: 999px; padding: 0 9px; font-size: 0.8rem; font-weight: 500; vertical-align: middle; color: var(--fg-2); }
+.fit { display: inline-block; margin-left: 0.625rem; border: 1.5px solid var(--line); border-radius: 999px; padding: 0 0.5625rem; font-size: 0.8rem; font-weight: 500; vertical-align: middle; color: var(--fg-2); }
 .fit-strong { border-color: var(--accent); color: var(--accent-text); }
 .fit-good { border-color: var(--fg-2); }
 .results .steps li { margin-bottom: 0.6em; }
-.results .term { max-width: none; margin-bottom: 16px; }
+.results .term { max-width: none; margin-bottom: 1rem; }
+/* With room the three organizations stand side by side, and the commands sit beside the steps
+   they belong to. The script adds the results as one flat list, so the grid orders them here. */
+@media (min-width: 64em) {
+  .matches { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
+  .results { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+  .results[hidden] { display: none; }
+  .results > * { grid-column: 1 / -1; }
+  .results > h2:nth-of-type(2) { order: 1; grid-column: 1; }
+  .results > .term { order: 2; grid-column: 2; grid-row-end: span 3; }
+  .results > .steps { order: 3; grid-column: 1; }
+  .results > .watch { order: 4; grid-column: 1; }
+}
 /* the matcher loading: a progress line in the brand's grid, not a spinner */
-.loading { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 8px; }
+.loading { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 0.5rem; }
 .loading[hidden] { display: none; }
-.loading i { width: 6px; height: 10px; background: var(--line); display: block; }
+.loading i { width: 0.375rem; height: 0.625rem; background: var(--line); display: block; }
 .loading.on i { animation: load-step 1.2s var(--step) infinite; }
 .loading.on i:nth-child(2) { animation-delay: 0.3s; }
 .loading.on i:nth-child(3) { animation-delay: 0.6s; }
@@ -574,103 +753,225 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 @media (prefers-reduced-motion: reduce) { .loading.on i { animation: none; background: var(--cursor); } }
 
 /* --- docs pages (site/docs/, rendered from docs/ by scripts/build_docs.py) ------ */
-.doc { padding: 24px 0 72px; }
-.doc h1 { font-size: clamp(30px, 5vw, 42px); line-height: 1.15; margin: 0 0 24px; }
+.doc { padding: 1.5rem 0 4.5rem; }
+.doc h1 { font-size: clamp(1.875rem, 5vw, 2.625rem); line-height: 1.15; margin: 0 0 1.5rem; }
 .doc h2 { font-size: 1.45rem; margin: 2em 0 0.6em; }
 .doc h3 { margin: 1.6em 0 0.5em; }
 .doc p, .doc li { max-width: var(--measure); }
 .doc ul, .doc ol { padding-left: 1.4em; }
 .doc li { margin: 0.3em 0; }
-.doc li code, .doc td code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius: 4px; }
-.doc pre { background: var(--bg-2); padding: 14px 16px; border-radius: var(--gig-radius); overflow-x: auto; }
+.doc li code, .doc td code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius: 0.25rem; }
+.doc pre { background: var(--bg-2); padding: 0.875rem 1rem; border-radius: var(--gig-radius); overflow-x: auto; }
 .doc table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 1em 0; }
-.doc th, .doc td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+/* In a table of four or more columns a long address or command breaks where it must.
+   Unbreakable, the research page's five-column table needed 1296 px and cut its last column
+   off on every screen. Narrower tables keep whole words: there the same rule split
+   "organizations" before its last letter. */
+.doc table:has(th:nth-child(4)) :is(td a, td code) { overflow-wrap: anywhere; }
+.doc th, .doc td { border: 1px solid var(--line); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
+/* On a phone a table of three or more columns gave each about 110 px: two words to a line, and
+   one row of the command reference was 1045 px tall. There each row is a block: its first cell
+   as a heading, the others under it. */
+@media (max-width: 35em) {
+  .doc table:has(th:nth-child(3)) thead { display: none; }
+  .doc table:has(th:nth-child(3)) :is(tbody, tr, td) { display: block; }
+  .doc table:has(th:nth-child(3)) tr { padding: 0.75rem 0; border-top: 1px solid var(--line); }
+  .doc table:has(th:nth-child(3)) td { border: 0; padding: 0.125rem 0; }
+  .doc table:has(th:nth-child(3)) td:first-child { font-weight: 600; }
+  .doc table:has(th:nth-child(3)) td:empty { display: none; }
+}
 .doc img { max-width: 100%; height: auto; }
-.crumbs { font-size: 0.95rem; margin: 0 0 20px; }
-.doc-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; align-items: start; }
+/* the skip link's landing place takes focus without a ring around the whole article */
+#content:focus { outline: none; }
+/* a table takes focus so a keyboard can scroll it sideways; its ring sits inside its box */
+.doc table:focus-visible { outline-offset: -3px; }
+.crumbs { font-size: 0.95rem; margin: 0 0 1.25rem; }
+.doc-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; align-items: start; }
 /* on narrow screens the contents box pushed the heading below the first screen; the page itself is the contents */
-@media (max-width: 999px) { .doc-grid .toc { display: none; } }
-.toc { font-size: 0.92rem; border: 1.5px solid var(--line); border-radius: var(--gig-radius-lg); padding: 14px 16px; }
-.toc p { margin: 0 0 8px; font-weight: 600; }
-.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+@media (max-width: 62.499em) { .doc-grid .toc { display: none; } }
+.toc { font-size: 0.92rem; border: 1.5px solid var(--line); border-radius: var(--gig-radius-lg); padding: 0.875rem 1rem; }
+.toc p { margin: 0 0 0.5rem; font-weight: 600; }
+.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.375rem; }
 .toc a { color: var(--fg-2); text-decoration: none; }
 .toc a:hover, .toc a[aria-current="true"] { color: var(--fg); text-decoration: underline; }
-@media (min-width: 1000px) {
-  .doc-grid { grid-template-columns: minmax(0, 1fr) 240px; }
-  .doc-grid .toc { position: sticky; top: 16px; order: 2; }
+/* every page of the guide (docs_nav in scripts/build_docs.py): shown only where there is a column for it */
+.docs-nav { display: none; }
+@media (min-width: 62.5em) {
+  .doc-grid { grid-template-columns: minmax(0, 1fr) 15rem; }
+  /* the margin lines its first row up with the article's breadcrumb */
+  .doc-grid .toc { position: sticky; top: 1rem; margin-top: 1.5rem; max-height: calc(var(--svh) - 2rem); overflow-y: auto; }
+}
+/* From 1680 px the guide's pages are listed on the left, where the window was empty, so a
+   reader moves between steps without going back to the contents page. Not sooner: at 1536 px
+   the list left the article 808 px, narrower than on a 1280 px laptop. The article stops at
+   60rem and stands in the middle; its sentences keep --measure. */
+@media (min-width: 62.5em) and (max-width: 74.999em) { .doc-grid { grid-template-columns: minmax(0, 1fr) 12rem; } }
+@media (min-width: 105em) {
+  .doc-grid { grid-template-columns: 14rem minmax(0, 1fr) 15rem; column-gap: clamp(2.5rem, 4vw, 5rem); }
+  .doc-grid > .doc { width: 100%; max-width: 60rem; margin-inline: auto; }
+  /* the box scrolls, so it clips: the padding gives a focused link's ring room on both sides */
+  .docs-nav { display: block; position: sticky; top: 1rem; max-height: calc(var(--svh) - 2rem); overflow-y: auto; margin-left: -0.625rem; padding: 1.5rem 0.375rem 0.5rem 0.625rem; font-size: 0.92rem; }
+  .docs-nav p { margin: 0 0 0.375rem; font-weight: 600; }
+  .docs-nav ul { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 1px; }
+  .docs-nav ul:last-child { margin-bottom: 0; }
+  .docs-nav a { display: block; padding: 0.3125rem 0.625rem; margin-left: -0.625rem; border-radius: var(--gig-radius); color: var(--fg-2); text-decoration: none; }
+  .docs-nav a:focus-visible { outline-offset: -3px; }
+  .docs-nav p a { color: var(--fg); }
+  .docs-nav a:hover { color: var(--fg); background: var(--bg-2); }
+  .docs-nav a[aria-current="page"] { color: var(--fg); background: var(--bg-2); font-weight: 600; }
+}
+
+/* --- page not found (site/404.html) ------------------------------------------------ */
+/* two lines of text in the top corner of an empty window read as a broken page: the message
+   stands in the middle of the window, in the size of a page heading */
+.lost { min-height: var(--svh); display: grid; align-content: center; }
+.lost h1 { font-size: clamp(var(--px-2), 6vw, var(--px-5)); margin-bottom: 1rem; }
+.lost p { font-size: 1.15rem; }
+
+/* --- the dates page (plan_page in scripts/build_site.py) ------------------------- */
+/* a date stays on one line: on a phone "18 Feb / 2027" made the table two thirds taller */
+.plan-dates :is(td, th):last-child { white-space: nowrap; }
+/* the dates stay beside what to do about them; a wide screen adds the organizations as a third column */
+@media (min-width: 64em) {
+  .plan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem); grid-template-areas: "head head" "todo dates" "orgs dates"; column-gap: clamp(2rem, 4vw, 4.5rem); align-items: start; }
+  .plan-head { grid-area: head; }
+  .plan-todo { grid-area: todo; }
+  .plan-orgs { grid-area: orgs; }
+  .plan-dates { grid-area: dates; position: sticky; top: 1rem; }
+  .plan-orgs ul { columns: 2; column-gap: 2.5rem; }
+  .plan-orgs li { break-inside: avoid; }
+  .plan-orgs li:first-child { margin-top: 0; }
+}
+@media (min-width: 100em) {
+  .plan { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(18rem, 26rem); grid-template-areas: "head head head" "todo orgs dates"; }
+  .plan-orgs ul { columns: 1; }
 }
 
 /* --- the home page film: self-hosted, so playing it asks no other site for anything --- */
-.player.film-player { max-width: none; margin: 0 0 14px; border: 1.5px solid var(--line); background: var(--gig-ink); }
+/* never taller than the window, and never wider than the film itself (1920 px): stretched to a
+   2560 px column it was soft and louder than the hero */
+.player.film-player { max-width: min(100%, 1920px, calc((var(--svh) - 4.5rem) * 16 / 9)); margin: 0 0 0.875rem; border: 1.5px solid var(--line); background: var(--gig-ink); }
 .film-player video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: var(--gig-ink); }
 /* drawn inside, as on the video pages' picture: the player clips what leaves it, so the ring around the focused film did not show */
 .film-player video:focus-visible { outline-offset: -3px; }
 /* the same button as the video pages' picture (.facade .play), on the film's own poster */
 .film-player .play {
-  position: absolute; left: clamp(10px, 2.5vw, 24px); bottom: clamp(10px, 2.5vw, 24px); cursor: pointer;
-  display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px 10px 12px; font: inherit; font-weight: 600;
+  position: absolute; left: clamp(0.625rem, 2.5vw, 1.5rem); bottom: clamp(0.625rem, 2.5vw, 1.5rem); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 0.625rem; padding: 0.625rem 1.125rem 0.625rem 0.75rem; font: inherit; font-weight: 600;
   color: var(--gig-paper); background: var(--gig-ink); border: 2px solid var(--gig-paper); border-radius: var(--gig-radius);
   transition: background var(--fast) linear, translate var(--fast) var(--step);
 }
 .film-player .play small { font-family: var(--gig-font-mono); font-weight: 400; font-size: 0.85em; opacity: 0.8; }
-.film-player .play svg { width: 22px; height: 22px; fill: currentColor; shape-rendering: crispEdges; }
+.film-player .play svg { width: 1.375rem; height: 1.375rem; fill: currentColor; shape-rendering: crispEdges; }
 .film-player .play:hover, .film-player .play:focus-visible { color: var(--gig-ink); background: var(--gig-open); border-color: var(--gig-ink); translate: 0 -2px; }
 @media (prefers-reduced-motion: reduce) { .film-player .play { transition: none; } }
-@media (max-width: 480px) { .film-player .play { padding: 6px 12px 6px 8px; font-size: 0.9rem; } .film-player .play svg { width: 18px; height: 18px; } }
+@media (max-width: 30em) { .film-player .play { padding: 0.375rem 0.75rem 0.375rem 0.5rem; font-size: 0.9rem; } .film-player .play svg { width: 1.125rem; height: 1.125rem; } }
 .film-player.playing .play { display: none; }
 /* the film sits close to the hero: it continues the same thought, so it gets less air than a new section */
-.section.film { padding: clamp(8px, 1.5vw, 24px) 0 clamp(40px, 5vw, 72px); }
-@media (max-width: 860px) { .section.film { padding-top: 32px; } }
-.film .section-head { margin-bottom: clamp(20px, 2.5vw, 32px); }
-.film + .section { padding-top: clamp(48px, 6vw, 88px); }
+.section.film { padding: clamp(0.5rem, 1.5vw, 1.5rem) 0 clamp(2.5rem, 5vw, 4.5rem); }
+@media (max-width: 53.75em) { .section.film { padding-top: 2rem; } }
+.film .section-head { margin-bottom: clamp(1.25rem, 2.5vw, 2rem); }
+.film + .section { padding-top: clamp(3rem, 6vw, 5.5rem); }
 .film .transcript p { color: var(--fg-2); }
 .film .transcript .credit { font-size: 0.9rem; }
 
 /* --- video pages (generated by scripts/build_videos.py) ------------------------- */
-.video h1 { max-width: 26ch; margin-bottom: 10px; }
-.video .meta, .video-list .meta { color: var(--fg-2); font-size: 0.95rem; margin: 0 0 18px; }
+.video h1 { max-width: 26ch; margin-bottom: 0.625rem; }
+.video .meta { color: var(--fg-2); font-size: 0.95rem; margin: 0 0 1.125rem; }
 .player {
-  position: relative; aspect-ratio: 16 / 9; max-width: 960px; margin: 0 0 10px;
+  /* never taller than the window: on a phone held sideways a full-width picture ran past the screen */
+  position: relative; aspect-ratio: 16 / 9; max-width: min(60rem, calc((var(--svh) - 6rem) * 16 / 9)); margin: 0 0 0.625rem;
   border-radius: var(--gig-radius-lg); overflow: hidden; background: var(--gig-ink);
 }
-.player.vertical { aspect-ratio: 9 / 16; max-width: 360px; }
+.player.vertical { aspect-ratio: 9 / 16; max-width: 22.5rem; }
 .player img, .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; object-fit: cover; }
+/* the link covers its picture: as an inline box it was 0 px by 0 px and its focus ring drew nothing */
+.facade { position: absolute; inset: 0; display: block; }
 .facade:focus-visible { outline-offset: -3px; }
 .facade .play {
-  position: absolute; right: clamp(8px, 2.5vw, 20px); bottom: clamp(8px, 2.5vw, 20px);
-  display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px 8px 10px;
+  position: absolute; right: clamp(0.5rem, 2.5vw, 1.25rem); bottom: clamp(0.5rem, 2.5vw, 1.25rem);
+  display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem 0.5rem 0.625rem;
   font-weight: 600; color: var(--gig-paper); background: var(--gig-ink); border: 2px solid var(--gig-paper);
   border-radius: var(--gig-radius); transition: background var(--fast) linear, translate var(--fast) var(--step);
 }
 .facade .play small { font-family: var(--gig-font-mono); font-weight: 400; font-size: 0.85em; opacity: 0.8; }
-.facade .play svg { width: 28px; height: 28px; fill: currentColor; shape-rendering: crispEdges; }
+.facade .play svg { width: 1.75rem; height: 1.75rem; fill: currentColor; shape-rendering: crispEdges; }
 .facade:hover .play, .facade:focus-visible .play { color: var(--gig-ink); background: var(--gig-open); border-color: var(--gig-ink); translate: 0 -2px; }
 @media (prefers-reduced-motion: reduce) { .facade .play { transition: none; } }
-.video > .fine { margin: 0 0 28px; }
-.doc .chapters { list-style: none; padding: 0; margin: 0; max-width: 820px; border-top: 1.5px solid var(--line); }
-.chapters li { max-width: none; margin: 0; display: grid; grid-template-columns: 4.2em minmax(0, 1fr) auto; gap: 2px 16px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.video > .fine { margin: 0 0 1.75rem; }
+.doc .chapters { list-style: none; padding: 0; margin: 0; max-width: 51.25rem; border-top: 1.5px solid var(--line); }
+.chapters li { max-width: none; margin: 0; display: grid; grid-template-columns: 4.2em minmax(0, 1fr) auto; gap: 2px 1rem; align-items: baseline; padding: 0.625rem 0; border-bottom: 1px solid var(--line); }
 .video .at { font-family: var(--gig-font-mono); font-size: 0.9rem; font-variant-numeric: tabular-nums; text-decoration: none; }
 .video .at:hover { text-decoration: underline; }
 .chapters .try { font-size: 0.92rem; text-align: right; }
-.chapters .try::after { content: " \2192"; }
-@media (max-width: 640px) {
+@media (max-width: 40em) {
   .chapters li { grid-template-columns: 3.8em minmax(0, 1fr); }
   .chapters .try { grid-column: 2; text-align: left; }
 }
-.next { max-width: 820px; margin: 36px 0 8px; padding: 20px 22px; border: 1.5px solid var(--accent); border-radius: var(--gig-radius-lg); }
-.next h2 { margin: 0 0 8px; font-size: 1.2rem; }
-.next p:last-child { margin-bottom: 0; display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; }
+.next { max-width: 51.25rem; margin: 2.25rem 0 0.5rem; padding: 1.25rem 1.375rem; border: 1.5px solid var(--accent); border-radius: var(--gig-radius-lg); }
+.next h2 { margin: 0 0 0.5rem; font-size: 1.2rem; }
+.next p:last-child { margin-bottom: 0; display: flex; flex-wrap: wrap; gap: 0.75rem 1.125rem; align-items: center; }
 .transcript { max-width: var(--measure); }
 .transcript summary { cursor: pointer; color: var(--fg-2); }
 .transcript h3 { font-size: 1.05rem; }
 .transcript .at { margin-right: 0.4em; }
-.doc .video-list { list-style: none; padding: 0; margin: 28px 0; display: grid; gap: 28px; }
-.video-list li { max-width: none; margin: 0; display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 20px; align-items: start; }
-.video-list img { width: 100%; height: auto; display: block; border-radius: var(--gig-radius-lg); }
-.video-list h2 { font-size: 1.25rem; margin: 0 0 6px; }
-.video-list .meta { margin-bottom: 8px; }
-@media (max-width: 640px) { .video-list li { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
-@media (max-width: 480px) { .facade .play { padding: 4px 10px 4px 6px; font-size: 0.9rem; } .facade .play svg { width: 22px; height: 22px; } }
+@media (max-width: 30em) { .facade .play { padding: 0.25rem 0.625rem 0.25rem 0.375rem; font-size: 0.9rem; } .facade .play svg { width: 1.375rem; height: 1.375rem; } }
+
+/* a Short's page: the vertical player beside its words, not above a narrow column of them */
+.short-page { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "player head" "player body"; column-gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
+.short-page .head { grid-area: head; }
+/* As tall as the window allows and no taller: 340 px wide for everyone put the play button
+   below the first screen of a laptop, and left a 2560 px monitor with a small picture. */
+.short-page .player { grid-area: player; margin: 0; max-width: none; width: clamp(7rem, min(calc((var(--svh) - 11rem) * 9 / 16), 40vw), 30rem); }
+.short-page .body { grid-area: body; }
+.short-page .from { font-weight: 500; }
+@media (max-width: 45em) {
+  .short-page { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "head" "player" "body"; }
+  .short-page .player { width: clamp(7rem, calc((var(--svh) - 20rem) * 9 / 16), 18.75rem); margin: 0 auto 1.25rem; }
+}
+/* On a phone under 700 px tall the header, the trail and a four-line question took 400 px, and
+   the picture under them was 176 px wide with its play button below the screen. There the
+   picture comes first and the question follows it. */
+@media (max-width: 45em) and (max-height: 44em) {
+  .short-page { grid-template-areas: "player" "head" "body"; }
+  .short-page .player { width: clamp(12rem, calc((var(--svh) - 13rem) * 9 / 16), 18.75rem); }
+}
+/* a phone on its side: beside the question, as tall as the screen under the header allows */
+@media (min-width: 45.001em) and (max-height: 31.25em) {
+  .short-page .player { width: clamp(7rem, calc((var(--svh) - 7.5rem) * 9 / 16), 30rem); }
+}
+
+/* --- a Short beside the step its lesson explains (short_link in scripts/build_site.py) --- */
+.lesson { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.4375rem; padding-block: 2px; color: var(--fg); font-weight: 500; text-decoration: none; max-width: 100%; }
+.lesson svg { align-self: center; width: 1.125rem; height: 1.125rem; padding: 0.25rem; box-sizing: border-box; flex: none; fill: var(--gig-ink); background: var(--gig-open); border-radius: 3px; shape-rendering: crispEdges; transition: translate var(--fast) var(--step); }
+.lesson small { font-family: var(--gig-font-mono); font-size: 0.85em; font-weight: 400; color: var(--fg-2); white-space: nowrap; }
+.lesson:hover { color: var(--accent-text); }
+.lesson:hover svg, .lesson:focus-visible svg { translate: 0 -2px; }
+@media (prefers-reduced-motion: reduce) { .lesson svg { transition: none; translate: none !important; } }
+.doc .lesson { margin-left: 0.25rem; }
+
+/* the Shorts on the videos page, in the order of the talk they come from */
+/* capped so six minute-long cuts never look bigger than the talk they come from */
+
+/* the player a Short opens in (site/short.js): over the page, never instead of it */
+.short-player { padding: 0; border: 0; margin: auto; max-width: calc(100vw - 2rem); max-height: none; overflow: visible; background: none; color: var(--gig-paper); }
+/* 96%: at 90% the page's words showed through and ran into the link under the player */
+.short-player::backdrop { background: color-mix(in srgb, var(--gig-ink) 96%, transparent); }
+.short-player .frame { width: min(calc(100vw - 2rem), calc((100dvh - 5.5rem) * 9 / 16), 32rem); aspect-ratio: 9 / 16; border-radius: var(--gig-radius-lg); overflow: hidden; background: var(--gig-ink); }
+.short-player iframe { display: block; width: 100%; height: 100%; border: 0; }
+/* padding, not margin: a gap would be the dialog itself, and a click there closes it */
+/* max-width: the bar is a paragraph, and the reading measure held it to 555 px under a 1040 px
+   player, so "close" floated under the middle of the picture */
+.short-player .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0; max-width: none; padding-top: 0.75rem; font-size: 0.95rem; }
+.short-player .frame { margin-inline: auto; }
+.short-player .bar a { color: var(--gig-open); }
+.short-player .bar button { font: inherit; color: var(--gig-paper); background: none; border: 1.5px solid currentColor; border-radius: var(--gig-radius); padding: 0.25rem 0.875rem; cursor: pointer; }
+.short-player .bar button:hover, .short-player .bar button:focus-visible { color: var(--gig-ink); background: var(--gig-open); border-color: var(--gig-open); }
+/* a chapter of a long video plays wide, from its second */
+.short-player.wide .frame { width: min(calc(100vw - 2rem), calc((100dvh - 5.5rem) * 16 / 9), 65rem); aspect-ratio: 16 / 9; }
+html:has(.short-player[open]) { overflow: hidden; scrollbar-gutter: stable; }
+@keyframes short-in { from { opacity: 0; translate: 0 0.75rem; } }
+@media (prefers-reduced-motion: no-preference) { .short-player[open] { animation: short-in 180ms steps(3, end); } }
 
 /* the suggested assistant prompt on /start/ wraps instead of running off the page */
 .start .term pre { white-space: pre-wrap; }
@@ -679,3 +980,281 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 .swatch code { background: none; color: inherit; }
 svg.mark .g { fill: var(--gig-merge); }
 svg.mark .cursor { fill: var(--gig-open); }
+
+/* --- video pages, second pass: notes beside the chapters, the question box, the path --- */
+.video .meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1.125rem; }
+.watch-links { display: flex; flex-wrap: wrap; gap: 0.375rem 1.125rem; align-items: baseline; margin: 0 0 2rem; }
+.watch-links a { white-space: nowrap; }
+/* A long video. On a phone: the picture, what it covers, the chapters, then the notes. The two
+   wrappers only exist for the wide layout, so here they step aside and the order is set below. */
+.stage { display: flex; flex-direction: column; }
+.stage .screen, .stage .video-body { display: contents; }
+.stage .player { order: 1; max-width: calc((var(--svh) - 6rem) * 16 / 9); }
+/* on a tablet the picture leaves room for its title and the first lines under it */
+@media (min-width: 48em) { .stage .player { max-width: calc((var(--svh) - 19rem) * 16 / 9); margin-inline: auto; } .stage .player + .watch-links { justify-content: center; } }
+.stage .watch-links { order: 2; }
+.stage .lead { order: 3; }
+.stage .chapters-box { order: 4; }
+.stage .notes { order: 5; }
+.stage .quick { order: 6; }
+.stage .transcript-box { order: 7; }
+.video-body .lead p:first-child { font-size: 1.14rem; line-height: 1.5; }
+.chapters-box h2, .notes .notes-h { font-size: 1.25rem; }
+.chapters-box h2 { margin-top: 1.4em; }
+/* With room, the picture and its chapters stay on the left while the notes, the Shorts and the
+   transcript scroll on the right: the viewer reads along and moves through the video without
+   losing either. The picture is sized by the window's height too, so the chapters under it keep
+   about a third of the window. On a window under 800 px tall the two columns are equal: at
+   3 to 2 a 1280 x 720 laptop showed three chapters. */
+@media (min-width: 64em) and (min-height: 37.5em) {
+  .stage { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 4.5rem); align-items: start; }
+  .stage .screen { display: flex; flex-direction: column; position: sticky; top: 1rem; max-height: calc(var(--svh) - 2rem); }
+  .stage .video-body { display: block; }
+  .stage .player { flex: none; width: 100%; max-width: calc((var(--svh) - 24rem) * 16 / 9); margin-inline: 0; }
+  .stage .player + .watch-links { justify-content: flex-start; flex-wrap: nowrap; margin-bottom: 1rem; font-size: 0.9rem; }
+  /* the padding keeps the lime mark of the playing chapter inside the box that scrolls; the
+     fade at its foot says there is more below, and the list's own padding clears it at the end */
+  .stage .chapters-box { min-height: 0; overflow-y: auto; scroll-padding-block: 0.5rem; margin-left: -0.625rem; padding: 0 0.5rem 0 0.625rem; mask-image: linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent); }
+  .stage .chapters-box > summary { position: sticky; top: 0; z-index: 1; margin-top: 0; padding-bottom: 0.375rem; background: var(--bg); }
+  .stage .chapters-box .chapters { padding-bottom: 1.75rem; }
+  .stage .chapters li { padding-block: 0.4375rem; }
+  /* a long command wraps in the narrower notes column, where the copy button covered its end */
+  .stage .code pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+@media (min-width: 68.75em) and (min-height: 50.001em) { .stage { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+/* A phone turned sideways to watch: the title stands beside the picture, and both fit the
+   screen. Stacked, a 42 px two-line title filled it and the play button was 180 px below. */
+@media (min-width: 35em) and (max-height: 31.25em) and (orientation: landscape) {
+  .video.long { display: grid; grid-template-columns: minmax(0, 1fr) min(56%, calc((var(--svh) - 6rem) * 16 / 9)); column-gap: 1.5rem; align-items: start; }
+  .video.long > *, .video.long .stage > * > * { grid-column: 1 / -1; }
+  .video.long .stage { display: contents; }
+  .video.long > h1 { grid-column: 1; font-size: 1.5rem; }
+  .video.long > .meta { grid-column: 1; }
+  .video.long > .dated { grid-column: 1; }
+  .video.long .stage .player { grid-column: 2; grid-row: 2 / span 2; max-width: none; margin: 0; }
+  /* the stage's parts are ordered 1 to 7 and are this grid's items here; the box after them is 8 */
+  .video.long > .next { order: 8; }
+}
+@media (min-width: 64em) and (min-height: 37.5em) and (max-height: 50em) { .stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.chapters li { position: relative; grid-template-columns: 4.2em minmax(0, 1fr) auto; }
+.chapters .name { min-width: 0; }
+.chapters li.now, .chapters li.linked { background: color-mix(in srgb, var(--gig-open) 14%, transparent); }
+.chapters li.now::before, .chapters li.linked::before { content: ""; position: absolute; left: -0.625rem; top: 0.375rem; bottom: 0.375rem; width: 0.25rem; background: var(--gig-open); }
+.chapters li.now .name { font-weight: 600; }
+.chapters .share { grid-column: 3; grid-row: 1; font: inherit; font-size: 0.8rem; color: var(--fg-2); background: none; border: 1px solid var(--line); border-radius: var(--gig-radius); padding: 0 0.5rem; cursor: pointer; opacity: 0; }
+.chapters li:hover .share, .chapters .share:focus-visible { opacity: 1; }
+@media (hover: none) { .chapters .share { display: none; } .chapters li.now .share, .chapters li.linked .share { display: inline-block; opacity: 1; } }
+.chapters .share:hover { color: var(--fg); border-color: var(--fg-2); }
+.chapters .try { grid-column: 2 / -1; text-align: left; }
+.chapters-box .chapters { max-width: none; }
+.notes .notes-h { margin-top: 1.8em; }
+.notes ol li, .notes ul li { margin: 0.45em 0; }
+.notes .at { font-family: var(--gig-font-mono); font-size: 0.88em; white-space: nowrap; }
+.code { position: relative; max-width: var(--measure); }
+.code pre { margin: 0.6em 0 1em; padding-right: 4rem; }
+.code .copy { position: absolute; top: 0.5rem; right: 0.5rem; font: inherit; font-size: 0.8rem; color: var(--fg-2); background: var(--bg); border: 1px solid var(--line); border-radius: var(--gig-radius); padding: 1px 0.5625rem; cursor: pointer; }
+.code .copy:hover, .code .copy:focus-visible { color: var(--fg); border-color: var(--fg-2); }
+.doc .note { max-width: var(--measure); margin-top: 2em; padding-left: 0.875rem; border-left: 3px solid var(--line); color: var(--fg-2); font-size: 0.95rem; }
+.transcript-box, .quick { max-width: var(--measure); }
+.transcript p.now { background: color-mix(in srgb, var(--gig-open) 14%, transparent); }
+.find { display: flex; flex-wrap: wrap; gap: 0.5rem 0.875rem; align-items: center; }
+.find input, .find-moment input { font: inherit; color: var(--fg); background: var(--bg); border: 1.5px solid var(--line); border-radius: var(--gig-radius); padding: 0.25rem 0.625rem; }
+.find input { margin-left: 0.5rem; min-width: 0; max-width: 100%; }
+.found { color: var(--fg-2); font-size: 0.9rem; }
+.next .up { margin: 0.25rem 0 0; }
+.next .up small { color: var(--fg-2); font-family: var(--gig-font-mono); }
+
+/* a Short's page */
+.short .short-page h1 { max-width: 22ch; }
+.deeper { display: flex; flex-direction: column; gap: 2px; margin: 1.4em 0; padding: 0.75rem 1rem; border: 1.5px solid var(--line); border-radius: var(--gig-radius); }
+.deeper .lede { font-size: 0.85rem; color: var(--fg-2); }
+.deeper a { font-weight: 600; }
+.deeper small { color: var(--fg-2); }
+.said summary { cursor: pointer; color: var(--fg-2); }
+.said p { color: var(--fg-2); }
+.more { margin-top: 2.5rem; }
+
+/* the videos index: ask, then a path, then every question by step */
+.videos h1.pixel { font-size: clamp(2.5rem, 7vw, 4rem); margin-bottom: 0.875rem; }
+.videos .intro { font-size: 1.12rem; max-width: 58ch; }
+/* the one loud thing here, in the product's own terminal: type a question, get the moment */
+.find-moment { --cursor: var(--gig-open); max-width: 51.25rem; margin: 1.75rem 0 0.5rem; padding: 1.125rem 1.25rem 0.875rem; color: var(--gig-paper); background: var(--gig-ink); border: 1.5px solid var(--gig-ink-3); border-radius: var(--gig-radius-lg); }
+.find-moment label { display: block; font-family: var(--gig-font-pixel); text-transform: lowercase; font-size: 1.125rem; color: var(--gig-open); margin-bottom: 0.625rem; }
+.find-row { display: flex; align-items: center; gap: 0.625rem; }
+.find-moment .prompt { font-family: var(--gig-font-mono); color: var(--gig-open); font-size: 1.1rem; width: auto; min-width: 0; padding: 0; margin: 0; flex: none; }
+.find-moment input { flex: 1; min-width: 0; font-size: 1.05rem; color: var(--gig-paper); background: var(--gig-ink-2); border-color: var(--gig-ink-3); padding: 0.5rem 0.75rem; }
+.find-moment input::placeholder { color: var(--gig-mute-on-ink); }
+.find-moment input:focus-visible { outline: 3px solid var(--gig-open); outline-offset: 2px; }
+.doc .find-moment p { max-width: none; }
+.find-moment .tries { margin: 0.375rem 0 0; font-size: 0.88rem; color: var(--gig-mute-on-ink); display: flex; flex-wrap: wrap; gap: 0.25rem 0.625rem; align-items: baseline; }
+.find-moment .tries button { font: inherit; color: var(--gig-paper); background: none; border: 0; border-bottom: 1px dashed var(--gig-ink-3); padding: 0; cursor: pointer; }
+.find-moment .tries button:hover, .find-moment .tries button:focus-visible { color: var(--gig-open); border-bottom-color: var(--gig-open); }
+.doc .answers { list-style: none; padding: 0; margin: 0.625rem 0 0; }
+.answers:empty { display: none; }
+.answers li { max-width: none; margin: 0; border-top: 1px solid var(--gig-ink-3); }
+.answers a { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); gap: 0 0.75rem; padding: 0.5625rem 0.25rem; color: var(--gig-paper); text-decoration: none; }
+.answers a:hover .name, .answers a:focus-visible .name { color: var(--gig-open); text-decoration: underline; }
+.answers .at { font-family: var(--gig-font-mono); font-size: 0.9rem; color: var(--gig-open); }
+.answers .name { font-weight: 600; }
+.answers small { grid-column: 2; color: var(--gig-mute-on-ink); font-size: 0.85rem; }
+.answers .none { padding: 0.5625rem 0.25rem; color: var(--gig-mute-on-ink); }
+.doc .video-path { list-style: none; padding: 0; margin: 1.25rem 0 0.5rem; display: grid; gap: 1.375rem; max-width: 56.25rem; }
+.video-path li { max-width: none; margin: 0; display: grid; grid-template-columns: minmax(0, 17.5rem) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.video-path img { display: block; width: 100%; height: auto; border-radius: var(--gig-radius-lg); }
+.video-path .n { font-family: var(--gig-font-pixel); font-size: 2rem; line-height: 1; color: var(--accent-text); }
+.video-path h3 { margin: 0.375rem 0 0.25rem; font-size: 1.18rem; }
+.video-path h3 a { color: var(--fg); text-decoration: none; }
+.video-path h3 a:hover { color: var(--accent-text); text-decoration: underline; }
+.video-path .meta { color: var(--fg-2); font-size: 0.92rem; margin: 0 0 0.375rem; display: flex; flex-wrap: wrap; gap: 0 0.875rem; }
+.video-path p { margin: 0; }
+@media (max-width: 40em) { .video-path li { grid-template-columns: minmax(0, min(7.5rem, 32vw)) minmax(0, 1fr); gap: 0.875rem; } .video-path .n { font-size: 1.5rem; } .video-path li p:last-child { font-size: 0.95rem; } }
+/* With room, the question box and the four videos to start with share the first screen. */
+@media (min-width: 64em) {
+  .videos-top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(2rem, 4vw, 4.5rem); align-items: start; }
+  .videos-top .find-moment { max-width: none; }
+  .videos-top .start-here h2 { margin-top: 0.4em; }
+  .videos-top .video-path { max-width: none; gap: 0.625rem 1.5rem; }
+  .videos-top .video-path li { grid-template-columns: clamp(9rem, 12vw, 17.5rem) minmax(0, 1fr); }
+  /* the step number stands beside the title, not above it: four rows then fit a laptop's first screen */
+  .videos-top .video-path li > div { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.75rem; }
+  .videos-top .video-path li > div > * { grid-column: 2; }
+  .videos-top .video-path .n { grid-column: 1; grid-row: 1 / span 3; }
+  .videos-top .video-path h3 { margin-top: 0; }
+}
+/* A wide screen has room for the four in one row, each under its picture, with the question box
+   beside the introduction. Side by side, the list ran 600 px below the box and left that corner blank. */
+@media (min-width: 100em) {
+  .videos-top { display: block; }
+  .videos-ask { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(2rem, 4vw, 4.5rem); align-items: start; }
+  .videos-ask > * { grid-column: 1; }
+  .videos-ask > .find-moment { grid-column: 2; grid-row: 1 / span 4; margin-top: 0.5rem; }
+  .videos-top .video-path { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; }
+  .videos-top .video-path li { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+}
+.also { font-size: 1.05rem; margin: 2.25rem 0 0.75rem; }
+.doc .jump { display: flex; flex-wrap: wrap; gap: 0.25rem 1.125rem; margin-top: -0.375rem; }
+.step-group { margin-top: 1.625rem; scroll-margin-top: 1rem; }
+.step-group h3 { font-size: 1.12rem; margin: 0 0 0.375rem; padding-top: 0.875rem; border-top: 1.5px solid var(--line); }
+.follow { margin-top: 1.125rem; }
+
+/* a guide step's video, near its top (scripts/build_docs.py) */
+.watch-box { max-width: var(--measure); margin: 0 0 1.4em; padding: 0.625rem 1rem; border-left: 3px solid var(--gig-open); background: var(--bg-2); border-radius: 0 var(--gig-radius) var(--gig-radius) 0; }
+.watch-box p { margin: 0 0 2px; font-weight: 600; font-size: 0.92rem; color: var(--fg-2); }
+.doc .watch-box ul { list-style: none; padding: 0; margin: 0; }
+.doc .watch-box li { margin: 2px 0; }
+.start .watch { margin-top: 1.125rem; }
+.doc .watch-links { max-width: none; }
+/* The head script marks the page .js before it paints, so the question box takes its space
+   from the first frame. Revealing it from video.js later pushed the page down (CLS 0.21). */
+.js .find-moment[hidden] { display: block; }
+/* a video whose claims have dated (videos.json "expires"): said once, near the title */
+.doc .dated { max-width: var(--measure); margin: 0 0 1.125rem; padding: 0.625rem 0.875rem; border-left: 3px solid var(--gig-warn); background: var(--bg-2); border-radius: 0 var(--gig-radius) var(--gig-radius) 0; }
+.latest { color: var(--fg-2); font-size: 0.95rem; }
+.latest small { font-family: var(--gig-font-mono); margin-left: 0.25rem; }
+
+/* accessibility pass: marks that show in both themes (3:1 or more), targets of 24 px */
+.chapters li.now::before, .chapters li.linked::before { background: var(--open-text); }
+.chapters li.linked .name { font-weight: 600; }
+.transcript p.now { box-shadow: inset 3px 0 0 var(--open-text); padding-left: 0.5rem; }
+.watch-links a { padding-block: 2px; }
+.find-moment .tries button { border-bottom-color: var(--gig-mute-on-ink); padding-block: 2px; }
+.find input { border-color: var(--fg-2); }
+.find-moment input { border-color: var(--gig-mute-on-ink); }
+html:not(.js) .chapters .share, html:not(.js) .code .copy { display: none; }
+.chapters .share, .code .copy { min-height: 1.5rem; }
+
+/* the docked player (site/video.js): the frame leaves its box and keeps playing in a corner */
+.player.docked iframe { position: fixed; inset: auto 1rem 1rem auto; width: min(22.5rem, calc(100vw - 2rem)); height: auto; aspect-ratio: 16 / 9; z-index: 30; border-radius: var(--gig-radius-lg); box-shadow: 0 0.5rem 1.75rem rgb(0 0 0 / 0.45); }
+.player .undock { display: none; }
+.player.docked .undock { display: block; position: fixed; right: 1rem; bottom: calc(1rem + min(22.5rem, calc(100vw - 2rem)) * 9 / 16 + 0.5rem); z-index: 30; font: inherit; font-size: 0.85rem; color: var(--gig-paper); background: var(--gig-ink); border: 1.5px solid var(--gig-ink-3); border-radius: var(--gig-radius); padding: 3px 0.625rem; cursor: pointer; }
+.player.docked .undock:hover, .player.docked .undock:focus-visible { color: var(--gig-ink); background: var(--gig-open); }
+.player.docked::after { content: "Playing in the corner"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--gig-mute-on-ink); font-size: 0.95rem; }
+.up { margin: 1.4em 0 0; padding: 0.75rem 1rem; border: 1.5px solid var(--line); border-radius: var(--gig-radius); max-width: var(--measure); }
+.up span { display: block; font-size: 0.85rem; color: var(--fg-2); }
+.up a { font-weight: 600; }
+.up small { color: var(--fg-2); font-family: var(--gig-font-mono); margin-left: 0.25rem; }
+.ask-yt { margin-top: 2em; }
+
+/* the Shorts on the videos index: one shelf of posters per guide step */
+.doc .shelf { list-style: none; padding: 0.25rem 2px 0.875rem; margin: 0.5rem 0 0; display: grid; grid-auto-flow: column; grid-auto-columns: 9.375rem; gap: 1rem; overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain; max-width: none; }
+.shelf li { max-width: none; margin: 0; scroll-snap-align: start; }
+.shelf a { display: block; color: var(--fg); text-decoration: none; }
+.shelf .poster { position: relative; display: block; aspect-ratio: 9 / 16; border-radius: var(--gig-radius-lg); overflow: hidden; background: var(--gig-ink); }
+.shelf img { display: block; width: 100%; height: 100%; object-fit: cover; transition: translate var(--fast) var(--step); }
+.shelf .poster small { position: absolute; right: 0.375rem; bottom: 0.375rem; padding: 1px 0.375rem; font-family: var(--gig-font-mono); font-size: 0.78rem; color: var(--gig-paper); background: rgb(21 18 30 / 0.85); border-radius: 0.25rem; }
+.shelf .q { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 0.5rem; font-weight: 500; font-size: 0.95rem; line-height: 1.35; }
+.shelf a:hover .q, .shelf a:focus-visible .q { color: var(--accent-text); text-decoration: underline; }
+.shelf a:hover img, .shelf a:focus-visible img { translate: 0 -3px; }
+.shelf a:focus-visible { outline-offset: 0.25rem; }
+@media (prefers-reduced-motion: reduce) { .shelf img { transition: none; translate: none !important; } }
+@media (max-width: 35em) { .doc .shelf { grid-auto-columns: 8rem; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); } }
+
+/* an organization a video shows: that video under its description (scripts/build_site.py) */
+.org-video { display: flex; gap: 1rem; align-items: center; max-width: 38.75rem; margin: 1.125rem 0 1.375rem; padding: 0.625rem; color: var(--fg); text-decoration: none; border: 1.5px solid var(--line); border-radius: var(--gig-radius-lg); }
+.org-video img { width: 12.5rem; height: auto; flex: none; border-radius: var(--gig-radius); }
+.org-video strong { display: block; font-size: 1.02rem; line-height: 1.35; }
+.org-video small { display: block; margin-top: 0.25rem; color: var(--fg-2); font-size: 0.88rem; }
+.org-video:hover, .org-video:focus-visible { border-color: var(--accent); }
+.org-video:hover strong { color: var(--accent-text); text-decoration: underline; }
+@media (max-width: 32.5em) { .org-video { flex-direction: column; align-items: stretch; } .org-video img { width: 100%; } }
+.try-now { margin: 1.6em 0; }
+.try-now h2 { font-size: 1.1rem; margin: 0 0 0.25rem; }
+.try-now p { margin: 0 0 0.375rem; }
+.try-now .code pre { margin: 0.375rem 0; }
+
+
+/* declutter pass */
+.videos .sub { color: var(--fg-2); margin-top: -0.25rem; }
+#questions small { font-family: var(--gig-font-mono); font-size: 0.9rem; font-weight: 400; color: var(--fg-2); margin-left: 0.375rem; }
+.transcript-box .transcript > summary { list-style: none; display: flex; align-items: baseline; gap: 0.625rem; cursor: pointer; }
+.transcript-box .transcript > summary::-webkit-details-marker { display: none; }
+.transcript-box .transcript > summary h2 { display: inline; margin: 0; }
+.transcript-box .transcript > summary::after { content: "show"; font-size: 0.9rem; color: var(--accent-text); }
+.transcript-box .transcript[open] > summary::after { content: "hide"; }
+.transcript-box { margin-top: 2.4em; }
+.chapters-box > summary { list-style: none; display: flex; align-items: baseline; gap: 0.625rem; cursor: pointer; margin-top: 1.4em; }
+.chapters-box > summary::-webkit-details-marker { display: none; }
+.chapters-box > summary h2 { margin: 0; }
+.chapters-box > summary h2 small, .transcript-box .transcript > summary h2 small { font-family: var(--gig-font-mono); font-size: 0.85rem; font-weight: 400; color: var(--fg-2); margin-left: 0.25rem; }
+.chapters-box > summary::after { content: "show"; font-size: 0.9rem; color: var(--accent-text); }
+.chapters-box[open] > summary::after { content: "hide"; }
+.chapters-box > summary + .chapters { margin-top: 0.625rem; }
+/* beside the notes the list is always open (site/video.js), so its heading is not a switch there */
+@media (min-width: 64em) and (min-height: 37.5em) { .stage .chapters-box > summary { pointer-events: none; } .stage .chapters-box > summary::after { content: none; } }
+/* a folded detail in a guide page keeps the space a paragraph has (docs/*.md <details>) */
+.doc > details { margin: 0.8em 0 1.2em; max-width: var(--measure); }
+.doc > details > summary { cursor: pointer; color: var(--accent-text); }
+
+/* --- fingers --------------------------------------------------------------------- */
+/* On a touch screen a link that stands alone in a list was 26 px tall, under the 44 px a
+   fingertip needs, and the next one began right below it. A mouse keeps the tighter rows. */
+@media (pointer: coarse) {
+  .chip, .tabs [role="tab"], .copy, .find-moment .tries button, .short-player .bar button { min-height: 2.5rem; }
+  /* one row, swiped if it must be: wrapped, "Windows" sat alone on a second row */
+  .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .tabs [role="tab"] { flex: none; }
+  .doc .jump a { padding-block: 0.5rem; }
+  .find-moment .tries { gap: 0 0.875rem; }
+  .footer ul { gap: 0 1.25rem; }
+  .footer li a, .org .links a:not(.lesson), .crumbs a, .crumb a, .toc a, .journey .links a:not(.lesson), .watch-links a {
+    display: inline-block; padding-block: 0.5rem;
+  }
+  /* a list of names: the whole row is the target, or a two-letter name is a 22 px one */
+  .org .org-facts .links a:not(.lesson) { display: block; }
+  /* a door is a picture on a touch screen: its organization has a card below, and a finger cannot hover */
+  .door { pointer-events: none; }
+  /* a summary keeps its triangle: as an inline block it was a line of grey text, not something to open */
+  .more-ideas summary, .transcript summary, .said summary, .journey .run summary, .doc > details > summary { padding-block: 0.5rem; }
+  .lesson { padding-block: 0.5rem; }
+  .journey .links { gap: 0; }
+  /* a category's name keeps its row height; the area a finger can land on grows around it */
+  .lane .cat { position: relative; min-height: 1.5rem; }
+  .lane .cat::after { content: ""; position: absolute; inset: -0.5rem 0; }
+  .chapters li { padding-block: 0.25rem; }
+  .chapters .at, .chapters .name { padding-block: 0.625rem; }
+  .questions .level { padding-block: 0.375rem; align-items: center; }
+  .questions input[type="radio"] { width: 1.5rem; height: 1.5rem; }
+  /* a link inside a sentence keeps its line: the padding only widens where a finger can land */
+  /* :where, so this rule ranks below every rule above: as :is it reset their 0.5rem to 0.25rem */
+  main :where(p, li, td, figcaption, h2, dd, strong, .after) > a:where(:not([class])), .chapters .try, .transcript .at, .notes .at { padding-block: 0.25rem; }
+}

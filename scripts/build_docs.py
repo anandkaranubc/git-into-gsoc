@@ -17,7 +17,7 @@ import re
 from html import escape
 from pathlib import Path
 
-from build_site import DESCRIPTION_CHARS, FOOT, REPO_URL, SITE_URL, _head, breadcrumbs
+from build_site import DESCRIPTION_CHARS, FOOT, REPO_URL, SITE_URL, _head, breadcrumbs, watch_link
 from markdown_it import MarkdownIt
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,6 +57,8 @@ def to_html(text: str) -> tuple[str, list[tuple[str, str]]]:
     # A code block scrolls sideways when a line is long, and a keyboard can only scroll
     # what it can focus: 72 blocks in the docs could not be reached. The home page's
     # terminal blocks carry the same attribute.
+    # A wide table scrolls sideways the same way; Safari gives a keyboard no other way to reach it.
+    html = html.replace("<table>", '<table tabindex="0">')
     return html.replace("<pre>", '<pre tabindex="0">'), sections
 
 
@@ -69,6 +71,38 @@ def toc(sections: list[tuple[str, str]]) -> str:
         return ""
     items = "".join(f'<li><a href="#{escape(a)}">{escape(t)}</a></li>' for a, t in sections)
     return f'<nav class="toc" aria-label="On this page"><p>On this page</p><ol>{items}</ol></nav>\n'
+
+
+def nav_title(source: Path) -> str:
+    """A page's name in the docs navigation: its first heading, up to a colon."""
+    heading = re.match(r"# (.+)", source.read_text(encoding="utf-8"))
+    return (heading.group(1) if heading else source.stem).split(":")[0]
+
+
+def docs_nav(current: Path, root: str) -> str:
+    """Every docs page with the open one marked: the guide's steps in order, then the rest.
+
+    Wide screens show it beside the page (site/styles.css, ".docs-nav"), where the same
+    space was empty before. Narrow screens leave it out: the guide's contents page and the
+    "Next" link at the foot of each step do the same job there.
+    """
+
+    def items(sources: list[Path]) -> str:
+        here = ' aria-current="page"'
+        return "".join(
+            f'<li><a href="{root}{page_path(s)}"{here if s == current else ""}>'
+            f"{escape(nav_title(s))}</a></li>"
+            for s in sources
+        )
+
+    steps = sorted((DOCS / "guide").glob("*.md"))
+    rest = sorted(p for p in DOCS.glob("*.md") if p.name != "README.md")
+    home = ' aria-current="page"' if current == DOCS / "README.md" else ""
+    return (
+        '<nav class="docs-nav" aria-label="Guide and reference pages">'
+        f'<p><a href="{root}docs/"{home}>Guide</a></p><ul>{items(steps)}</ul>'
+        f"<p>Reference</p><ul>{items(rest)}</ul></nav>\n"
+    )
 
 
 def page_path(source: Path) -> str:
@@ -117,6 +151,52 @@ def description(text: str) -> str:
     return ""
 
 
+# The video moments each guide step shows: (context, section). A context is a journey phase
+# or page in videos.json "placements"; a section is a heading's anchor, and the clip goes
+# under that section's first paragraph, beside the very thing it shows. None means the top.
+WATCH: dict[str, tuple[tuple[str, str | None], ...]] = {
+    "01-understand-gsoc": (
+        ("learn", None),
+        ("plan", "where-you-are-in-the-year"),
+        ("ai_policy", "ai-assistance"),
+    ),
+    "04-find-organizations": (("discover", None),),
+    "05-choose-an-issue": (
+        ("evaluate", "will-a-newcomers-pr-land-here"),
+        ("orient", "get-your-bearings-in-the-repository"),
+        ("community", "introduce-yourself-to-the-community"),
+        ("find_issues", "find-an-issue-that-is-actually-free"),
+        ("issue_available", "find-an-issue-that-is-actually-free"),
+    ),
+    "06-first-contribution": (("contribute", None), ("iterate", "see-it-through-review")),
+    "07-prepare-a-proposal": (("proposal", None),),
+    "08-track-progress": (("track", "after-the-results"),),
+}
+
+
+def add_watch(body: str, source: Path, root: str) -> str:
+    """The page's video moments, each under the first paragraph of the part it shows."""
+    places: dict[str | None, list[str]] = {}
+    for context, section in WATCH.get(source.stem, ()):
+        link = watch_link(context, root, f"guide-{source.stem[:2]}")
+        if link and link not in [x for links in places.values() for x in links]:
+            places.setdefault(section, []).append(link)
+    for section, links in places.items():
+        heading = "Prefer to watch?" if section is None else "Watch this part"
+        items = "".join(f"<li>{link}</li>" for link in links)
+        box = f'<aside class="watch-box" aria-label="{heading}"><p>{heading}</p><ul>{items}</ul></aside>\n'
+        start = 0 if section is None else body.find(f'id="{section}"')
+        if start < 0:
+            raise ValueError(f"{source.name}: no heading #{section} for its video")
+        end = body.find("</p>", start) + len("</p>")
+        # Chapter 5's "The signals that matter most for you:" once had its box between it
+        # and its list; a lead-in ending in a colon keeps its list or command, so go above it.
+        if section is not None and body[end - len("</p>") - 1] == ":":
+            end = body.rfind("<p>", start, end)
+        body = body[:end] + "\n" + box + body[end:]
+    return body
+
+
 def render(source: Path) -> str:
     """One docs page as a full HTML document."""
     text = source.read_text(encoding="utf-8")
@@ -125,19 +205,28 @@ def render(source: Path) -> str:
     path = page_path(source)
     root = "../" * path.count("/")
     body, sections = to_html(rewrite_links(text, source, root))
+    watched = add_watch(body, source, root)
+    has_video = watched != body
+    body = watched
     crumbs = [("git into gsoc", SITE_URL), ("Guide", f"{SITE_URL}docs/")]
     if path != "docs/":
         crumbs.append((title, f"{SITE_URL}{path}"))
     trail = " / ".join(f'<a href="{escape(url)}">{escape(name)}</a>' for name, url in crumbs[:-1])
     source_rel = source.relative_to(ROOT).as_posix()
     return (
-        _head(f"{title} | git into gsoc", description(text), root, path)
+        # The skip link lands on the article, past the list of pages: aimed at <main> it left a
+        # keyboard reader 23 links to step through on a wide screen.
+        _head(f"{title} | git into gsoc", description(text), root, path).replace(
+            '<a class="skip" href="#main">', '<a class="skip" href="#content">', 1
+        )
         + breadcrumbs(crumbs)
-        + f'<div class="wrap doc-grid">\n{toc(sections)}<article class="doc">\n'
+        + f'<div class="wrap doc-grid">\n{docs_nav(source, root)}<article class="doc" id="content" tabindex="-1">\n'
         + f'<nav class="crumbs" aria-label="Breadcrumb">{trail}</nav>\n'
         + body
         + f'\n<p class="fine"><a href="{REPO_URL}/edit/main/{source_rel}">Edit this page on GitHub</a></p>'
-        "\n</article>\n</div>\n" + FOOT
+        f"\n</article>\n{toc(sections)}</div>\n"
+        + (f'<script src="{root}short.js" defer></script>\n' if has_video else "")
+        + FOOT
     )
 
 

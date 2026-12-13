@@ -14,6 +14,10 @@ on:
       # The start page ships the package to the browser: a ranker change must redeploy.
       - "src/git_into_gsoc/**"
       - ".github/workflows/pages.yml"
+  # Weekly, so a video past its "expires" date (src/git_into_gsoc/data/videos.json) leaves
+  # the lists and gets its notice even in a week nobody pushes.
+  schedule:
+    - cron: "53 7 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -57,7 +61,7 @@ jobs:
           python3 -m pip install --quiet "markdown-it-py==4.2.0"
           python3 scripts/build_docs.py
 
-      # One page per published video, from site/videos/videos.json; see scripts/build_videos.py.
+      # One page per published video, from src/git_into_gsoc/data/videos.json; see scripts/build_videos.py.
       - name: Build the video pages
         run: python3 scripts/build_videos.py
 

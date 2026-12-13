@@ -68,6 +68,11 @@ dev = [
   "pre-commit>=3.7",
   "markdown-it-py>=3.0",
 ]
+# The browser that tests/browser drives to check the site's layout; see CONTRIBUTING.md,
+# "Checking the site's layout". Not in dev: it needs a 150 MB browser download.
+site = [
+  "playwright>=1.49",
+]
 
 [project.urls]
 Homepage = "https://gitintogsoc.me/"
