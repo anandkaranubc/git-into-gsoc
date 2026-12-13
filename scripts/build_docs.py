@@ -17,7 +17,7 @@ import re
 from html import escape
 from pathlib import Path
 
-from build_site import DESCRIPTION_CHARS, FOOT, REPO_URL, SITE_URL, _head, breadcrumbs
+from build_site import DESCRIPTION_CHARS, FOOT, REPO_URL, SITE_URL, _head, breadcrumbs, watch_link
 from markdown_it import MarkdownIt
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -117,6 +117,45 @@ def description(text: str) -> str:
     return ""
 
 
+# The video moments each guide step shows: (context, section). A context is a journey phase
+# or page in videos.json "placements"; a section is a heading's anchor, and the clip goes
+# under that section's first paragraph, beside the very thing it shows. None means the top.
+WATCH: dict[str, tuple[tuple[str, str | None], ...]] = {
+    "01-understand-gsoc": (("learn", None), ("plan", None)),
+    "03-connect-your-ai-assistant": (("ai_policy", None),),
+    "04-find-organizations": (("discover", None), ("evaluate", "make-a-small-shortlist")),
+    "05-choose-an-issue": (
+        ("evaluate", "will-a-newcomers-pr-land-here"),
+        ("orient", "get-your-bearings-in-the-repository"),
+        ("community", "introduce-yourself-to-the-community"),
+        ("find_issues", "find-an-issue-that-is-actually-free"),
+        ("issue_available", "find-an-issue-that-is-actually-free"),
+    ),
+    "06-first-contribution": (("contribute", None), ("iterate", "see-it-through-review")),
+    "07-prepare-a-proposal": (("proposal", None),),
+    "08-track-progress": (("track", None),),
+}
+
+
+def add_watch(body: str, source: Path, root: str) -> str:
+    """The page's video moments, each under the first paragraph of the part it shows."""
+    places: dict[str | None, list[str]] = {}
+    for context, section in WATCH.get(source.stem, ()):
+        link = watch_link(context, root, f"guide-{source.stem[:2]}")
+        if link and link not in [x for links in places.values() for x in links]:
+            places.setdefault(section, []).append(link)
+    for section, links in places.items():
+        heading = "Prefer to watch?" if section is None else "Watch this part"
+        items = "".join(f"<li>{link}</li>" for link in links)
+        box = f'<aside class="watch-box" aria-label="{heading}"><p>{heading}</p><ul>{items}</ul></aside>\n'
+        start = 0 if section is None else body.find(f'id="{section}"')
+        if start < 0:
+            raise ValueError(f"{source.name}: no heading #{section} for its video")
+        end = body.find("</p>", start) + len("</p>")
+        body = body[:end] + "\n" + box + body[end:]
+    return body
+
+
 def render(source: Path) -> str:
     """One docs page as a full HTML document."""
     text = source.read_text(encoding="utf-8")
@@ -125,6 +164,9 @@ def render(source: Path) -> str:
     path = page_path(source)
     root = "../" * path.count("/")
     body, sections = to_html(rewrite_links(text, source, root))
+    watched = add_watch(body, source, root)
+    has_video = watched != body
+    body = watched
     crumbs = [("git into gsoc", SITE_URL), ("Guide", f"{SITE_URL}docs/")]
     if path != "docs/":
         crumbs.append((title, f"{SITE_URL}{path}"))
@@ -137,7 +179,9 @@ def render(source: Path) -> str:
         + f'<nav class="crumbs" aria-label="Breadcrumb">{trail}</nav>\n'
         + body
         + f'\n<p class="fine"><a href="{REPO_URL}/edit/main/{source_rel}">Edit this page on GitHub</a></p>'
-        "\n</article>\n</div>\n" + FOOT
+        "\n</article>\n</div>\n"
+        + (f'<script src="{root}short.js" defer></script>\n' if has_video else "")
+        + FOOT
     )
 
 

@@ -55,6 +55,37 @@
         "openWorldHint": true,
         "readOnlyHint": true
       },
+      "description": "Find the moment in Karan Anand's GSoC videos that shows an answer, with a link that starts there.\n\nUse it when the person asks for a video or walkthrough, or after you have answered in\nwords, to offer one optional link, at most once per topic. Never send a video instead\nof an answer. The videos\nare one GSoC contributor and mentor's experience: for rules, dates and eligibility, cite\nGoogle's pages. Phases: learn, discover, evaluate, orient, community, find_issues,\ncontribute, iterate, proposal, track. Works offline.",
+      "inputSchema": {
+        "properties": {
+          "question": {
+            "default": "",
+            "title": "Question",
+            "type": "string"
+          },
+          "phase": {
+            "default": "",
+            "title": "Phase",
+            "type": "string"
+          },
+          "limit": {
+            "default": 3,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "title": "gsoc_videosArguments"
+      },
+      "name": "gsoc_videos",
+      "title": "Find a video moment"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
       "description": "Rank GSoC mentoring organizations by fit with a contributor's skills and interests.\n\ntechnologies/topics: comma-separated, in the person's own words (\"python,rust\",\n\"healthcare\", \"web dev\"); synonyms and common misspellings are understood and\n`read_as` says when a word was corrected. With no filters at all, the saved profile is\nused and `matched_on.from_profile` is true; saved experience and hours always apply.\nyear: target program year (default: configured target, 2027). If that year's orgs are not\nannounced yet, the latest official list is used and `catalog.note` says so: say clearly\nthat these organizations are not confirmed for the coming year.\nEach org has `fit` (strong, good, or partial), `evidence` (why, each line naming its\nsource: official listing, ideas page, or GitHub repositories), `readiness`, `caveats`,\nand `skills_to_learn`, plus ideas_url, guide_url, github_orgs, channels, and slot\nhistory. `match_score` only orders results: never present it as a chance of acceptance.\nWhen nothing matches, `hint` says why (for example, the org took part in earlier years).\nThe top three are checked for posts about the coming year: one whose maintainers say it\nwill not take part has `participation.status` \"not_taking_part\", a caveat, and moves last.",
       "inputSchema": {
         "properties": {

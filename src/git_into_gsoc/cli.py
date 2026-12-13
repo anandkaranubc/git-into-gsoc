@@ -26,13 +26,13 @@ from rich.table import Table
 from rich.text import Text
 from typer.core import TyperGroup
 
-from git_into_gsoc import __version__, onboarding
+from git_into_gsoc import __version__, onboarding, videos
 from git_into_gsoc.errors import GigError, InputError, reset_phrase
 from git_into_gsoc.github.availability import pull_ref
 from git_into_gsoc.gsoc.timeline import countdown
 from git_into_gsoc.guidance import journey_overview
 from git_into_gsoc.http_client import GITHUB_CORE
-from git_into_gsoc.models import LogEntry
+from git_into_gsoc.models import JourneyPhase, LogEntry
 from git_into_gsoc.service import GSoCToolkit
 from git_into_gsoc.text import strip_hidden, strip_hidden_all
 from git_into_gsoc.validation import split_csv
@@ -2201,6 +2201,54 @@ def journey_cmd(output: Output = OUTPUT_OPTION) -> None:
         console.print(f"\n[bold cyan]{phase}[/bold cyan]: {guide['goal']}")
         for action in guide["actions"]:
             console.print(f"  • {action}")
+        moment = videos.for_context(phase)
+        if moment:
+            name = escape(moment.chapter or moment.video)
+            console.print(f"  [dim]watch ({moment.minutes()}): {name} {moment.page}[/dim]")
+
+
+@app.command("videos", rich_help_panel="Start here")
+def videos_cmd(
+    question: str | None = typer.Argument(
+        None, help='What you want to see done, in your own words, such as "is this issue taken"'
+    ),
+    phase: str | None = typer.Option(
+        None, "--phase", "-p", help="Only moments for one journey phase, such as find_issues"
+    ),
+    limit: int = typer.Option(3, "--limit", "-n", min=1, max=20, help="How many moments to show"),
+    output: Output = OUTPUT_OPTION,
+) -> None:
+    """Find the moment in the maintainer's GSoC videos that shows an answer. Works offline."""
+    phases = [p.value for p in JourneyPhase]
+    phase = (phase or "").strip().lower()
+    if phase and phase not in phases:
+        raise typer.BadParameter(f"Unknown phase {phase!r}. Use one of: {', '.join(phases)}")
+    found = videos.find(question or "", phase or "", limit)
+    if output == Output.json:
+        _emit({"moments": found, "note": videos.NOTE}, output)
+        return
+    if not found:
+        console.print(
+            "No video answers that yet. Try fewer words, or a phase:\n"
+            "  [cyan]git-into-gsoc videos --phase find_issues[/cyan]\n"
+            "Every video, and the written guide: https://gitintogsoc.me/videos/"
+        )
+        return
+    for item in found:
+        if "starts" in item:
+            console.print(
+                f"[bold]{escape(item['moment'])}[/bold], from {item['starts']} "
+                f"[dim]({item['length']})[/dim]"
+            )
+            console.print(f"  {escape(item['video'])}")
+        elif item["kind"] == "short":
+            console.print(
+                f"[bold]Short: {escape(item['video'])}[/bold] [dim]({item['length']})[/dim]"
+            )
+        else:
+            console.print(f"[bold]{escape(item['video'])}[/bold] [dim]({item['length']})[/dim]")
+        console.print(f"  [cyan]{item['page']}[/cyan]")
+    console.print(f"[dim]{videos.NOTE}[/dim]")
 
 
 @app.command("next", rich_help_panel="Start here")

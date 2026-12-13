@@ -23,6 +23,7 @@ from html import escape
 from pathlib import Path
 from typing import Any
 
+from git_into_gsoc import videos
 from git_into_gsoc.gsoc.names import core_key
 from git_into_gsoc.gsoc.timeline import build_timeline, estimate_program, load_history
 from git_into_gsoc.install.distribution import REPO_URL, SITE_URL
@@ -118,7 +119,7 @@ def ideas_line(ideas: dict[str, Any], year: int | None) -> str:
     return line + "."
 
 
-NAV = (("start/", "git in"), ("orgs/", "organizations"), ("docs/", "guide"))
+NAV = (("start/", "git in"), ("orgs/", "organizations"), ("docs/", "guide"), ("videos/", "videos"))
 
 
 def _nav(root: str, path: str) -> str:
@@ -134,7 +135,8 @@ def _nav(root: str, path: str) -> str:
             else ""
         )
         items.append(f'<li{cls}><a href="{root}{href}"{current}{name}>{label}</a></li>')
-    items.append(f'<li><a href="{REPO_URL}">github</a></li>')
+    # On a phone the videos stay in reach and github folds away: newcomers need the first more.
+    items.append(f'<li class="optional"><a href="{REPO_URL}">github</a></li>')
     items.append(
         '<li><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">dark</button></li>'
     )
@@ -203,6 +205,103 @@ def _head(
 
 <main id="main">
 """
+
+
+PLAY_ICON = '<svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0H3V1H4V2H5V3H6V5H5V6H4V7H3V8H1Z"/></svg>'
+
+
+def short_link(slug: str, root: str, where: str) -> str:
+    """A link to one Short from src/git_into_gsoc/data/videos.json.
+
+    site/short.js plays it over the page, so the visitor keeps their place. Without the
+    script the link opens the Short's own page. ``where`` names the page in the click count
+    (CONTRIBUTING.md, "Measuring the site").
+    """
+    video = next((v for v in videos.registry()["videos"] if v["slug"] == slug), None)
+    if video is None or video["kind"] != "short":
+        raise ValueError(f"no Short with slug {slug!r} in videos.json")
+    origin = video.get("from")
+    deeper = (
+        f"{root}videos/{origin['video']}/?t={videos.seconds(origin['at'])}"
+        if origin
+        else f"{root}videos/{slug}/"
+    )
+    return (
+        f'<a class="lesson" href="{root}videos/{slug}/" aria-haspopup="dialog" '
+        f'data-short="{video["id"]}" data-title="{escape(video["title"])}" '
+        f'data-full="{deeper}" data-out="short/{where}">{PLAY_ICON}'
+        f'<span class="visually-hidden">Watch: </span>{escape(video["label"])} '
+        f"<small>{videos.clock(video['seconds'])}</small></a>"
+    )
+
+
+def _label(moment: videos.Moment) -> str:
+    # "Step 3: Check if the project is alive" reads as an action once its number is gone.
+    if moment.chapter is None:
+        # A whole video goes by its short site label, not its YouTube title.
+        video = next(v for v in videos.registry()["videos"] if v["slug"] == moment.slug)
+        return str(video.get("label") or moment.video)
+    return re.sub(r"^(?:Step|Lesson) \d+: ", "", moment.chapter)
+
+
+def org_watch_link(slug: str, root: str) -> str:
+    """For an organization a video shows (videos.json "orgs"), the link to that moment."""
+    found = videos.for_org(slug)
+    if not found:
+        return ""
+    moment, label = found
+    href = f"{root}videos/{moment.slug}/" + (f"?t={moment.at}" if moment.at else "")
+    return (
+        f'<a class="lesson" href="{href}" aria-haspopup="dialog" data-clip="{moment.video_id}" '
+        f'data-start="{moment.at}" data-title="{escape(moment.video)}" data-full="{href}" '
+        f'data-out="watch/org-shown">{PLAY_ICON}<span class="visually-hidden">Watch: </span>'
+        f"{escape(label)} <small>{moment.minutes()}</small></a>"
+    )
+
+
+def org_video_card(slug: str) -> str:
+    """For an organization a video shows, that video as a card under the description: the
+    strongest match the site has, so it gets a picture, not a line in the sidebar."""
+    found = videos.for_org(slug)
+    if not found:
+        return ""
+    moment, label = found
+    video = next(v for v in videos.registry()["videos"] if v["slug"] == moment.slug)
+    href = f"../../videos/{moment.slug}/" + (f"?t={moment.at}" if moment.at else "")
+    small = video["thumbnail"].replace(".webp", "-640.webp")
+    return (
+        f'<a class="org-video" href="{href}" aria-haspopup="dialog" data-clip="{moment.video_id}" '
+        f'data-start="{moment.at}" data-title="{escape(moment.video)}" data-full="{href}" data-out="watch/org-card">'
+        f'<img src="../../videos/{small}" width="640" height="360" alt="" loading="lazy">'
+        f"<span><strong>{escape(label)}</strong><small>{escape(moment.video)}, "
+        f"{'from ' + videos.clock(moment.at) + ', ' if moment.at else ''}{moment.minutes()}</small></span></a>"
+    )
+
+
+def watch_link(context: str, root: str, where: str) -> str:
+    """The one video moment chosen for ``context`` (a journey phase or a page; videos.json
+    "placements"), as a link that starts the video there. Empty when nothing is chosen.
+
+    The home page carries copies of these links; build_videos.py rewrites them from here at
+    every build, so a pick that expires or changes never leaves a stale link there.
+    """
+    moment = videos.for_context(context)
+    if moment is None:
+        return ""
+    if moment.kind == "short":
+        return short_link(moment.slug, root, where).replace(
+            '<a class="lesson"', f'<a class="lesson" data-for="{context}"', 1
+        )
+    href = f"{root}videos/{moment.slug}/" + (f"?t={moment.at}" if moment.at else "")
+    # site/short.js plays it over the page from that second; the link is the page without JS.
+    # data-for lets build_videos.py refresh a hand-written copy when the pick changes.
+    return (
+        f'<a class="lesson" data-for="{context}" href="{href}" aria-haspopup="dialog" data-clip="{moment.video_id}" '
+        f'data-start="{moment.at}" data-title="{escape(moment.video)}" data-full="{href}" '
+        f'data-out="watch/{where}">{PLAY_ICON}'
+        f'<span class="visually-hidden">Watch: </span>{escape(_label(moment))} '
+        f"<small>{moment.minutes()}</small></a>"
+    )
 
 
 FOOT = (
@@ -424,8 +523,15 @@ def related_orgs(
 
 # Google stopped indexing the guide pages in November 2026 while each had only 4 to 7
 # links from the rest of the site; on every org page they get about 180 more.
-NEXT_STEPS = """<h2>Your next steps</h2>
+def next_steps(slug: str) -> str:
+    """An organization page's next steps. The first is a video: the moment that shows this
+    organization when there is one, otherwise how to check any organization is active."""
+    shown = org_watch_link(slug, "../../")
+    # An organization with its own video has the card under its description instead.
+    first = "" if shown else f"Before you pick it: {watch_link('org_page', '../../', 'org')}"
+    return f"""<h2>Your next steps</h2>
           <ul class="links">
+            {f"<li>{first}</li>" if first else ""}
             <li><a href="../../docs/guide/05-choose-an-issue/">Pick a free beginner issue</a></li>
             <li><a href="../../docs/guide/06-first-contribution/">Make your first contribution</a></li>
             <li><a href="../../docs/guide/07-prepare-a-proposal/">Write your proposal</a></li>
@@ -556,6 +662,7 @@ def org_page(
       <h1 id="org-title" class="org-name">{escape(name)}</h1>
       <p class="lede">{escape(tagline)}</p>
       <p>{escape(description)}</p>
+      {org_video_card(str(org["slug"]))}
       {_tags(org.get("tech_tags") or [], "Technologies")}
       {_tags(org.get("topic_tags") or [], "Topics")}
       <div class="two">
@@ -570,7 +677,7 @@ def org_page(
         <div>
           <h2>Links and channels</h2>
           <ul class="links">{"".join(links) or "<li>None listed.</li>"}</ul>
-          {NEXT_STEPS}
+          {next_steps(str(org["slug"]))}
           <div class="term">
             <div class="term-bar"><span>go deeper in your terminal</span></div>
 <pre><code>git-into-gsoc org {quoted} --shortlist
@@ -587,7 +694,7 @@ issues are still free?"</span></pre>
     </div>
   </section>
 """
-    return html + FOOT
+    return html + '<script src="../../short.js" defer></script>\n' + FOOT
 
 
 def index_page(
@@ -932,6 +1039,8 @@ START_SCRIPT = """<script>
         steps.appendChild(item);
       });
       out.appendChild(steps);
+      var watch = document.getElementById("start-watch");
+      if (watch) out.appendChild(watch.content.cloneNode(true));
       var term = el("div", "term");
       var bar = el("div", "term-bar");
       bar.appendChild(el("span", "", "the same answers, in your terminal"));
@@ -1060,10 +1169,16 @@ def start_page(year: int, generated: str, *, download_mb: int = DOWNLOAD_MB) -> 
       </form>
       <noscript><p>This page needs JavaScript. Without it, run <code>git-into-gsoc start</code> in a terminal.</p></noscript>
       <div id="start-results" class="results" hidden></div>
+      <template id="start-watch"><p class="watch">Not sure which one to keep? Try a first issue in all three, then choose. {watch_link("start_results", "../", "start")}</p></template>
     </div>
   </section>
 """
-    return html + FOOT + START_SCRIPT.replace("DOWNLOAD_MB", str(download_mb))
+    return (
+        html
+        + '<script src="../short.js" defer></script>\n'
+        + FOOT
+        + START_SCRIPT.replace("DOWNLOAD_MB", str(download_mb))
+    )
 
 
 def start_data(official: dict[str, Any], signals: dict[str, Any]) -> dict[str, Any]:
@@ -1201,8 +1316,8 @@ def plan_page(
     {f'<p class="fine">{escape(spread)}</p>' if spread else ""}
     <h2>What to do before applications open</h2>
     <ol>
-      <li>Learn how the program works: <a href="../docs/guide/01-understand-gsoc/">what GSoC is and who can join</a>. Or watch <a href="../videos/gsoc-rejection-to-mentor/">one applicant go from a rejection in 2024 to mentoring in 2026</a>, with the lessons for {year}.</li>
-      <li>Pick two or three organizations. <a href="../start/">Answer four questions in your browser</a> or <a href="../orgs/">browse all {len(orgs)}</a>.</li>
+      <li>Learn how the program works: <a href="../docs/guide/01-understand-gsoc/">what GSoC is and who can join</a>. What changed this year: {watch_link("learn", "../", "2027")}</li>
+      <li>Pick two or three organizations. <a href="../start/">Answer four questions in your browser</a> or <a href="../orgs/">browse all {len(orgs)}</a>. {short_link("gsoc-choose-organizations", "../", "2027")}</li>
       <li>Find a beginner issue nobody has claimed and land one small pull request. <a href="../docs/guide/05-choose-an-issue/">The guide shows how</a>.</li>
       <li>Read each organization's contributor guide and its AI policy, then say hello in its public channel before you propose anything.</li>
       <li>Start your proposal early. <a href="../docs/guide/07-prepare-a-proposal/">The guide has a checklist</a>.</li>
@@ -1212,6 +1327,7 @@ def plan_page(
     <ul>{longest}</ul>
   </article>
   </div>
+<script src="../short.js" defer></script>
 """
     return html + FOOT
 

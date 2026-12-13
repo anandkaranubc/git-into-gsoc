@@ -169,24 +169,34 @@ The site counts page views and a few named clicks with GoatCounter; [docs/privac
 | `orgs/filter` | Does anyone use the organization filters (the search box, a technology, or a category), or only scroll? Counted once per visit; nothing typed is sent. |
 | `out/<host>` | Where else do visitors leave to? |
 | `to-video/<page>` | Which kinds of page send visitors to a video page? |
-| `video/play`, `video/chapter`, `video/transcript` | Does anyone press play on a video page, and from the picture, a chapter time, or the transcript? |
+| `watch/<page>` | Which pages get a video moment played over them (home, 2027, org, org-card, start, guide-01 to guide-08), and which placements nobody opens? |
+| `short/<page>`, `short/full` | Which pages get a Short played, and does anyone go on from it to the longer video? |
+| `video/play/<slug>`, `video/play`, `video/chapter`, `video/transcript`, `video/note` | Which long video gets played (by slug; Shorts share `video/play`), and from the picture, a chapter, the transcript, or a time in the notes? |
+| `video/youtube`, `video/subscribe`, `video/comment` | Do visitors go on to YouTube, follow the channel, or take a question to the comments? |
+| `video/try`, `video/next`, `video/start` | After a chapter or a video, does anyone try the step it shows, watch the next one, or answer the start page's questions? |
+| `videos/search`, `video/ask`, `videos/none` | Does anyone use the question box on the videos index, open an answer from it, or find nothing (once a visit: a sign of questions no video answers yet)? The words typed are never sent. |
+| `short/guide` | Does a Short's "Try it now" lead anyone to the guide step? |
 | `film/hero`, `film/play`, `film/half`, `film/end`, `film/transcript` | Does the home page film get played (from the hero link or the poster), and is it watched past the middle and to the end? Sent by `site/film.js`, once each per visit. |
 
 Add an event only with a question beside it, and never send anything a visitor typed. Local previews are not counted. To keep your own visits out, open https://gitintogsoc.me/#toggle-goatcounter once in each browser. The numbers live in the owner's GoatCounter account.
 
 ### Adding a video
 
-Each published video gets a page at `gitintogsoc.me/videos/<slug>/`, written by `scripts/build_videos.py` from `site/videos/videos.json`. To add one:
+Every published video lives in one registry, `src/git_into_gsoc/data/videos.json`. The website (`scripts/build_videos.py`), the `videos` command and the `gsoc_videos` MCP tool all read it, so a video added once appears on its own page, in the videos index and its search, in the CLI, and in assistants. To add one:
 
 1. Publish it on YouTube first, with embedding allowed. List only videos that are public now, never planned ones.
-2. Copy the title, the publish time (with its time zone), the length in seconds, and the chapters exactly as YouTube shows them. `description` is the search snippet, 160 characters at most; `summary` is one or two paragraphs from the video's own description.
-3. Save the thumbnail as `site/videos/<slug>.webp`, 1280 by 720, with `cwebp -q 74`. The page shows this copy, so it never asks YouTube for an image.
-4. Optional: add the English captions as `site/videos/<slug>.md`, in the format the existing transcript uses (`## 0:36 Chapter title`, then `**[0:36]** words`).
-5. Give a chapter a `try` link (a site path such as `start/` or `docs/guide/06-first-contribution/`) when there is one clear thing to do after it. Leave it out otherwise.
-6. Add `"vertical": true` for a Short.
-7. Run `python3 scripts/build_site.py && python3 scripts/build_docs.py && python3 scripts/build_videos.py`, open `site/videos/` through `python3 -m http.server -d site` (YouTube refuses to play inside a `file://` page), and press play.
+2. Run `python3 scripts/add_video.py https://www.youtube.com/watch?v=VIDEO_ID` (it needs `pip install yt-dlp`, and ImageMagick or ffmpeg for the thumbnail). It reads the public page, refuses a video already in the registry, and writes:
+   - the entry, with the title, publish time, length and chapters exactly as YouTube has them;
+   - the thumbnail as WebP in `site/videos/` (a 640 pixel copy too, for a long video), so no page asks YouTube for an image;
+   - the transcript from the captions in `site/videos/transcripts/`, split at the chapters;
+   - for a long video, notes to write in `site/videos/notes/`.
+3. Fix its guesses. It prints each one: the slug (keep it short and stable, since it becomes the address), `description` (the search snippet, 160 characters at most), each chapter's journey `phase`, and for a Short its `label`, `question`, `phase` and `from` (the chapter of a long video it was cut from, guessed from shared words). Watch the video while you do this; titles mislead.
+4. For a long video, write `answers` for each chapter (one to three questions a newcomer would type that the chapter answers: search ranks by them), a `try` link where one next step is obvious, `outcome` and `for`, and the notes. Notes are Markdown with `##` sections; link a moment to `#t-` and its second (for 2:40, the target is `#t-160`) and it becomes a link that starts the player there. Say only what the video says, and link Google's page for any rule or date. The build fails while the notes still say TODO.
+5. If what the video says stops being true on a known date (the organization list comes out, the program year ends), give the video or one chapter `"expires": {"on": "YYYY-MM-DD", "note": "what changed", "href": "where to look"}`. From that day the site, the CLI and the MCP server stop listing it, each placement falls back to its next pick, and the page shows the note. The Pages workflow rebuilds every Monday, so this happens without a push. `python3 scripts/add_video.py --stale` lists what dates in the next 60 days.
+6. To show a moment on the site and in assistants, point a context at it in `placements`: a journey phase (`learn` to `track`, used by the home page steps, the guide pages and `gsoc_journey_guide`), `org_page`, `start_results`, `issue_available`, `plan` or `ai_policy`. The first current entry wins. The home page's step links are refreshed from these picks at every build. `orgs` gives an organization a video that shows it, as a card on its page.
+7. Run the three site scripts with `--out` pointing at an empty folder, copy `brand/` into it as the Pages workflow does, serve it with `python3 -m http.server -d FOLDER` (YouTube refuses to play inside a `file://` page), and press play.
 
-`tests/unit/test_build_videos.py` checks the entry: the id, the time zone, chapter order, and that every `try` link reaches a page the site builds.
+`python3 scripts/add_video.py --new` lists recent uploads that are not in the registry yet, from the channel's public feed, and `--kit SLUG` prints a YouTube description and pinned comment for a long video. `tests/unit/test_build_videos.py` and `tests/unit/test_videos.py` check every entry: ids and slugs, chapter order, that each `from` and placement names a real chapter start, that every link into a video reaches a page the site builds, and that no page asks YouTube for anything before play.
 
 ## Where things live
 
@@ -199,7 +209,7 @@ Each published video gets a page at `gitintogsoc.me/videos/<slug>/`, written by 
 | `evals/` | Benchmarks for the organization ranking ([evals/README.md](evals/README.md)) |
 | `plugin-evals/` | Behaviour tests for the skill and tool text, run by `claude plugin eval` (see [Text for models](#text-for-models)) |
 | `scripts/` | Maintainer scripts: generated files, assistant checks, live journeys, the benchmark, the brand kit |
-| `examples/`, `brand/`, `site/` | A sample terminal session and prompts; the logo; the project website, with its list of videos in `site/videos/` |
+| `examples/`, `brand/`, `site/` | A sample terminal session and prompts; the logo; the project website, with the videos' pictures, notes and transcripts in `site/videos/` |
 | `install.sh`, `install.ps1` | The installers people run |
 | `.github/` | CI workflows, issue and PR templates, Dependabot |
 

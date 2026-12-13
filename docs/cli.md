@@ -37,7 +37,8 @@ The four questions: your GitHub username (optional; it reads the languages of yo
 |---|---|---|
 | `program` | `--year` (default: your target year, see [configuration](configuration.md)), `--size small\|medium\|large` | The current phase and what to do in it, the timeline with official or estimated dates, good contributor habits, and your next command. `--size` picks which evaluation deadlines to show, since they differ by project size |
 | `next` | `--year`, `--no-check` | What to do right now, with up to six actions and the exact command for each. See below |
-| `journey` | none | All ten phases with goals and actions |
+| `journey` | none | All ten phases with goals and actions, and the video moment that shows each one |
+| `videos [QUESTION]` | `--phase` / `-p`, `--limit` / `-n` (default 3) | The moments in the maintainer's GSoC videos that show an answer: the chapter, where it starts, how long it runs, and a link that starts the video there. With only `--phase`, the moment chosen for that phase comes first. With nothing to search by, it lists where to start. It ranks by the words your question shares with each chapter's title and the questions it answers (a mistyped long word is corrected; on a tie, rarer words win), works offline, and never changes which organizations other commands suggest |
 | `proposal [FILE]` | `--github`, `--verify` / `--no-verify`, `--ideas-file` | Without a file: the proposal checklist and a suggested structure. With a draft (`proposal check FILE` works too): pass, warn, and fail findings. See below |
 
 ```bash
