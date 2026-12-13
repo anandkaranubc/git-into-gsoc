@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.29.0](https://github.com/anandkaranubc/git-into-gsoc/compare/v0.28.0...v0.29.0) (2026-12-13)
+
+
+### Features
+
+* a video learning layer across the site, the CLI and the MCP server ([7a3911f](https://github.com/anandkaranubc/git-into-gsoc/commit/7a3911f1a9a2d693a67e5d90f1eea376fb71e3a0))
+* **site:** lay every page out for the window it is in, from a 320 px phone to a 4K monitor ([7a3911f](https://github.com/anandkaranubc/git-into-gsoc/commit/7a3911f1a9a2d693a67e5d90f1eea376fb71e3a0))
+
 ## [0.28.0](https://github.com/anandkaranubc/git-into-gsoc/compare/v0.27.0...v0.28.0) (2026-12-10)
 
 
