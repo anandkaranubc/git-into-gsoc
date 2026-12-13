@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.29.1](https://github.com/anandkaranubc/git-into-gsoc/compare/v0.29.0...v0.29.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **start:** rank as the CLI does, keep options whole, and say a shared fit once ([#491](https://github.com/anandkaranubc/git-into-gsoc/issues/491)) ([9f469fd](https://github.com/anandkaranubc/git-into-gsoc/commit/9f469fd6c0ea4b57260c035ddf502107616d6418))
+
 ## [0.29.0](https://github.com/anandkaranubc/git-into-gsoc/compare/v0.28.0...v0.29.0) (2026-12-13)
 
 
