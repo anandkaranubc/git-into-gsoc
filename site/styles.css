@@ -166,11 +166,14 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
    the second, spread across it. One row had no room for them, so it dropped the guide and the
    videos, and a phone could only reach those from the footer. */
 @media (max-width: 40em) {
-  .nav { padding: 0.375rem 0 0; }
+  .nav { padding: 0.375rem 0; }
   .brand { position: absolute; left: 0; top: 0.375rem; height: 2.5rem; }
-  .nav-links { width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 0 0.75rem; }
+  /* reading-flow: where a browser has it, the Tab key follows the rows as shown (the switch and
+     "git in" are written after the links). Others keep the written order. */
+  .nav-links { width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 0 0.75rem; reading-flow: flex-visual; }
   .nav-links::before { content: ""; order: -1; flex-basis: 100%; }
-  .nav-links .tools { order: -3; margin-left: auto; }
+  /* the padding keeps the switch clear of the tile when a reader's text is twice the usual size */
+  .nav-links .tools { order: -3; margin-left: auto; padding-left: 3rem; }
   .nav-links .cta { order: -2; }
   .nav-links .cta a { padding-block: 0.5625rem; }
   .theme-toggle { min-height: 2.5rem; }
@@ -447,7 +450,7 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 @media (max-width: 43.75em) { .footer .cols { grid-template-columns: minmax(0, 1fr); } }
 
 /* --- brand page --------------------------------------------------------------- */
-.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.375rem, 1fr)); gap: 0.875rem; margin: 0; padding: 0; list-style: none; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9.375rem, 100%), 1fr)); gap: 0.875rem; margin: 0; padding: 0; list-style: none; }
 .swatch { border-radius: var(--gig-radius-lg); padding: 0.875rem; min-height: 7.5rem; display: flex; flex-direction: column; justify-content: flex-end; border: 1.5px solid var(--line); }
 .swatch b { font-weight: 600; }
 .swatch code { font-size: 0.85rem; }
@@ -455,7 +458,7 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 .swatch.chips > * { align-self: flex-start; background: var(--gig-ink); color: var(--gig-paper); padding: 1px 0.375rem; border-radius: 0.25rem; margin-top: 3px; opacity: 1; }
 .specimen { font-size: var(--px-3); margin: 0 0 0.75rem; overflow-wrap: anywhere; }
 .specimen.small { font-size: var(--px-2); color: var(--fg-2); }
-.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.25rem, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(11.25rem, 100%), 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
 .gallery li { border: 1.5px solid var(--line); border-radius: var(--gig-radius-lg); padding: 0.875rem; background: var(--bg-2); }
 .gallery li.light { background: var(--gig-paper); color: var(--gig-ink); border-color: var(--gig-paper-3); }
 .gallery li.light a { color: var(--gig-merge-deep); }
@@ -472,7 +475,7 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 .icons { display: flex; flex-wrap: wrap; gap: 1.125rem; margin: 0; padding: 0; list-style: none; }
 .icons li { display: grid; justify-items: center; gap: 0.375rem; font-size: 0.8rem; color: var(--fg-2); width: 4.5rem; }
 .icons svg { width: 2.25rem; height: 2.25rem; fill: var(--fg); }
-.dont { display: grid; grid-template-columns: repeat(auto-fit, minmax(16.25rem, 1fr)); gap: 1.125rem 2.5rem; }
+.dont { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16.25rem, 100%), 1fr)); gap: 1.125rem 2.5rem; }
 .dont ul { padding-left: 1.2em; margin: 0; }
 .dont li { margin-bottom: 0.4em; }
 .construction { background: var(--bg-2); border-radius: var(--gig-radius-lg); padding: 1.5rem; display: grid; place-items: center; }
@@ -493,7 +496,8 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
   font: inherit; color: var(--fg); background: var(--bg); border: 1.5px solid var(--line);
   border-radius: 0.5rem; padding: 0.5625rem 0.75rem; min-width: 0;
 }
-.filters input:focus, .filters select:focus { border-color: var(--fg); outline: none; }
+/* not the radio buttons: a border colour does nothing on one, so removing the ring left no sign of focus */
+.filters input:not([type="radio"]):focus, .filters select:focus { border-color: var(--fg); outline: none; }
 .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .chip {
   appearance: none; font: inherit; font-size: 0.9rem; cursor: pointer; color: var(--fg);
@@ -576,7 +580,8 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
   .lane:nth-child(-n+3) { grid-column: 1 / -1; }
 }
 
-.orgs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr)); gap: 1.125rem; }
+/* min(…, 100%): with text set to twice the usual size, 17.5rem is wider than a phone */
+.orgs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17.5rem, 100%), 1fr)); gap: 1.125rem; }
 /* 183 cards in one column is a long way to scroll: on a phone each keeps two lines of its
    description, and the rest is on the organization's own page */
 @media (max-width: 40em) {
@@ -603,7 +608,9 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
    screen gives each of the three its own column. */
 .org-grid { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 4.5rem); align-items: start; }
 @media (min-width: 64em) {
-  .org-grid { grid-template-columns: minmax(0, 1fr) minmax(18rem, 26rem); grid-template-rows: auto auto 1fr; grid-template-areas: "head side" "ideas side" "facts side"; }
+  /* each column holds the parts in the order the page is written (head, ideas, links, history),
+     so the Tab key goes down one column and then the next */
+  .org-grid { grid-template-columns: minmax(0, 1fr) minmax(18rem, 26rem); grid-template-rows: auto auto 1fr; grid-template-areas: "head side" "ideas side" "ideas facts"; }
   .org-head { grid-area: head; }
   .org-ideas { grid-area: ideas; }
   .org-facts { grid-area: facts; }
@@ -612,10 +619,10 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 }
 /* the list of ideas fills the middle: without one the centre of the screen was blank paper */
 @media (min-width: 100em) {
-  .org-grid:has(.ideas) { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 1fr; grid-template-areas: "head ideas side" "facts ideas side"; }
+  .org-grid:has(.ideas) { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 1fr; grid-template-areas: "head ideas side" "head ideas facts"; }
   .org-grid:has(.ideas) .org-ideas > h2:first-child { margin-top: 0; }
-  /* without a list, the history and the similar organizations take the middle instead */
-  .org-grid:not(:has(.ideas)) { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 1fr; grid-template-areas: "head facts side" "ideas facts side"; }
+  /* without a list, the links take the middle and the history the third column */
+  .org-grid:not(:has(.ideas)) { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 1fr; grid-template-areas: "head side facts" "ideas side facts"; }
   .org-grid:not(:has(.ideas)) .org-facts > h2:first-child { margin-top: 0; }
 }
 .org .ideas { padding-left: 1.3em; max-width: var(--measure); }
@@ -733,6 +740,10 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
   .doc table:has(th:nth-child(3)) td:empty { display: none; }
 }
 .doc img { max-width: 100%; height: auto; }
+/* the skip link's landing place takes focus without a ring around the whole article */
+#content:focus { outline: none; }
+/* a table takes focus so a keyboard can scroll it sideways; its ring sits inside its box */
+.doc table:focus-visible { outline-offset: -3px; }
 .crumbs { font-size: 0.95rem; margin: 0 0 1.25rem; }
 .doc-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; align-items: start; }
 /* on narrow screens the contents box pushed the heading below the first screen; the page itself is the contents */
@@ -747,7 +758,7 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 @media (min-width: 62.5em) {
   .doc-grid { grid-template-columns: minmax(0, 1fr) 15rem; }
   /* the margin lines its first row up with the article's breadcrumb */
-  .doc-grid .toc { position: sticky; top: 1rem; order: 2; margin-top: 1.5rem; max-height: calc(var(--svh) - 2rem); overflow-y: auto; }
+  .doc-grid .toc { position: sticky; top: 1rem; margin-top: 1.5rem; max-height: calc(var(--svh) - 2rem); overflow-y: auto; }
 }
 /* From 1680 px the guide's pages are listed on the left, where the window was empty, so a
    reader moves between steps without going back to the contents page. Not sooner: at 1536 px
@@ -757,11 +768,13 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 @media (min-width: 105em) {
   .doc-grid { grid-template-columns: 14rem minmax(0, 1fr) 15rem; column-gap: clamp(2.5rem, 4vw, 5rem); }
   .doc-grid > .doc { width: 100%; max-width: 60rem; margin-inline: auto; }
-  .docs-nav { display: block; position: sticky; top: 1rem; max-height: calc(var(--svh) - 2rem); overflow-y: auto; padding: 1.5rem 0.25rem 0.5rem 0; font-size: 0.92rem; }
+  /* the box scrolls, so it clips: the padding gives a focused link's ring room on both sides */
+  .docs-nav { display: block; position: sticky; top: 1rem; max-height: calc(var(--svh) - 2rem); overflow-y: auto; margin-left: -0.625rem; padding: 1.5rem 0.375rem 0.5rem 0.625rem; font-size: 0.92rem; }
   .docs-nav p { margin: 0 0 0.375rem; font-weight: 600; }
   .docs-nav ul { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 1px; }
   .docs-nav ul:last-child { margin-bottom: 0; }
   .docs-nav a { display: block; padding: 0.3125rem 0.625rem; margin-left: -0.625rem; border-radius: var(--gig-radius); color: var(--fg-2); text-decoration: none; }
+  .docs-nav a:focus-visible { outline-offset: -3px; }
   .docs-nav p a { color: var(--fg); }
   .docs-nav a:hover { color: var(--fg); background: var(--bg-2); }
   .docs-nav a[aria-current="page"] { color: var(--fg); background: var(--bg-2); font-weight: 600; }
@@ -831,6 +844,8 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 }
 .player.vertical { aspect-ratio: 9 / 16; max-width: 22.5rem; }
 .player img, .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; object-fit: cover; }
+/* the link covers its picture: as an inline box it was 0 px by 0 px and its focus ring drew nothing */
+.facade { position: absolute; inset: 0; display: block; }
 .facade:focus-visible { outline-offset: -3px; }
 .facade .play {
   position: absolute; right: clamp(0.5rem, 2.5vw, 1.25rem); bottom: clamp(0.5rem, 2.5vw, 1.25rem);
@@ -886,7 +901,7 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 }
 
 /* --- a Short beside the step its lesson explains (short_link in scripts/build_site.py) --- */
-.lesson { display: inline-flex; align-items: baseline; gap: 0.4375rem; padding-block: 2px; color: var(--fg); font-weight: 500; text-decoration: none; max-width: 100%; }
+.lesson { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.4375rem; padding-block: 2px; color: var(--fg); font-weight: 500; text-decoration: none; max-width: 100%; }
 .lesson svg { align-self: center; width: 1.125rem; height: 1.125rem; padding: 0.25rem; box-sizing: border-box; flex: none; fill: var(--gig-ink); background: var(--gig-open); border-radius: 3px; shape-rendering: crispEdges; transition: translate var(--fast) var(--step); }
 .lesson small { font-family: var(--gig-font-mono); font-size: 0.85em; font-weight: 400; color: var(--fg-2); white-space: nowrap; }
 .lesson:hover { color: var(--accent-text); }
@@ -958,7 +973,7 @@ svg.mark .cursor { fill: var(--gig-open); }
   .stage .player + .watch-links { justify-content: flex-start; flex-wrap: nowrap; margin-bottom: 1rem; font-size: 0.9rem; }
   /* the padding keeps the lime mark of the playing chapter inside the box that scrolls; the
      fade at its foot says there is more below, and the list's own padding clears it at the end */
-  .stage .chapters-box { min-height: 0; overflow-y: auto; margin-left: -0.625rem; padding: 0 0.25rem 0 0.625rem; mask-image: linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent); }
+  .stage .chapters-box { min-height: 0; overflow-y: auto; scroll-padding-block: 0.5rem; margin-left: -0.625rem; padding: 0 0.5rem 0 0.625rem; mask-image: linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent); }
   .stage .chapters-box > summary { position: sticky; top: 0; z-index: 1; margin-top: 0; padding-bottom: 0.375rem; background: var(--bg); }
   .stage .chapters-box .chapters { padding-bottom: 1.75rem; }
   .stage .chapters li { padding-block: 0.4375rem; }
@@ -1049,7 +1064,7 @@ svg.mark .cursor { fill: var(--gig-open); }
 .video-path h3 { margin: 0.375rem 0 0.25rem; font-size: 1.18rem; }
 .video-path h3 a { color: var(--fg); text-decoration: none; }
 .video-path h3 a:hover { color: var(--accent-text); text-decoration: underline; }
-.video-path .meta { color: var(--fg-2); font-size: 0.92rem; margin: 0 0 0.375rem; display: flex; gap: 0.875rem; }
+.video-path .meta { color: var(--fg-2); font-size: 0.92rem; margin: 0 0 0.375rem; display: flex; flex-wrap: wrap; gap: 0 0.875rem; }
 .video-path p { margin: 0; }
 @media (max-width: 40em) { .video-path li { grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr); gap: 0.875rem; } .video-path .n { font-size: 1.5rem; } .video-path li p:last-child { font-size: 0.95rem; } }
 /* With room, the question box and the four videos to start with share the first screen. */

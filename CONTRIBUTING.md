@@ -184,7 +184,7 @@ Add an event only with a question beside it, and never send anything a visitor t
 
 The site is laid out for the window it is in, from a 320 pixel phone to a 4K monitor. `site/styles.css` sizes everything in `rem` and writes its breakpoints in `em`, so the page follows the reader's own text size and zoom; keep new rules that way (a test refuses lengths in `px`, apart from hairlines). Past 1536 pixels the text and the page column grow with the window.
 
-`tests/browser` opens the built site in a real browser at fourteen window sizes. It checks that no page scrolls sideways, that a wide screen is used, that a video is never taller than the window, and that a laptop's first screen shows what each page is for. It needs a browser, so the usual `pytest` run skips it. To run it:
+`tests/browser` opens the built site in a real browser at fourteen window sizes. It checks that no page scrolls sideways, that a wide screen is used, that a video is never taller than the window, that a laptop's first screen shows what each page is for, that a finger can land on every link that stands alone, and that the Tab key goes down one column before the next. It needs a browser, so the usual `pytest` run skips it. To run it:
 
 ```bash
 pip install -e ".[dev,site]"

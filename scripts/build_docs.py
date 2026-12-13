@@ -57,6 +57,8 @@ def to_html(text: str) -> tuple[str, list[tuple[str, str]]]:
     # A code block scrolls sideways when a line is long, and a keyboard can only scroll
     # what it can focus: 72 blocks in the docs could not be reached. The home page's
     # terminal blocks carry the same attribute.
+    # A wide table scrolls sideways the same way; Safari gives a keyboard no other way to reach it.
+    html = html.replace("<table>", '<table tabindex="0">')
     return html.replace("<pre>", '<pre tabindex="0">'), sections
 
 
@@ -97,7 +99,7 @@ def docs_nav(current: Path, root: str) -> str:
     rest = sorted(p for p in DOCS.glob("*.md") if p.name != "README.md")
     home = ' aria-current="page"' if current == DOCS / "README.md" else ""
     return (
-        '<nav class="docs-nav" aria-label="Guide pages">'
+        '<nav class="docs-nav" aria-label="Guide and reference pages">'
         f'<p><a href="{root}docs/"{home}>Guide</a></p><ul>{items(steps)}</ul>'
         f"<p>Reference</p><ul>{items(rest)}</ul></nav>\n"
     )
@@ -212,13 +214,17 @@ def render(source: Path) -> str:
     trail = " / ".join(f'<a href="{escape(url)}">{escape(name)}</a>' for name, url in crumbs[:-1])
     source_rel = source.relative_to(ROOT).as_posix()
     return (
-        _head(f"{title} | git into gsoc", description(text), root, path)
+        # The skip link lands on the article, past the list of pages: aimed at <main> it left a
+        # keyboard reader 23 links to step through on a wide screen.
+        _head(f"{title} | git into gsoc", description(text), root, path).replace(
+            '<a class="skip" href="#main">', '<a class="skip" href="#content">', 1
+        )
         + breadcrumbs(crumbs)
-        + f'<div class="wrap doc-grid">\n{docs_nav(source, root)}{toc(sections)}<article class="doc">\n'
+        + f'<div class="wrap doc-grid">\n{docs_nav(source, root)}<article class="doc" id="content" tabindex="-1">\n'
         + f'<nav class="crumbs" aria-label="Breadcrumb">{trail}</nav>\n'
         + body
         + f'\n<p class="fine"><a href="{REPO_URL}/edit/main/{source_rel}">Edit this page on GitHub</a></p>'
-        "\n</article>\n</div>\n"
+        f"\n</article>\n{toc(sections)}</div>\n"
         + (f'<script src="{root}short.js" defer></script>\n' if has_video else "")
         + FOOT
     )

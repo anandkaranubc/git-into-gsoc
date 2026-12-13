@@ -297,3 +297,45 @@ def test_a_finger_can_land_on_the_links_that_stand_alone(browser: Any, site: Pat
     ):
         found = heights(page_path, selector)
         assert found and min(found) >= 24, f"{page_path} {selector}: {sorted(found)[:3]}"
+
+
+@pytest.mark.parametrize(
+    ("page_path", "width"),
+    [
+        ("orgs/llvm-compiler-infrastructure/index.html", 1366),
+        ("orgs/llvm-compiler-infrastructure/index.html", 1920),
+        ("orgs/typelevel/index.html", 1920),
+        ("docs/guide/05-choose-an-issue/index.html", 1920),
+        ("gsoc-2027/index.html", 1920),
+    ],
+)
+def test_the_tab_key_goes_down_one_column_and_then_the_next(
+    browser: Any, site: Path, page_path: str, width: int
+) -> None:
+    # With three columns the organization page once sent focus from the first column to the
+    # second, back to the first, then to the third.
+    page = _open(browser, site, page_path, width, 1080)
+    # each focusable thing, as the left edge of the column (the grid's own child) it sits in
+    lefts = page.evaluate(
+        """() => { const grid = document.querySelector('.org-grid, .doc-grid, .plan');
+          return [...grid.querySelectorAll('a[href], button, summary, input')]
+            .filter(el => el.getBoundingClientRect().width > 0 && el.tabIndex >= 0)
+            .map(el => { let part = el; while (part.parentElement !== grid) part = part.parentElement;
+              return Math.round(part.getBoundingClientRect().left); }); }"""
+    )
+    assert len(lefts) > 5
+    assert lefts == sorted(lefts), lefts
+    page.context.close()
+
+
+def test_the_skip_link_on_a_docs_page_lands_on_the_article(browser: Any, site: Path) -> None:
+    # The list of pages is inside <main>, before the article: aimed at <main>, the skip link
+    # left a keyboard reader 23 links away from the text.
+    page = _open(browser, site, "docs/cli/index.html", 1920, 1080)
+    assert page.evaluate("document.querySelector('a.skip').getAttribute('href')") == "#content"
+    assert page.evaluate("document.querySelector('#content').tagName") == "ARTICLE"
+    order = page.evaluate(
+        "[...document.querySelector('.doc-grid').children].map(el => el.className.split(' ')[0])"
+    )
+    assert order == ["docs-nav", "doc", "toc"]
+    page.context.close()

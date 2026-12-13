@@ -700,12 +700,6 @@ def org_page(
           <h2>Project ideas</h2>
           {ideas_block}
       </div>
-      <div class="org-facts">
-          <h2>History</h2>
-          {bars}<p>{escape(_years_line(years))}</p>
-          {gh_block}
-          {similar}
-      </div>
       <aside class="org-side" aria-label="Links and next steps">
           <h2>Links and channels</h2>
           <ul class="links">{"".join(links) or "<li>None listed.</li>"}</ul>
@@ -722,6 +716,12 @@ issues are still free?"</span></pre>
           </div>
           <p class="fine"><a href="../../#install">Install in two minutes</a>.</p>
       </aside>
+      <div class="org-facts">
+          <h2>History</h2>
+          {bars}<p>{escape(_years_line(years))}</p>
+          {gh_block}
+          {similar}
+      </div>
     </div>
   </section>
 """
