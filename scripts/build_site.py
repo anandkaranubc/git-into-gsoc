@@ -127,7 +127,7 @@ def _nav(root: str, path: str) -> str:
     items = []
     for href, label in NAV:
         current = ' aria-current="page"' if path == href or path.startswith(href) else ""
-        cls = ' class="cta"' if href == "start/" else ' class="optional"' if href == "docs/" else ""
+        cls = ' class="cta"' if href == "start/" else ""
         # The name must begin with the visible words, or voice control cannot say "click git in".
         name = (
             ' aria-label="git in: answer four questions in your browser"'
@@ -138,7 +138,7 @@ def _nav(root: str, path: str) -> str:
     # On a phone the videos stay in reach and github folds away: newcomers need the first more.
     items.append(f'<li class="optional"><a href="{REPO_URL}">github</a></li>')
     items.append(
-        '<li><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">dark</button></li>'
+        '<li class="tools"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">dark</button></li>'
     )
     # the call to action sits last, as on the home page
     items.append(items.pop(0))
@@ -677,7 +677,7 @@ def org_page(
         bars = (
             f'<p class="years" role="img" aria-label="Projects per year: {runs}">'
             + "".join(
-                f'<i data-n="{n}" style="height: {max(3, round(44 * n / top))}px" title="{y}: {n}"></i>'
+                f'<i data-n="{n}" style="height: {max(7, round(100 * n / top))}%" title="{y}: {n}"></i>'
                 for y, n in sorted(years.items())
             )
             + "</p>"
@@ -686,24 +686,27 @@ def org_page(
     repeats = description.lower().startswith(tagline.lower().rstrip(".")) if tagline else True
     lede_html = "" if repeats else f'<p class="lede">{escape(tagline)}</p>'
     html += f"""  <section class="section org" aria-labelledby="org-title">
-    <div class="wrap">
-      <p class="crumb"><a href="../">All organizations</a> · GSoC {year} · {escape(", ".join(org.get("categories") or []))}</p>
-      <h1 id="org-title" class="org-name">{escape(name)}</h1>
-      {lede_html}
-      {description_html(name, description)}
-      {org_video_card(str(org["slug"]))}
-      {_tags(org.get("tech_tags") or [], "Technologies")}
-      {_tags(org.get("topic_tags") or [], "Topics")}
-      <div class="two">
-        <div>
+    <div class="wrap org-grid">
+      <header class="org-head">
+        <p class="crumb"><a href="../">All organizations</a> · GSoC {year} · {escape(", ".join(org.get("categories") or []))}</p>
+        <h1 id="org-title" class="org-name">{escape(name)}</h1>
+        {lede_html}
+        {description_html(name, description)}
+        {org_video_card(str(org["slug"]))}
+        {_tags(org.get("tech_tags") or [], "Technologies")}
+        {_tags(org.get("topic_tags") or [], "Topics")}
+      </header>
+      <div class="org-ideas">
           <h2>Project ideas</h2>
           {ideas_block}
+      </div>
+      <div class="org-facts">
           <h2>History</h2>
           {bars}<p>{escape(_years_line(years))}</p>
           {gh_block}
           {similar}
-        </div>
-        <div>
+      </div>
+      <aside class="org-side" aria-label="Links and next steps">
           <h2>Links and channels</h2>
           <ul class="links">{"".join(links) or "<li>None listed.</li>"}</ul>
           {next_steps(str(org["slug"]))}
@@ -718,8 +721,7 @@ newcomers' pull requests, and which beginner
 issues are still free?"</span></pre>
           </div>
           <p class="fine"><a href="../../#install">Install in two minutes</a>.</p>
-        </div>
-      </div>
+      </aside>
     </div>
   </section>
 """
@@ -811,7 +813,8 @@ def index_page(
     html = _head(title, description, "../", "orgs/")
     html += breadcrumbs([("git into gsoc", SITE_URL), ("Organizations", f"{SITE_URL}orgs/")])
     html += f"""  <section class="section org-index" aria-labelledby="orgs-title">
-    <div class="wrap">
+    <div class="wrap explorer">
+      <div class="explorer-find">
       <div class="section-head page-head">
         <h1 id="orgs-title" class="pixel">which door is yours?</h1>
         <p>Every GSoC {year} organization from the <a href="https://summerofcode.withgoogle.com/programs/{year}/organizations">official list</a>. Until Google names the {year + 1} organizations, this year's are the best guide to who returns.</p>
@@ -823,8 +826,11 @@ def index_page(
         <div class="chips" aria-label="Technologies">{chips}</div>
         <p class="fine" aria-live="polite">Showing <span id="org-count">all {len(cards)} organizations</span>. <button type="button" class="clear" id="org-clear" hidden>Clear filters</button></p>
       </form>
+      </div>
+      <div class="explorer-wall">
       <ul class="wall" aria-label="Organizations by category; choose a category to filter">{wall}</ul>
       <p class="wall-note" data-wall-note data-idle="{escape(idle)}">{escape(idle)}</p>
+      </div>
       <ul class="orgs">{"".join(cards)}</ul>
     </div>
   </section>
@@ -1356,15 +1362,20 @@ def plan_page(
     html = _head(title, description, "../", path)
     html += breadcrumbs([("git into gsoc", SITE_URL), (f"GSoC {year}", f"{SITE_URL}{path}")])
     html += f"""  <div class="wrap">
-  <article class="doc">
+  <article class="doc plan">
+    <header class="plan-head">
     <h1>{escape(title)}</h1>
     <p>{escape(lede)}{escape(pattern)} {"" if official else "The source of truth is "}<a href="https://developers.google.com/open-source/gsoc/timeline">{"timeline page" if official else "Google's timeline page"}</a>.</p>
+    </header>
+    <section class="plan-dates">
     <h2>{"Dates" if official else "Estimated dates"}</h2>
     <table>
       <thead><tr><th>Milestone</th><th>{"Date" if official else "Estimate"} (UTC)</th></tr></thead>
       <tbody>{rows}</tbody>
     </table>
     {f'<p class="fine">{escape(spread)}</p>' if spread else ""}
+    </section>
+    <section class="plan-todo">
     <h2>What to do before applications open</h2>
     <ol>
       <li>Learn how the program works: <a href="../docs/guide/01-understand-gsoc/">what GSoC is and who can join</a>. {watch_link("learn", "../", "2027")}</li>
@@ -1373,9 +1384,12 @@ def plan_page(
       <li>Read each organization's contributor guide and its AI policy, then say hello in its public channel before you propose anything.</li>
       <li>Start your proposal early. <a href="../docs/guide/07-prepare-a-proposal/">The guide has a checklist</a>.</li>
     </ol>
+    </section>
+    <section class="plan-orgs">
     <h2>Organizations to look at first</h2>
     <p>These have taken part the longest, so their ideas, mentors and habits are the easiest to learn from. {announced}</p>
     <ul>{longest}</ul>
+    </section>
   </article>
   </div>
 <script src="../short.js" defer></script>

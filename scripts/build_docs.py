@@ -71,6 +71,38 @@ def toc(sections: list[tuple[str, str]]) -> str:
     return f'<nav class="toc" aria-label="On this page"><p>On this page</p><ol>{items}</ol></nav>\n'
 
 
+def nav_title(source: Path) -> str:
+    """A page's name in the docs navigation: its first heading, up to a colon."""
+    heading = re.match(r"# (.+)", source.read_text(encoding="utf-8"))
+    return (heading.group(1) if heading else source.stem).split(":")[0]
+
+
+def docs_nav(current: Path, root: str) -> str:
+    """Every docs page with the open one marked: the guide's steps in order, then the rest.
+
+    Wide screens show it beside the page (site/styles.css, ".docs-nav"), where the same
+    space was empty before. Narrow screens leave it out: the guide's contents page and the
+    "Next" link at the foot of each step do the same job there.
+    """
+
+    def items(sources: list[Path]) -> str:
+        here = ' aria-current="page"'
+        return "".join(
+            f'<li><a href="{root}{page_path(s)}"{here if s == current else ""}>'
+            f"{escape(nav_title(s))}</a></li>"
+            for s in sources
+        )
+
+    steps = sorted((DOCS / "guide").glob("*.md"))
+    rest = sorted(p for p in DOCS.glob("*.md") if p.name != "README.md")
+    home = ' aria-current="page"' if current == DOCS / "README.md" else ""
+    return (
+        '<nav class="docs-nav" aria-label="Guide pages">'
+        f'<p><a href="{root}docs/"{home}>Guide</a></p><ul>{items(steps)}</ul>'
+        f"<p>Reference</p><ul>{items(rest)}</ul></nav>\n"
+    )
+
+
 def page_path(source: Path) -> str:
     """Site path for a docs file: docs/README.md -> docs/, docs/guide/x.md -> docs/guide/x/."""
     rel = source.relative_to(ROOT).with_suffix("")
@@ -182,7 +214,7 @@ def render(source: Path) -> str:
     return (
         _head(f"{title} | git into gsoc", description(text), root, path)
         + breadcrumbs(crumbs)
-        + f'<div class="wrap doc-grid">\n{toc(sections)}<article class="doc">\n'
+        + f'<div class="wrap doc-grid">\n{docs_nav(source, root)}{toc(sections)}<article class="doc">\n'
         + f'<nav class="crumbs" aria-label="Breadcrumb">{trail}</nav>\n'
         + body
         + f'\n<p class="fine"><a href="{REPO_URL}/edit/main/{source_rel}">Edit this page on GitHub</a></p>'

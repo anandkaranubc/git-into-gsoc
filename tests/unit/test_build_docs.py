@@ -89,35 +89,65 @@ def test_every_code_block_can_be_focused_so_a_keyboard_can_scroll_it(tmp_path: P
     assert blocks > 50
 
 
+def _css() -> str:
+    return (ROOT / "site" / "styles.css").read_text(encoding="utf-8")
+
+
+def _block(css: str, query: str) -> str:
+    """The body of the first top-level ``@media`` block with this query."""
+    found = re.search(rf"^@media {re.escape(query)} \{{\n(.*?)^\}}", css, flags=re.M | re.S)
+    assert found, query
+    return found.group(1)
+
+
 def test_the_stylesheet_keeps_phone_widths_from_scrolling_sideways() -> None:
-    css = (ROOT / "site" / "styles.css").read_text(encoding="utf-8")
+    css = _css()
     # A long command or address inside a sentence made seven docs pages wider than 375 px.
     body = re.search(r"^body \{(.*?)^\}", css, flags=re.M | re.S)
     assert body and "overflow-wrap: break-word;" in body.group(1)
-    # The header links needed 352 px: wider than a 360 px phone, and than 320 px.
-    narrow = re.search(r"^@media \(max-width: 380px\) \{(.*?)^\}", css, flags=re.M | re.S)
-    assert narrow and ".nav-links {" in narrow.group(1) and "flex-wrap: wrap" in narrow.group(1)
+    # The header links needed 352 px on one row: wider than a 360 px phone, and than 320 px.
+    # On a phone they take a second row and spread across it.
+    phone = _block(css, "(max-width: 40em)")
+    assert ".nav-links { width: 100%; flex-wrap: wrap;" in phone
     # The start page's button is one long phrase, wider than its column at 360 px.
     assert ".questions .go { white-space: normal; }" in css
 
 
-def test_the_header_hides_its_optional_links_until_the_whole_row_fits() -> None:
-    # With every link the row needs 495 px inside the gutters. The links were hidden only
-    # up to 460 px, so from 461 to 537 px the home and brand pages scrolled sideways.
-    css = (ROOT / "site" / "styles.css").read_text(encoding="utf-8")
-    hidden = re.search(
-        r"^@media \(max-width: (\d+)px\) \{ \.nav-links \.optional \{ display: none; \} \}$",
-        css,
-        flags=re.M,
-    )
-    assert hidden and int(hidden.group(1)) >= 540
+def test_a_phone_header_keeps_every_page_link() -> None:
+    # The header used to hide the guide and the videos below 540 px, so a phone reached them
+    # only from the footer. Nothing is hidden now but "commands", and only below 380 px.
+    css = _css()
+    assert ".optional" not in css
+    assert 'class="optional"' not in (ROOT / "site" / "index.html").read_text(encoding="utf-8")
+    hidden = re.findall(r"\.nav-links [^{]*\{ display: none; \}", css)
+    assert hidden == [".nav-links .extra { display: none; }"]
+    assert ".nav-links .extra { display: none; }" in _block(css, "(max-width: 23.75em)")
 
 
 def test_the_start_button_stays_on_one_line_on_common_phones() -> None:
     # 286 px of button in a 266 px column at 360 px: wrapping it fixed the overflow, and
     # a little less padding and type keeps it on one line at 360 and 375 px too.
-    css = (ROOT / "site" / "styles.css").read_text(encoding="utf-8")
-    narrow = re.search(r"^@media \(max-width: 380px\) \{(.*?)^\}", css, flags=re.M | re.S)
-    assert (
-        narrow and ".questions .go { padding-inline: 14px; font-size: 0.95rem; }" in narrow.group(1)
-    )
+    narrow = _block(_css(), "(max-width: 23.75em)")
+    assert ".questions .go { padding-inline: 0.875rem; font-size: 0.95rem; }" in narrow
+
+
+def test_the_stylesheet_is_sized_in_rem_and_its_breakpoints_in_em() -> None:
+    # In px the page ignored the reader's own text size, and at a fixed 1120 px column a
+    # 2560 px monitor used 38% of its width. A new rule in px would bring both back for the
+    # part of the page it styles. Hairlines under 4 px stay px, and so does the pill radius.
+    css = re.sub(r"/\*.*?\*/", "", _css(), flags=re.S)
+    for query in re.findall(r"@media ([^{]*)\{", css):
+        assert "px" not in query, f"a breakpoint in px: @media {query.strip()}"
+    lengths = {float(n) for n in re.findall(r"(?<![\w.-])(\d+(?:\.\d+)?)px", css)}
+    assert {n for n in lengths if n >= 4} <= {8, 999, 1536}, sorted(lengths)
+    assert "font-size: clamp(100%, 100% + (100vw - 1536px) / 512, 137.5%);" in css
+    assert "--wrap: clamp(70rem, 88vw, 128rem);" in css
+
+
+def test_the_videos_page_rules_do_not_reach_the_home_page() -> None:
+    # The home page's journey section has the class "path", and so does the videos page's
+    # start-here list. Rules written as ".path li" gave every journey step a 280 px column
+    # for its number. Each rule for the list now names the videos page.
+    css = re.sub(r"/\*.*?\*/", "", _css(), flags=re.S)
+    loose = re.findall(r"(?:^|[},]\s*)(\.path (?:li|img|h3|p|\.n|\.meta)\b[^{]*)\{", css)
+    assert not loose, loose

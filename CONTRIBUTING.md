@@ -180,6 +180,20 @@ The site counts page views and a few named clicks with GoatCounter; [docs/privac
 
 Add an event only with a question beside it, and never send anything a visitor typed. Local previews are not counted. To keep your own visits out, open https://gitintogsoc.me/#toggle-goatcounter once in each browser. The numbers live in the owner's GoatCounter account.
 
+### Checking the site's layout
+
+The site is laid out for the window it is in, from a 320 pixel phone to a 4K monitor. `site/styles.css` sizes everything in `rem` and writes its breakpoints in `em`, so the page follows the reader's own text size and zoom; keep new rules that way (a test refuses lengths in `px`, apart from hairlines). Past 1536 pixels the text and the page column grow with the window.
+
+`tests/browser` opens the built site in a real browser at fourteen window sizes. It checks that no page scrolls sideways, that a wide screen is used, that a video is never taller than the window, and that a laptop's first screen shows what each page is for. It needs a browser, so the usual `pytest` run skips it. To run it:
+
+```bash
+pip install -e ".[dev,site]"
+python -m playwright install chromium
+pytest tests/browser
+```
+
+The "Site layout" job runs the same tests on every pull request. When you change a page's layout, look at it yourself as well, at a phone, a laptop and a wide screen: a passing test says nothing overflows, not that the page looks right.
+
 ### Adding a video
 
 Every published video lives in one registry, `src/git_into_gsoc/data/videos.json`. The website (`scripts/build_videos.py`), the `videos` command and the `gsoc_videos` MCP tool all read it, so a video added once appears on its own page, in the videos index and its search, in the CLI, and in assistants. To add one:

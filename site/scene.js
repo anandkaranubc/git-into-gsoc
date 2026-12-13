@@ -54,8 +54,13 @@
     canvas.width = cols; canvas.height = rows;
     canvas.style.width = cols * cell + "px"; canvas.style.height = rows * cell + "px";
     ctx.imageSmoothingEnabled = false;
-    // below 1280 px wide the full-size door ran into the copy (1024 px tablets): a smaller door there
-    UNIT = band || W < 1280 ? 3 : 4;
+    // below 1280 px wide the full-size door ran into the copy (1024 px tablets): a smaller door there.
+    // From 1600 px it grows a step every 320 px, so on a 2560 px monitor it is 640 px tall and not
+    // a 320 px mark in a hall three times its size. A band shorter than 200 px (a short phone) gets
+    // a door two cells to the unit, or its top and bottom were cut off.
+    UNIT = band ? (H < 200 ? 2 : 3) : Math.max(3, Math.min(8, Math.floor(W / 320)));
+    // the stylesheet places the film button on the door's left edge from this (site/styles.css, ".hero .watch")
+    scene.parentNode.style.setProperty("--door-unit", UNIT * cell + "px");
     // room to the right of the door for the crowd: at least ten units of field
     g.x = band ? Math.round(cols * 0.5 - 10 * UNIT) : Math.min(cols - 32 * UNIT, Math.round(cols * 0.6));
     g.y = Math.round((rows - 20 * UNIT) / 2);

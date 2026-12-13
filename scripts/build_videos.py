@@ -389,19 +389,23 @@ def video_page(video: dict[str, Any], registry: dict[str, Any], transcript: str,
     <h1>{escape(video["title"])}</h1>
     {notice(video, root)}
     <p class="meta"><span>{_minutes(video["seconds"])}</span> <span>{KIND_WORDS[video["kind"]]} by <a href="{escape(registry["channel"]["url"])}">{escape(registry["channel"]["name"])}</a></span> <span>{_day(video["published"])}</span></p>
-{player(video, root + "videos/" + video["thumbnail"])}{_channel_line(video, registry["channel"])}    <div class="video-body">
-      <div class="lead">
-        {lead}
-      </div>
-      <details class="chapters-box" open>
+    <div class="stage">
+      <div class="screen">
+{player(video, root + "videos/" + video["thumbnail"])}{_channel_line(video, registry["channel"])}      <details class="chapters-box" open>
         <summary><h2 id="chapters">Chapters <small>{len(rows)}</small></h2></summary>
         <ol class="chapters">{"".join(rows)}</ol>
       </details>
+      </div>
+      <div class="video-body">
+      <div class="lead">
+        {lead}
+      </div>
       <div class="notes">
 {notes}
         <p class="ask-yt">A question this video did not answer? <a href="{escape(watch_url(video["id"]))}" data-out="video/comment">Ask it under the video on YouTube</a>.</p>
         {following(video, registry, root)}
         <p class="note">{PAGE_NOTE} <a href="https://summerofcode.withgoogle.com/rules">Program rules</a></p>
+      </div>
       </div>
     </div>
 {quick}{transcript_block}{up_next(video, registry, root)}  </article>
@@ -663,6 +667,8 @@ def index_page(registry: dict[str, Any]) -> str:
     html += breadcrumbs([("git into gsoc", SITE_URL), ("Videos", f"{SITE_URL}videos/")])
     html += f"""  <div class="wrap">
   <article class="doc videos">
+    <div class="videos-top">
+    <div class="videos-ask">
     <h1 class="pixel">videos</h1>
     <p class="intro">Each step of getting into Google Summer of Code, shown by <a href="{escape(channel["url"])}">{escape(channel["name"])}</a>, a GSoC contributor and mentor at stdlib. Every video has chapters and notes.</p>
     {latest}
@@ -674,13 +680,15 @@ def index_page(registry: dict[str, Any]) -> str:
       <ol class="answers"></ol>
       <p class="tries">Try {tries}</p>
     </form>
+    </div>
     <script type="application/json" id="moments">{index}</script>
-    <section aria-labelledby="start">
+    <section class="start-here" aria-labelledby="start">
       <h2 id="start">Start here</h2>
       <p class="sub">In order, {_minutes(total)} in all.</p>
       <ol class="video-path">{"".join(path_rows)}</ol>
       {also}
     </section>
+    </div>
     <section aria-labelledby="questions">
       <h2 id="questions">Short answers <small>{count}</small></h2>
       <p class="jump">{jump}</p>
