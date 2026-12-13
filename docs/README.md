@@ -1,6 +1,6 @@
 # Your path to a first contribution
 
-This guide takes you from "what is GSoC?" to a reviewed pull request and a proposal, one step at a time. You do not need to understand everything on day one. If you already know a topic, skip ahead.
+Eight steps take you from "what is GSoC?" to a reviewed pull request and a proposal. You do not need to understand everything on day one; skip any step you already know.
 
 | Step | You leave with |
 |---|---|

@@ -269,7 +269,8 @@ def test_a_dated_video_says_so_and_leaves_the_lists(
     page = (tmp_path / "videos/gsoc-2027-changes/index.html").read_text("utf-8")
     assert 'class="dated"' in page and "summerofcode.withgoogle.com/rules" in page
     index = (tmp_path / "videos/index.html").read_text("utf-8")
-    assert '<h3><a href="gsoc-2027-changes/">' not in index and "Three videos" in index
+    assert '<h3><a href="gsoc-2027-changes/">' not in index
+    assert index.split('class="video-path"')[1].split("</ol>")[0].count('class="n"') == 3
     assert "is-ai-allowed-in-gsoc-2027/" not in index.split('id="questions"')[1]
     home = (tmp_path / "index.html").read_text("utf-8")
     assert 'href="videos/gsoc-2027-changes/"' not in home

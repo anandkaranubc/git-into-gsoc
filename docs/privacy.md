@@ -1,6 +1,6 @@
 # Privacy
 
-git-into-gsoc runs on your own computer. It has no online service of its own and no account system, it collects no analytics, and the project never receives anything about you unless you choose to send it. This page applies to every way of running it: the command line, the MCP server that your AI assistant starts, the plugins and extensions, and the Agent Skill.
+git-into-gsoc runs on your own computer. It has no online service of its own and no account system, it collects no analytics, and the project never receives anything about you unless you choose to send it. This applies to the command line, the assistant server, the plugins, and the skill alike.
 
 ## What it reads from the internet
 

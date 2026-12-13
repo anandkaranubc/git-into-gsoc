@@ -45,6 +45,8 @@ def test_every_docs_page_is_rendered_with_its_links_and_anchors(tmp_path: Path) 
         # A two-space nested list and a fenced block inside a list item once rendered
         # as literal "- " text and inline code; GitHub renders both as structure.
         assert "<p>- " not in text and "<code>json" not in text, page
+        # A video box never splits a lead-in ending in a colon from its list or command.
+        assert ':</p>\n<aside class="watch-box"' not in text, page
         # docs/assistants.md once got "...gives an assistant two things:" as its whole
         # search snippet, because its first paragraph only introduces a list.
         snippet = text.split('name="description" content="')[1].split('"')[0]

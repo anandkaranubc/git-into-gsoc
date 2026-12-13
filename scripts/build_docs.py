@@ -121,9 +121,12 @@ def description(text: str) -> str:
 # or page in videos.json "placements"; a section is a heading's anchor, and the clip goes
 # under that section's first paragraph, beside the very thing it shows. None means the top.
 WATCH: dict[str, tuple[tuple[str, str | None], ...]] = {
-    "01-understand-gsoc": (("learn", None), ("plan", None)),
-    "03-connect-your-ai-assistant": (("ai_policy", None),),
-    "04-find-organizations": (("discover", None), ("evaluate", "make-a-small-shortlist")),
+    "01-understand-gsoc": (
+        ("learn", None),
+        ("plan", "where-you-are-in-the-year"),
+        ("ai_policy", "ai-assistance"),
+    ),
+    "04-find-organizations": (("discover", None),),
     "05-choose-an-issue": (
         ("evaluate", "will-a-newcomers-pr-land-here"),
         ("orient", "get-your-bearings-in-the-repository"),
@@ -133,7 +136,7 @@ WATCH: dict[str, tuple[tuple[str, str | None], ...]] = {
     ),
     "06-first-contribution": (("contribute", None), ("iterate", "see-it-through-review")),
     "07-prepare-a-proposal": (("proposal", None),),
-    "08-track-progress": (("track", None),),
+    "08-track-progress": (("track", "after-the-results"),),
 }
 
 
@@ -152,6 +155,10 @@ def add_watch(body: str, source: Path, root: str) -> str:
         if start < 0:
             raise ValueError(f"{source.name}: no heading #{section} for its video")
         end = body.find("</p>", start) + len("</p>")
+        # Chapter 5's "The signals that matter most for you:" once had its box between it
+        # and its list; a lead-in ending in a colon keeps its list or command, so go above it.
+        if section is not None and body[end - len("</p>") - 1] == ":":
+            end = body.rfind("<p>", start, end)
         body = body[:end] + "\n" + box + body[end:]
     return body
 

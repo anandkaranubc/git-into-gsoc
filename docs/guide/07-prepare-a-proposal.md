@@ -19,7 +19,7 @@ git-into-gsoc contributions --org "SymPy"
 
 It needs your GitHub username: if you did not save it in step 1, run `git-into-gsoc profile --github YOUR_USERNAME` first, or add `--github YOUR_USERNAME` to this command. It lists your pull requests, issues, and reviews in the organization's repositories with their state, ready to paste into the "about you" and "prior contributions" sections. The proposal check below verifies those links again.
 
-Check the organization's requested project size against your availability. Projects are about 90 hours (small), 175 hours (medium), or 350 hours (large), and the coding period runs 8 to 22 weeks ([GSoC FAQ](https://developers.google.com/open-source/gsoc/faq)). If you saved your hours with `profile --hours`, `next` tells you which sizes fit. There is no universal requirement for a fixed number of merged PRs; follow the organization's prerequisites.
+Check the organization's requested project size against your availability. Projects are about 90 hours (small), 175 hours (medium), or 350 hours (large), and the coding period runs 8 to 22 weeks ([GSoC FAQ](https://developers.google.com/open-source/gsoc/faq)). If you saved your hours with `profile --hours`, `next` tells you which sizes fit.
 
 To see how big accepted projects have been and what the organization values:
 
@@ -65,7 +65,7 @@ The check never rewrites anything. Fix the failures, then the warnings, in your 
 
 Sending a document to a mentor is not the formal submission. Verify the deadline and time zone on the [official timeline](https://developers.google.com/open-source/gsoc/timeline); the tool's estimates are not deadlines.
 
-Read [Google's proposal guidance](https://google.github.io/gsocguides/student/writing-a-proposal.html), [AI guidance](https://developers.google.com/open-source/gsoc/resources/ai_guidance), and [advice about low-quality proposals](https://developers.google.com/open-source/gsoc/resources/spam_proposals). Specific evidence and a realistic plan matter more than elaborate wording.
+Read [Google's proposal guidance](https://google.github.io/gsocguides/student/writing-a-proposal.html). Specific evidence and a realistic plan matter more than elaborate wording.
 
 When your draft has had mentor feedback and is ready for the official site, mark the step done:
 

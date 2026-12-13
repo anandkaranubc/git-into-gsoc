@@ -1,10 +1,12 @@
 # 6. Make your first contribution
 
-Your goal is one useful change that you understand. Fixing a confusing instruction can be as valuable as fixing a bug. If you want to improve git-into-gsoc itself, use [this repository's contributor guide](../../CONTRIBUTING.md).
+Your goal is one useful change that you understand. Fixing a confusing instruction can be as valuable as fixing a bug.
 
 ## Set up the project
 
-Start from the "Getting set up" section of `git-into-gsoc repo owner/name`: it lists the toolchain files in the repository, whether a dev container exists, and the CONTRIBUTING link. If there is a dev container, opening the repository in GitHub Codespaces or VS Code gives you a working environment with no local setup. Otherwise follow the project's README and contribution guide. First get the unchanged project running; this helps distinguish setup problems from problems caused by your change.
+Start from the "Getting set up" section of `git-into-gsoc repo OWNER/REPO`: it lists the toolchain files in the repository, whether a dev container exists, and the CONTRIBUTING link. If there is a dev container, opening the repository in GitHub Codespaces or VS Code gives you a working environment with no local setup. Otherwise follow the project's README and contribution guide. First get the unchanged project running; this helps distinguish setup problems from problems caused by your change.
+
+Some projects, such as GNOME, KDE, and the Linux kernel, build only on Linux. On Windows, [WSL](https://learn.microsoft.com/windows/wsl/install) (Windows Subsystem for Linux) gives you one: run `wsl --install` in PowerShell and restart. The project's contributor guide says which systems it supports.
 
 Many GitHub projects use this workflow:
 
@@ -53,7 +55,7 @@ Questions: Is there anything you still need help with?
 
 The project's **continuous integration (CI)** checks are automated tests that run after you push. Open their logs if they fail. A draft PR can be useful for early feedback when the project welcomes drafts. Explain what is unfinished.
 
-Before you ask for review, run `git-into-gsoc pr-check owner/repo#N` on your pull request. It checks your pull request against what the repository itself asks for: a linked issue, the template's checklist, a sign-off on every commit if the project requires one, tests next to code changes, a changelog entry if the project keeps one, and failing checks or merge conflicts. Each finding says where the rule came from, so you can confirm it. It cannot tell whether your change is right; only reviewers can.
+Before you ask for review, run `git-into-gsoc pr-check https://github.com/OWNER/REPO/pull/NUMBER` on your pull request. It checks your pull request against what the repository itself asks for: a linked issue, the template's checklist, a sign-off on every commit if the project requires one, tests next to code changes, a changelog entry if the project keeps one, and failing checks or merge conflicts. Each finding says where the rule came from, so you can confirm it. It cannot tell whether your change is right; only reviewers can.
 
 When your pull request is open and has had a first review, mark the step done:
 
