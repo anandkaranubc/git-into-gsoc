@@ -27,7 +27,7 @@ from build_docs import add_to_sitemap
 from build_site import FOOT, PLAN_YEAR, PLAY_ICON, SITE_URL, _head, breadcrumbs, watch_link
 from markdown_it import MarkdownIt
 
-from git_into_gsoc.videos import NOTE, check, clock, expired, search_tables, seconds
+from git_into_gsoc.videos import check, clock, expired, search_tables, seconds
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "src" / "git_into_gsoc" / "data" / "videos.json"
@@ -64,7 +64,6 @@ TRY_NOW = {
     "proposal": ("Check a proposal draft against the checklist mentors use.", "git-into-gsoc proposal draft.md", "docs/guide/07-prepare-a-proposal/"),
     "track": ("Keep a weekly note of what you tried and learned.", 'git-into-gsoc log --done "WHAT YOU DID"', "docs/guide/08-track-progress/"),
 }  # fmt: skip
-FIRST_SHOWN = 8
 KIND_GROUPS = {
     "story": "The story behind these lessons",
     "walkthrough": "More walkthroughs",
@@ -72,7 +71,10 @@ KIND_GROUPS = {
     "update": "Program news",
     "conversation": "Conversations",
 }
-NUMBERS = {2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six"}
+# The site speaks as the person in the videos; the CLI and MCP say the same in NOTE.
+PAGE_NOTE = (
+    "My experience as a contributor and mentor, not program rules: Google's pages decide those."
+)
 KIND_WORDS = {
     "story": "A story",
     "walkthrough": "A walkthrough",
@@ -258,12 +260,13 @@ def _crumbs(video: dict[str, Any]) -> str:
 
 
 def _channel_line(video: dict[str, Any], channel: dict[str, str]) -> str:
-    """Under the player: where it plays from, and the two ways to follow the channel."""
+    """Under the player: the two ways to follow the channel. (docs/privacy.md says when the
+    page asks YouTube for anything.)"""
     short = video["kind"] == "short"
     return (
-        f'<p class="fine watch-links">Plays from YouTube when you press play. '
+        f'<p class="fine watch-links">'
         f'<a href="{escape(watch_url(video["id"], short=short))}" data-out="video/youtube">Watch on YouTube</a> '
-        f'<a href="{escape(channel["url"])}?sub_confirmation=1" data-out="video/subscribe">Subscribe for new walkthroughs</a></p>\n'
+        f'<a href="{escape(channel["url"])}?sub_confirmation=1" data-out="video/subscribe">Subscribe</a></p>\n'
     )
 
 
@@ -332,9 +335,16 @@ def video_page(video: dict[str, Any], registry: dict[str, Any], transcript: str,
     )
     html += _crumbs(video) + json_ld(video_object(video))
     rows = []
+    linked: set[str] = set()  # each page linked once, at the first chapter about it
     for chapter in video["chapters"]:
         at = seconds(chapter["at"])
         step = chapter.get("try")
+        # The start page and the organization list close every page already; a chapter
+        # links only to the step it is specifically about.
+        if step and (step["href"] in ("start/", "orgs/") or step["href"] in linked):
+            step = None
+        if step:
+            linked.add(step["href"])
         action = (
             f'<a class="try" href="{root}{escape(step["href"])}" data-out="video/try">{escape(step["text"])}</a>'
             if step
@@ -356,21 +366,15 @@ def video_page(video: dict[str, Any], registry: dict[str, Any], transcript: str,
     shorts.sort(key=lambda v: seconds(v["from"]["at"]))
     quick = ""
     if shorts:
-        items = "".join(
-            f"<li>{lesson_link(s, root, 'video', _deeper(s, root))}"
-            f'<span class="from"> from {escape(s["from"]["at"])}</span></li>'
-            for s in shorts
-        )
         quick = f"""    <section class="quick" aria-labelledby="quick">
-      <h2 id="quick">The same lessons in about a minute</h2>
-      <ul class="lesson-rows">{items}</ul>
+      <h2 id="quick">The same lessons as Shorts</h2>
+      {shelf(shorts, root, "video")}
     </section>
 """
     transcript_block = (
         f"""    <section class="transcript-box" aria-labelledby="transcript">
-      <h2 id="transcript">Transcript</h2>
       <details class="transcript">
-        <summary>Read the transcript</summary>
+        <summary><h2 id="transcript">Transcript</h2></summary>
         <p class="find" hidden><label>Find in the transcript <input type="search" data-find autocomplete="off"></label> <span class="found" aria-live="polite"></span></p>
 {transcript_html(transcript, video["id"])}
       </details>
@@ -388,17 +392,16 @@ def video_page(video: dict[str, Any], registry: dict[str, Any], transcript: str,
 {player(video, root + "videos/" + video["thumbnail"])}{_channel_line(video, registry["channel"])}    <div class="video-body">
       <div class="lead">
         {lead}
-        <p class="for"><strong>Who it is for:</strong> {escape(video["for"])}</p>
       </div>
-      <aside class="chapters-box" aria-labelledby="chapters">
-        <h2 id="chapters">Chapters</h2>
+      <details class="chapters-box" open>
+        <summary><h2 id="chapters">Chapters <small>{len(rows)}</small></h2></summary>
         <ol class="chapters">{"".join(rows)}</ol>
-      </aside>
+      </details>
       <div class="notes">
 {notes}
         <p class="ask-yt">A question this video did not answer? <a href="{escape(watch_url(video["id"]))}" data-out="video/comment">Ask it under the video on YouTube</a>.</p>
         {following(video, registry, root)}
-        <p class="note">{escape(NOTE)} <a href="https://summerofcode.withgoogle.com/rules">Program rules</a></p>
+        <p class="note">{PAGE_NOTE} <a href="https://summerofcode.withgoogle.com/rules">Program rules</a></p>
       </div>
     </div>
 {quick}{transcript_block}{up_next(video, registry, root)}  </article>
@@ -471,8 +474,8 @@ def short_page(video: dict[str, Any], registry: dict[str, Any]) -> str:
         f'<section class="try-now" aria-labelledby="try-now"><h2 id="try-now">Try it now</h2><p>{escape(text)}</p>'
         f'<div class="code"><button type="button" class="copy" data-copy-code>copy</button>'
         f'<pre tabindex="0"><code>{escape(command)}</code></pre></div>'
-        f'<p class="fine"><a href="{root}{guide}" data-out="short/guide">How this step works</a>. '
-        f'New to the tool? <a href="{root}#install">Install it in two minutes</a>.</p></section>'
+        f'<p class="fine"><a href="{root}{guide}" data-out="short/guide">How this step works</a> '
+        f'<a href="{root}#install">Install the tool</a></p></section>'
     )
     spoken = "".join(f"<p>{escape(p)}</p>" for p in video.get("transcript", []))
     words = (
@@ -518,7 +521,7 @@ def short_page(video: dict[str, Any], registry: dict[str, Any]) -> str:
       </div>
     </div>
     {more}
-{up_next(video, registry, root)}  </article>
+  </article>
   </div>
 <script src="{root}video.js" defer></script>
 <script src="{root}short.js" defer></script>
@@ -614,7 +617,7 @@ def index_page(registry: dict[str, Any]) -> str:
         f"<small>{_day(newest['published'])}</small></p>"
     )
     groups = []
-    for key, name, guide, phases in STEPS:
+    for key, name, _guide, phases in STEPS:
         shorts = sorted(
             (
                 v
@@ -632,7 +635,7 @@ def index_page(registry: dict[str, Any]) -> str:
         rows = shelf(shorts, root, "videos", f"{name}: {len(shorts)} Shorts")
         groups.append(
             f'<section class="step-group" id="{key}" aria-labelledby="{key}-h"><h3 id="{key}-h">{escape(name)}</h3>'
-            f'{rows}<p class="guide-link"><a href="{root}{guide}">Read this step in the guide</a></p></section>'
+            f"{rows}</section>"
         )
     jump = " ".join(
         f'<a href="#{k}">{escape(n)}</a>' for k, n, _, p in STEPS if f'id="{k}"' in "".join(groups)
@@ -661,12 +664,11 @@ def index_page(registry: dict[str, Any]) -> str:
     html += f"""  <div class="wrap">
   <article class="doc videos">
     <h1 class="pixel">videos</h1>
-    <p class="intro">How to get into Google Summer of Code, shown by <a href="{escape(channel["url"])}">{escape(channel["name"])}</a>, a GSoC 2025 contributor and 2026 mentor at stdlib who builds git into gsoc. Every video here has chapters and the words in writing.</p>
+    <p class="intro">Each step of getting into Google Summer of Code, shown by <a href="{escape(channel["url"])}">{escape(channel["name"])}</a>, a GSoC contributor and mentor at stdlib. Every video has chapters and notes.</p>
     {latest}
     <form class="find-moment" role="search" hidden>
       <label for="ask">Ask a question</label>
-      <div class="find-row"><span class="prompt" aria-hidden="true">&gt;</span><input id="ask" type="search" autocomplete="off" placeholder="type a question about GSoC" aria-describedby="ask-hint"></div>
-      <p id="ask-hint" class="hint">Searches every chapter and Short, and starts the video at the answer.</p>
+      <div class="find-row"><span class="prompt" aria-hidden="true">&gt;</span><input id="ask" type="search" autocomplete="off" placeholder="type a question about GSoC"></div>
 
       <p class="visually-hidden" aria-live="polite" data-count></p>
       <ol class="answers"></ol>
@@ -675,18 +677,17 @@ def index_page(registry: dict[str, Any]) -> str:
     <script type="application/json" id="moments">{index}</script>
     <section aria-labelledby="start">
       <h2 id="start">Start here</h2>
-      <p>{NUMBERS.get(len(path), str(len(path)))} videos in the order you will need them, about {_minutes(total)} in all. Watch one, then do the step it shows.</p>
+      <p class="sub">In order, {_minutes(total)} in all.</p>
       <ol class="video-path">{"".join(path_rows)}</ol>
       {also}
     </section>
     <section aria-labelledby="questions">
-      <h2 id="questions">Short answers, by step</h2>
-      <p>{count} questions, each answered in about a minute.</p>
+      <h2 id="questions">Short answers <small>{count}</small></h2>
       <p class="jump">{jump}</p>
       {"".join(groups)}
     </section>
-    <p class="note">{escape(NOTE)}</p>
-    <p class="follow"><a href="{escape(channel["url"])}?sub_confirmation=1" data-out="video/subscribe">Subscribe on YouTube</a> for new walkthroughs. New videos appear here too.</p>
+    <p class="note">{PAGE_NOTE}</p>
+    <p class="follow"><a href="{escape(channel["url"])}?sub_confirmation=1" data-out="video/subscribe">Subscribe on YouTube</a> for new walkthroughs.</p>
   </article>
   </div>
 <script src="../video.js" defer></script>

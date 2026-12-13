@@ -55,6 +55,13 @@
     }
   });
 
+  // On a narrow page the chapters would push the notes far down: they start folded there.
+  // Beside the notes (a sticky column) they stay open. Without this script they are open.
+  var list = document.querySelector("details.chapters-box");
+  if (list && getComputedStyle(list).position !== "sticky") list.open = false;
+  if (list) list.addEventListener("toggle", function () {
+    if (!list.open && getComputedStyle(list).position === "sticky") list.open = true;
+  });
   var box = document.querySelector(".player[data-video]");
   if (box) player(box);
   var moments = document.getElementById("moments");

@@ -15,11 +15,11 @@
 
 ## Key takeaways
 
-**Don't choose an organization just because it is new to GSoC.** Some people look for organizations selected for the first time, hoping fewer contributors know about them ([0:00](#t-0)). Karan thinks this might work for a few people, but it is risky and not a long-term way into open source ([0:25](#t-25)).
+**Don't choose an organization just because it is new to GSoC.** Some people look for organizations selected for the first time, hoping fewer contributors know about them ([0:00](#t-0)). I think this might work for a few people, but it is risky and not a long-term way into open source ([0:25](#t-25)).
 
-**The people are what make you stay.** Karan has contributed to stdlib for over two years. The tasks interest him, but the deciding factor is the community: office hours, talking to maintainers, and the discussions in the community channel ([1:34](#t-94)). He is clear that every organization Google selects is a good one. The goal is to find the one where you feel you belong ([3:04](#t-184)).
+**The people are what make you stay.** I have contributed to stdlib for over two years. The tasks interest me, but the deciding factor is the community: office hours, talking to maintainers, and the discussions in the community channel ([1:34](#t-94)). I am clear that every organization Google selects is a good one. The goal is to find the one where you feel you belong ([3:04](#t-184)).
 
-**Area first, language second.** Decide whether you want to work on AI and machine learning, web development, cloud computing, security, or something else. Karan does not see the programming language as a big barrier, because you can learn one quickly today ([4:10](#t-250)).
+**Area first, language second.** Decide whether you want to work on AI and machine learning, web development, cloud computing, security, or something else. I do not see the programming language as a big barrier, because you can learn one quickly today ([4:10](#t-250)).
 
 **Spend real time with three before you pick one.** Contributing to your top three organizations for one or two weeks shows you which one fits you best ([12:48](#t-768)).
 
@@ -27,11 +27,11 @@
 
 ## Examples from the video
 
-- **Checking Gemini CLI.** Karan filters the 2026 list by artificial intelligence, opens Gemini CLI, and finds its GitHub repository, looking at it for the first time on camera ([7:29](#t-449), [8:52](#t-532)). It has setup instructions and a contributing guide ([9:12](#t-552)). On that day, some issues were created an hour ago, PRs were opened 52 minutes and 20 hours ago, and some PRs were merged the day before and two days before. He reads that as an active repository ([9:54](#t-594), [10:17](#t-617)). It had few good first issues at the time ([11:21](#t-681)).
-- **stdlib's good first issues.** For contrast, Karan opens the good first issues in stdlib, the repository he contributes to: mostly fixing errors or bugs, plus small feature requests that help you get familiar with the code ([11:21](#t-681), [11:43](#t-703)).
-- **The git-into-gsoc demo.** Karan uses git-into-gsoc, a free, open-source tool he built, inside Claude Code. The persona: preparing for GSoC 2027, knows Python, basic Git and some data analysis, interested in AI and machine learning, new to open source. The first prompt asks for three suitable organizations, why each fits, and what to learn ([17:17](#t-1037)). It returns three organizations with reasons ([18:20](#t-1100)).
+- **Checking Gemini CLI.** I filter the 2026 list by artificial intelligence, open Gemini CLI, and find its GitHub repository, looking at it for the first time on camera ([7:29](#t-449), [8:52](#t-532)). It has setup instructions and a contributing guide ([9:12](#t-552)). On that day, some issues were created an hour ago, PRs were opened 52 minutes and 20 hours ago, and some PRs were merged the day before and two days before. I read that as an active repository ([9:54](#t-594), [10:17](#t-617)). It had few good first issues at the time ([11:21](#t-681)).
+- **stdlib's good first issues.** For contrast, I open the good first issues in stdlib, the repository I contribute to: mostly fixing errors or bugs, plus small feature requests that help you get familiar with the code ([11:21](#t-681), [11:43](#t-703)).
+- **The git-into-gsoc demo.** I use git-into-gsoc, a free, open-source tool I built, inside Claude Code. The persona: preparing for GSoC 2027, knows Python, basic Git and some data analysis, interested in AI and machine learning, new to open source. The first prompt asks for three suitable organizations, why each fits, and what to learn ([17:17](#t-1037)). It returns three organizations with reasons ([18:20](#t-1100)).
 - **Comparing the three.** The second prompt compares their project ideas, activity, contribution guidelines and how approachable they are for a beginner ([18:20](#t-1100), [18:40](#t-1120)). The answer also reads one organization's AI policy ([19:00](#t-1140)). The side-by-side table shows the language, a repository grade, how many outside PRs were merged, the first human replies on those PRs, and how big a typical merged PR is ([19:20](#t-1160)). All of this is public on GitHub; the tool gathers it in one place ([19:43](#t-1183)).
-- **Picking an issue.** The third prompt asks for a good first issue in the strongest candidate, and the tool suggests one ([20:04](#t-1204), [20:28](#t-1228)). Karan used a fast model for the demo and says a stronger reasoning model gets more out of it ([16:37](#t-997), [16:57](#t-1017)). Your results will differ, and the suggested issue is only an example.
+- **Picking an issue.** The third prompt asks for a good first issue in the strongest candidate, and the tool suggests one ([20:04](#t-1204), [20:28](#t-1228)). I used a fast model for the demo and say a stronger reasoning model gets more out of it ([16:37](#t-997), [16:57](#t-1017)). Your results will differ, and the suggested issue is only an example.
 
 ## Common mistakes
 

@@ -652,7 +652,6 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 .video .at { font-family: var(--gig-font-mono); font-size: 0.9rem; font-variant-numeric: tabular-nums; text-decoration: none; }
 .video .at:hover { text-decoration: underline; }
 .chapters .try { font-size: 0.92rem; text-align: right; }
-.chapters .try::after { content: " \2192"; }
 @media (max-width: 640px) {
   .chapters li { grid-template-columns: 3.8em minmax(0, 1fr); }
   .chapters .try { grid-column: 2; text-align: left; }
@@ -719,8 +718,6 @@ svg.mark .cursor { fill: var(--gig-open); }
 .watch-links a { white-space: nowrap; }
 .video-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 clamp(28px, 4vw, 56px); }
 .video-body .lead p:first-child { font-size: 1.14rem; line-height: 1.5; }
-.video-body .for { color: var(--fg-2); }
-.video-body .for strong { color: var(--fg); font-weight: 600; }
 .chapters-box h2, .notes .notes-h { font-size: 1.25rem; }
 .chapters-box h2 { margin-top: 1.4em; }
 @media (min-width: 1080px) {
@@ -756,9 +753,6 @@ svg.mark .cursor { fill: var(--gig-open); }
 .find input, .find-moment input { font: inherit; color: var(--fg); background: var(--bg); border: 1.5px solid var(--line); border-radius: var(--gig-radius); padding: 4px 10px; }
 .find input { margin-left: 8px; }
 .found { color: var(--fg-2); font-size: 0.9rem; }
-.doc .lesson-rows { list-style: none; padding: 0; margin: 8px 0; }
-.lesson-rows li { margin: 2px 0; }
-.lesson-rows .from { color: var(--fg-2); font-size: 0.9rem; }
 .next .up { margin: 4px 0 0; }
 .next .up small { color: var(--fg-2); font-family: var(--gig-font-mono); }
 
@@ -783,7 +777,6 @@ svg.mark .cursor { fill: var(--gig-open); }
 .find-moment input { flex: 1; min-width: 0; font-size: 1.05rem; color: var(--gig-paper); background: var(--gig-ink-2); border-color: var(--gig-ink-3); padding: 8px 12px; }
 .find-moment input::placeholder { color: var(--gig-mute-on-ink); }
 .find-moment input:focus-visible { outline: 3px solid var(--gig-open); outline-offset: 2px; }
-.find-moment .hint { margin: 8px 0 0; font-size: 0.88rem; color: var(--gig-mute-on-ink); }
 .doc .find-moment p { max-width: none; }
 .find-moment .tries { margin: 6px 0 0; font-size: 0.88rem; color: var(--gig-mute-on-ink); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
 .find-moment .tries button { font: inherit; color: var(--gig-paper); background: none; border: 0; border-bottom: 1px dashed var(--gig-ink-3); padding: 0; cursor: pointer; }
@@ -808,16 +801,9 @@ svg.mark .cursor { fill: var(--gig-open); }
 .video-path p { margin: 0; }
 @media (max-width: 640px) { .video-path li { grid-template-columns: minmax(0, 120px) minmax(0, 1fr); gap: 14px; } .video-path .n { font-size: 24px; } .video-path li p:last-child { font-size: 0.95rem; } }
 .also { font-size: 1.05rem; margin: 36px 0 12px; }
-.doc .also-list { list-style: none; padding: 0; margin: 0; }
-.also-list small { color: var(--fg-2); font-family: var(--gig-font-mono); margin: 0 6px; }
 .doc .jump { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: -6px; }
 .step-group { margin-top: 26px; scroll-margin-top: 16px; }
 .step-group h3 { font-size: 1.12rem; margin: 0 0 6px; padding-top: 14px; border-top: 1.5px solid var(--line); }
-.doc .questions { list-style: none; padding: 0; margin: 0; columns: 2 300px; column-gap: 40px; max-width: 900px; }
-.questions li { break-inside: avoid; margin: 0; padding: 5px 0; }
-.questions a { font-weight: 500; }
-.questions small { color: var(--fg-2); font-family: var(--gig-font-mono); font-size: 0.82rem; margin-left: 4px; white-space: nowrap; }
-.guide-link { font-size: 0.92rem; margin: 6px 0 0; }
 .follow { margin-top: 18px; }
 
 /* a guide step's video, near its top (scripts/build_docs.py) */
@@ -836,7 +822,6 @@ svg.mark .cursor { fill: var(--gig-open); }
 .doc .dated { max-width: var(--measure); margin: 0 0 18px; padding: 10px 14px; border-left: 3px solid var(--gig-warn); background: var(--bg-2); border-radius: 0 var(--gig-radius) var(--gig-radius) 0; }
 .latest { color: var(--fg-2); font-size: 0.95rem; }
 .latest small { font-family: var(--gig-font-mono); margin-left: 4px; }
-.more-q summary { cursor: pointer; color: var(--accent-text); font-size: 0.95rem; margin: 4px 0; }
 
 /* accessibility pass: marks that show in both themes (3:1 or more), targets of 24 px */
 .chapters li.now::before, .chapters li.linked::before { background: var(--open-text); }
@@ -892,3 +877,21 @@ html:not(.js) .chapters .share, html:not(.js) .code .copy { display: none; }
 .dock-aside .player.docked iframe { inset: 16px auto auto var(--dock-left); width: var(--dock-width); box-shadow: none; }
 .dock-aside .player.docked .undock { inset: calc(16px + var(--dock-width) * 9 / 16 + 8px) auto auto var(--dock-left); }
 .dock-aside .chapters-box { top: calc(16px + var(--dock-width) * 9 / 16 + 44px); max-height: calc(100vh - var(--dock-width) * 9 / 16 - 60px); }
+
+/* declutter pass */
+.videos .sub { color: var(--fg-2); margin-top: -4px; }
+#questions small { font-family: var(--gig-font-mono); font-size: 0.9rem; font-weight: 400; color: var(--fg-2); margin-left: 6px; }
+.transcript > summary { list-style: none; display: flex; align-items: baseline; gap: 10px; cursor: pointer; }
+.transcript > summary::-webkit-details-marker { display: none; }
+.transcript > summary h2 { display: inline; margin: 0; }
+.transcript > summary::after { content: "show"; font-size: 0.9rem; color: var(--accent-text); }
+.transcript[open] > summary::after { content: "hide"; }
+.transcript-box { margin-top: 2.4em; }
+.chapters-box > summary { list-style: none; display: flex; align-items: baseline; gap: 10px; cursor: pointer; margin-top: 1.4em; }
+.chapters-box > summary::-webkit-details-marker { display: none; }
+.chapters-box > summary h2 { margin: 0; }
+.chapters-box > summary h2 small, .transcript > summary h2 small { font-family: var(--gig-font-mono); font-size: 0.85rem; font-weight: 400; color: var(--fg-2); margin-left: 4px; }
+.chapters-box > summary::after { content: "show"; font-size: 0.9rem; color: var(--accent-text); }
+.chapters-box[open] > summary::after { content: "hide"; }
+.chapters-box > summary + .chapters { margin-top: 10px; }
+@media (min-width: 1080px) { .chapters-box > summary { margin-top: 0; pointer-events: none; } .chapters-box > summary::after { content: none; } }
