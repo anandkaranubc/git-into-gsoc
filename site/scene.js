@@ -60,8 +60,6 @@
     // a door two cells to the unit, or its top and bottom were cut off.
     // It never outgrows the hall: 26 units of height for a door 20 units tall.
     UNIT = band ? (H < 200 ? 2 : 3) : Math.max(3, Math.min(12, Math.floor(W / 320), Math.floor(H / (26 * cell))));
-    // the stylesheet places the film button on the door's left edge from this (site/styles.css, ".hero .watch")
-    scene.parentNode.style.setProperty("--door-unit", UNIT * cell + "px");
     // room to the right of the door for the crowd: at least ten units of field
     g.x = band ? Math.round(cols * 0.5 - 10 * UNIT) : Math.min(cols - 32 * UNIT, Math.round(cols * 0.6));
     g.y = Math.round((rows - 20 * UNIT) / 2);

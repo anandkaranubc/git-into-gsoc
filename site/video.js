@@ -117,21 +117,7 @@
       new IntersectionObserver(function (entries) {
         docked = !entries[0].isIntersecting;
         box.classList.toggle("docked", docked);
-        place();
       }, { threshold: 0.25 }).observe(box);
-      window.addEventListener("resize", place);
-    }
-    // On a wide page the chapters column stays in view, so the docked player sits at its top:
-    // watch, read the notes and move between chapters at once. Elsewhere it takes a corner.
-    function place() {
-      var aside = document.querySelector(".chapters-box");
-      var wide = docked && aside && getComputedStyle(aside).position === "sticky";
-      var root = document.documentElement;
-      root.classList.toggle("dock-aside", Boolean(wide));
-      if (!wide) return;
-      var r = aside.getBoundingClientRect();
-      root.style.setProperty("--dock-left", r.left + "px");
-      root.style.setProperty("--dock-width", r.width + "px");
     }
     function send(func, args) {
       frame.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: args }), PLAYER);

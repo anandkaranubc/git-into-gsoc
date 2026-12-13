@@ -22,7 +22,10 @@
   --wrap: clamp(70rem, 88vw, 128rem);
   /* Space above and below a section follows the window's shorter side: asked of the width
      alone, a 1366 x 768 laptop put 123 px above every page heading. */
-  --section: clamp(3rem, min(8vw, 11svh), 7rem);
+  --section: clamp(3rem, min(8vw, calc(0.11 * var(--svh))), 7rem);
+  /* The window's height. svh where the browser has it (it leaves out a phone's sliding
+     toolbar); vh before that, or every rule that uses it would be dropped whole. */
+  --svh: 100vh;
   /* Motion: the world is a pixel grid, so things move in whole steps, not glides. */
   --step: steps(1, end);
   --out: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -50,9 +53,11 @@ html {
   font-size: clamp(100%, 100% + (100vw - 1536px) / 512, 137.5%);
   -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scrollbar-color: var(--line) var(--bg);
 }
-/* The pixel headings stay on the 8 px grid as the root grows, so their cells keep hard edges. */
+@supports (height: 1svh) { :root { --svh: 100svh; } }
+/* The pixel headings stay on the 16 px grid as the root grows: a cell is 1/16 em, so any other
+   size gives part-pixel cells and grey edges on a monitor that is not Retina. */
 @supports (width: round(1rem, 1px)) {
-  :root { --px-2: round(2rem, 8px); --px-3: round(3rem, 8px); --px-4: round(4rem, 8px); --px-5: round(5rem, 8px); --px-6: round(6rem, 8px); }
+  :root { --px-2: round(2rem, 16px); --px-3: round(3rem, 16px); --px-4: round(4rem, 16px); --px-5: round(5rem, 16px); --px-6: round(6rem, 16px); }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
@@ -70,7 +75,7 @@ body {
   overflow-wrap: break-word;
   /* A column as tall as the window, with the footer pushed to its end: on a 2560 x 1440
      screen the start page is shorter than the window, and its footer floated mid-screen. */
-  display: flex; flex-direction: column; min-height: 100svh;
+  display: flex; flex-direction: column; min-height: var(--svh);
 }
 main { flex: 1 0 auto; }
 ::selection { background: var(--accent); color: var(--gig-paper); }
@@ -181,9 +186,8 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
   background: var(--gig-ink); color: var(--gig-paper);
   /* The window less the header (3.75rem), so the hero ends on the fold: at 86% of the window
      the next section's heading was cut through its letters on 1280 x 800 and 1536 x 864. */
-  min-height: min(calc(100svh - 3.75rem), 52.5rem); display: grid; align-items: start;
-  /* the heading's size, shared with the film button that sits level with its first line */
-  --hero-h1: clamp(var(--px-2), 6.4vw, 7.5rem);
+  min-height: min(calc(var(--svh) - 3.75rem), 52.5rem); display: grid; align-items: start;
+
   /* top-aligned and close under the header, so the whole first screen, down to the film link, fits a laptop */
   padding: clamp(1rem, 2.5vw, 2.25rem) 0 clamp(2.5rem, 6vw, 5rem);
 }
@@ -202,50 +206,20 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 }
 .hero .wrap { position: relative; }
 .hero .grid { display: grid; min-width: 0; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(1.5rem, 5vw, 4.5rem); align-items: start; }
-.hero h1 { font-size: var(--hero-h1); line-height: 1; margin: 0 0 1.25rem; max-width: 12ch; }
+.hero h1 { font-size: clamp(var(--px-2), 6.4vw, 7.5rem); line-height: 1; margin: 0 0 1.25rem; max-width: 12ch; }
 .hero .lede { font-size: clamp(1.05rem, 1.35vw, 1.2rem); line-height: 1.5; max-width: 44ch; margin-bottom: 1.625rem; color: var(--gig-paper); }
 .hero .lede .mute { color: var(--gig-mute-on-ink); }
 .hero .term { border: 1.5px solid var(--gig-ink-3); box-shadow: 0 1.5rem 3.75rem -1.875rem rgba(0, 0, 0, 0.8); }
 .hero .fine { font-size: 0.9rem; color: var(--gig-mute-on-ink); margin: 1rem 0 0; max-width: 56ch; }
 .hero .fine a { color: var(--gig-paper); font-weight: 600; }
 .hero p code { background: var(--gig-ink-2); color: var(--gig-paper); }
-/* The door's invitation: written by the script, because it describes what the script does. */
-/* A quiet second way in for visitors who want to see before they type. */
-.hero .watch { margin: -0.5rem 0 1.375rem; }
-/* an outlined button with a lime play square: easy to spot, still quieter than the lime "git in" */
-.hero .watch a {
-  display: inline-flex; align-items: center; gap: 0.75rem; padding: 0.4375rem 1rem 0.4375rem 0.4375rem;
-  color: var(--gig-paper); font-weight: 600; font-size: 0.98rem; text-decoration: none;
-  border: 1.5px solid var(--gig-ink-3); border-radius: var(--gig-radius); background: var(--gig-ink-2);
-  transition: border-color var(--fast) linear, translate var(--fast) var(--step);
-}
-.hero .watch svg { width: 1.875rem; height: 1.875rem; padding: 0.5rem; box-sizing: border-box; fill: var(--gig-ink); background: var(--gig-open); border-radius: calc(var(--gig-radius) - 2px); shape-rendering: crispEdges; flex: none; }
-.hero .watch small { font-family: var(--gig-font-mono); font-weight: 400; font-size: 0.85em; color: var(--gig-mute-on-ink); }
-.hero .watch a:hover, .hero .watch a:focus-visible { border-color: var(--gig-open); translate: 0 -2px; }
-@media (prefers-reduced-motion: reduce) { .hero .watch a { transition: none; } }
-/* On wide screens the button sits on the door's left edge, level with the heading's first line.
-   The door's left edge comes from scene.js: min(60%, width - 32 units). The script says how big
-   a unit is in --door-unit, because the door grows in steps with the window.
-   The link stays in the copy's reading order; only its picture moves. */
-@media (min-width: 53.8125em) {
-  .hero .wrap { position: static; }
-  .hero .watch { position: absolute; z-index: 1; margin: 0; left: min(60%, calc(100% - 32 * var(--door-unit, 0.75rem)));
-    /* centred on the heading's first line: the hero's top padding plus half of one heading line, less half the button */
-    top: calc(clamp(1rem, 2.5vw, 2.25rem) + (var(--hero-h1) - 2.9375rem) / 2); }
-}
-@media (min-width: 80em) {
-  /* the door is full size from here (scene.js); the button grows with it */
-  .hero .watch { top: calc(clamp(1rem, 2.5vw, 2.25rem) + (var(--hero-h1) - 4rem) / 2); }
-  .hero .watch a { gap: 1rem; padding: 0.625rem 1.5rem 0.625rem 0.625rem; font-size: 1.15rem; }
-  .hero .watch svg { width: 2.625rem; height: 2.625rem; padding: 0.6875rem; }
-}
 @media (max-width: 53.75em) {
   .hero { display: block; min-height: 0; padding-top: 0; }
   /* the brand page's hero has no door above its heading, which touched the header */
   .hero:not(:has(.scene)) { padding-top: 1.5rem; }
   /* 260, not 400: on a phone the first question started below the first screen */
   /* and a share of the window's height below that: on a 568 px tall phone 260 px of door left the heading at the fold */
-  .hero .scene { position: relative; inset: auto; height: clamp(9.25rem, 26svh, 16.25rem); z-index: 0; margin-bottom: 1rem; }
+  .hero .scene { position: relative; inset: auto; height: clamp(9.25rem, calc(0.26 * var(--svh)), 16.25rem); z-index: 0; margin-bottom: 1rem; }
   .hero .scene .mark { left: 28%; width: 8.125rem; }
   .hero::after { display: none; }
   .hero .grid { grid-template-columns: minmax(0, 1fr); }
@@ -258,7 +232,7 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 /* A phone on its side is about 390 px tall. The door alone filled that, and the heading began
    below the first screen. There the words and the first question share the screen instead,
    and the door is back when the phone is turned upright. */
-@media (max-width: 59.9375em) and (max-height: 31.25em) and (orientation: landscape) {
+@media (max-width: 59.999em) and (max-height: 31.25em) and (orientation: landscape) {
   .hero { display: block; min-height: 0; padding-top: 1rem; }
   .hero .scene, .hero::after { display: none; }
   .hero .grid { grid-template-columns: minmax(0, 1fr); }
@@ -267,7 +241,6 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
   .hero-copy > .term { grid-column: 2; grid-row: 1 / span 4; }
   .hero h1 { margin-bottom: 0.75rem; }
   .hero .lede { margin-bottom: 0.75rem; }
-  .hero .watch { position: static; margin: 0; }
 }
 
 /* --- terminal block ------------------------------------------------------------- */
@@ -338,7 +311,7 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 /* --- sections ---------------------------------------------------------------- */
 .section { padding: var(--section) 0; }
 /* a page that opens with its own heading starts close under the header */
-.section.org-index, .section.start, .section.org { padding-top: clamp(1.25rem, 4svh, 3rem); }
+.section.org-index, .section.start, .section.org { padding-top: clamp(1.25rem, calc(0.04 * var(--svh)), 3rem); }
 .section + .section { border-top: 1.5px solid var(--line); }
 .section-head { margin-bottom: clamp(1.75rem, 4vw, 3.25rem); }
 .section-head p { margin-top: 1.125rem; color: var(--fg-2); font-size: 1.1rem; max-width: 56ch; }
@@ -587,7 +560,7 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 @media (min-width: 100em) { .wall { --per-row: 35; } }
 @media (min-width: 150em) { .wall { --per-row: 42; } }
 /* a tablet held upright keeps the wall under the filters; its small categories pair up */
-@media (min-width: 40em) and (max-width: 63.9375em) {
+@media (min-width: 40em) and (max-width: 63.999em) {
   .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
   .lane { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; align-content: start; }
   .lane:nth-child(-n+3) { grid-column: 1 / -1; }
@@ -653,7 +626,7 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 
 /* --- start page (generated by scripts/build_site.py) --------------------------- */
 .start h1.pixel { font-size: clamp(var(--px-2), 5vw, var(--px-4)); line-height: 1; }
-/* .start, because the videos index has a list with the same class name */
+/* .start: the same class name has been used for a list on another page, and this width reached it */
 .start .questions { gap: 1.75rem; max-width: 45rem; }
 .questions .q { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 0.875rem; align-items: start; }
 .questions .q .n { font-family: var(--gig-font-pixel); font-size: var(--px-2); line-height: 1; color: var(--fg-2); margin-top: 2px; }
@@ -713,7 +686,6 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
   .results > .term { order: 2; grid-column: 2; grid-row-end: span 3; }
   .results > .steps { order: 3; grid-column: 1; }
   .results > .watch { order: 4; grid-column: 1; }
-  .results > .term ~ * { order: 5; }
 }
 /* the matcher loading: a progress line in the brand's grid, not a spinner */
 .loading { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 0.5rem; }
@@ -753,7 +725,7 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 .crumbs { font-size: 0.95rem; margin: 0 0 1.25rem; }
 .doc-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; align-items: start; }
 /* on narrow screens the contents box pushed the heading below the first screen; the page itself is the contents */
-@media (max-width: 62.4375em) { .doc-grid .toc { display: none; } }
+@media (max-width: 62.499em) { .doc-grid .toc { display: none; } }
 .toc { font-size: 0.92rem; border: 1.5px solid var(--line); border-radius: var(--gig-radius-lg); padding: 0.875rem 1rem; }
 .toc p { margin: 0 0 0.5rem; font-weight: 600; }
 .toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.375rem; }
@@ -764,17 +736,17 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 @media (min-width: 62.5em) {
   .doc-grid { grid-template-columns: minmax(0, 1fr) 15rem; }
   /* the margin lines its first row up with the article's breadcrumb */
-  .doc-grid .toc { position: sticky; top: 1rem; order: 2; margin-top: 1.5rem; max-height: calc(100svh - 2rem); overflow-y: auto; }
+  .doc-grid .toc { position: sticky; top: 1rem; order: 2; margin-top: 1.5rem; max-height: calc(var(--svh) - 2rem); overflow-y: auto; }
 }
 /* From 1680 px the guide's pages are listed on the left, where the window was empty, so a
    reader moves between steps without going back to the contents page. Not sooner: at 1536 px
    the list left the article 808 px, narrower than on a 1280 px laptop. The article stops at
    60rem and stands in the middle; its sentences keep --measure. */
-@media (min-width: 62.5em) and (max-width: 74.9375em) { .doc-grid { grid-template-columns: minmax(0, 1fr) 12rem; } }
+@media (min-width: 62.5em) and (max-width: 74.999em) { .doc-grid { grid-template-columns: minmax(0, 1fr) 12rem; } }
 @media (min-width: 105em) {
   .doc-grid { grid-template-columns: 14rem minmax(0, 1fr) 15rem; column-gap: clamp(2.5rem, 4vw, 5rem); }
   .doc-grid > .doc { width: 100%; max-width: 60rem; margin-inline: auto; }
-  .docs-nav { display: block; position: sticky; top: 1rem; max-height: calc(100svh - 2rem); overflow-y: auto; padding: 1.5rem 0.25rem 0.5rem 0; font-size: 0.92rem; }
+  .docs-nav { display: block; position: sticky; top: 1rem; max-height: calc(var(--svh) - 2rem); overflow-y: auto; padding: 1.5rem 0.25rem 0.5rem 0; font-size: 0.92rem; }
   .docs-nav p { margin: 0 0 0.375rem; font-weight: 600; }
   .docs-nav ul { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 1px; }
   .docs-nav ul:last-child { margin-bottom: 0; }
@@ -787,7 +759,7 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 /* --- page not found (site/404.html) ------------------------------------------------ */
 /* two lines of text in the top corner of an empty window read as a broken page: the message
    stands in the middle of the window, in the size of a page heading */
-.lost { min-height: 100svh; display: grid; align-content: center; }
+.lost { min-height: var(--svh); display: grid; align-content: center; }
 .lost h1 { font-size: clamp(var(--px-2), 6vw, var(--px-5)); margin-bottom: 1rem; }
 .lost p { font-size: 1.15rem; }
 
@@ -813,7 +785,7 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 /* --- the home page film: self-hosted, so playing it asks no other site for anything --- */
 /* never taller than the window, and never wider than the film itself (1920 px): stretched to a
    2560 px column it was soft and louder than the hero */
-.player.film-player { max-width: min(100%, 1920px, calc((100svh - 4.5rem) * 16 / 9)); margin: 0 0 0.875rem; border: 1.5px solid var(--line); background: var(--gig-ink); }
+.player.film-player { max-width: min(100%, 1920px, calc((var(--svh) - 4.5rem) * 16 / 9)); margin: 0 0 0.875rem; border: 1.5px solid var(--line); background: var(--gig-ink); }
 .film-player video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: var(--gig-ink); }
 /* drawn inside, as on the video pages' picture: the player clips what leaves it, so the ring around the focused film did not show */
 .film-player video:focus-visible { outline-offset: -3px; }
@@ -843,7 +815,7 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 .video .meta { color: var(--fg-2); font-size: 0.95rem; margin: 0 0 1.125rem; }
 .player {
   /* never taller than the window: on a phone held sideways a full-width picture ran past the screen */
-  position: relative; aspect-ratio: 16 / 9; max-width: min(60rem, calc((100svh - 6rem) * 16 / 9)); margin: 0 0 0.625rem;
+  position: relative; aspect-ratio: 16 / 9; max-width: min(60rem, calc((var(--svh) - 6rem) * 16 / 9)); margin: 0 0 0.625rem;
   border-radius: var(--gig-radius-lg); overflow: hidden; background: var(--gig-ink);
 }
 .player.vertical { aspect-ratio: 9 / 16; max-width: 22.5rem; }
@@ -883,23 +855,23 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 .short-page .head { grid-area: head; }
 /* As tall as the window allows and no taller: 340 px wide for everyone put the play button
    below the first screen of a laptop, and left a 2560 px monitor with a small picture. */
-.short-page .player { grid-area: player; margin: 0; max-width: none; width: clamp(7rem, min(calc((100svh - 11rem) * 9 / 16), 40vw), 30rem); }
+.short-page .player { grid-area: player; margin: 0; max-width: none; width: clamp(7rem, min(calc((var(--svh) - 11rem) * 9 / 16), 40vw), 30rem); }
 .short-page .body { grid-area: body; }
 .short-page .from { font-weight: 500; }
 @media (max-width: 45em) {
   .short-page { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "head" "player" "body"; }
-  .short-page .player { width: clamp(7rem, calc((100svh - 20rem) * 9 / 16), 18.75rem); margin: 0 auto 1.25rem; }
+  .short-page .player { width: clamp(7rem, calc((var(--svh) - 20rem) * 9 / 16), 18.75rem); margin: 0 auto 1.25rem; }
 }
 /* On a phone under 700 px tall the header, the trail and a four-line question took 400 px, and
    the picture under them was 176 px wide with its play button below the screen. There the
    picture comes first and the question follows it. */
 @media (max-width: 45em) and (max-height: 44em) {
   .short-page { grid-template-areas: "player" "head" "body"; }
-  .short-page .player { width: clamp(12rem, calc((100svh - 13rem) * 9 / 16), 18.75rem); }
+  .short-page .player { width: clamp(12rem, calc((var(--svh) - 13rem) * 9 / 16), 18.75rem); }
 }
 /* a phone on its side: beside the question, as tall as the screen under the header allows */
-@media (min-width: 45.0625em) and (max-height: 31.25em) {
-  .short-page .player { width: clamp(7rem, calc((100svh - 7.5rem) * 9 / 16), 30rem); }
+@media (min-width: 45.001em) and (max-height: 31.25em) {
+  .short-page .player { width: clamp(7rem, calc((var(--svh) - 7.5rem) * 9 / 16), 30rem); }
 }
 
 /* --- a Short beside the step its lesson explains (short_link in scripts/build_site.py) --- */
@@ -950,9 +922,9 @@ svg.mark .cursor { fill: var(--gig-open); }
    wrappers only exist for the wide layout, so here they step aside and the order is set below. */
 .stage { display: flex; flex-direction: column; }
 .stage .screen, .stage .video-body { display: contents; }
-.stage .player { order: 1; max-width: calc((100svh - 6rem) * 16 / 9); }
+.stage .player { order: 1; max-width: calc((var(--svh) - 6rem) * 16 / 9); }
 /* on a tablet the picture leaves room for its title and the first lines under it */
-@media (min-width: 48em) { .stage .player { max-width: calc((100svh - 19rem) * 16 / 9); margin-inline: auto; } .stage .player + .watch-links { justify-content: center; } }
+@media (min-width: 48em) { .stage .player { max-width: calc((var(--svh) - 19rem) * 16 / 9); margin-inline: auto; } .stage .player + .watch-links { justify-content: center; } }
 .stage .watch-links { order: 2; }
 .stage .lead { order: 3; }
 .stage .chapters-box { order: 4; }
@@ -969,9 +941,9 @@ svg.mark .cursor { fill: var(--gig-open); }
    3 to 2 a 1280 x 720 laptop showed three chapters. */
 @media (min-width: 64em) and (min-height: 37.5em) {
   .stage { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 4.5rem); align-items: start; }
-  .stage .screen { display: flex; flex-direction: column; position: sticky; top: 1rem; max-height: calc(100svh - 2rem); }
+  .stage .screen { display: flex; flex-direction: column; position: sticky; top: 1rem; max-height: calc(var(--svh) - 2rem); }
   .stage .video-body { display: block; }
-  .stage .player { flex: none; width: 100%; max-width: calc((100svh - 24rem) * 16 / 9); margin-inline: 0; }
+  .stage .player { flex: none; width: 100%; max-width: calc((var(--svh) - 24rem) * 16 / 9); margin-inline: 0; }
   .stage .player + .watch-links { justify-content: flex-start; flex-wrap: nowrap; margin-bottom: 1rem; font-size: 0.9rem; }
   /* the padding keeps the lime mark of the playing chapter inside the box that scrolls; the
      fade at its foot says there is more below, and the list's own padding clears it at the end */
@@ -982,16 +954,19 @@ svg.mark .cursor { fill: var(--gig-open); }
   /* a long command wraps in the narrower notes column, where the copy button covered its end */
   .stage .code pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
-@media (min-width: 68.75em) and (min-height: 50.0625em) { .stage { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+@media (min-width: 68.75em) and (min-height: 50.001em) { .stage { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
 /* A phone turned sideways to watch: the title stands beside the picture, and both fit the
    screen. Stacked, a 42 px two-line title filled it and the play button was 180 px below. */
 @media (min-width: 35em) and (max-height: 31.25em) and (orientation: landscape) {
-  .video.long { display: grid; grid-template-columns: minmax(0, 1fr) min(56%, calc((100svh - 6rem) * 16 / 9)); column-gap: 1.5rem; align-items: start; }
+  .video.long { display: grid; grid-template-columns: minmax(0, 1fr) min(56%, calc((var(--svh) - 6rem) * 16 / 9)); column-gap: 1.5rem; align-items: start; }
   .video.long > *, .video.long .stage > * > * { grid-column: 1 / -1; }
   .video.long .stage { display: contents; }
   .video.long > h1 { grid-column: 1; font-size: 1.5rem; }
   .video.long > .meta { grid-column: 1; }
+  .video.long > .dated { grid-column: 1; }
   .video.long .stage .player { grid-column: 2; grid-row: 2 / span 2; max-width: none; margin: 0; }
+  /* the stage's parts are ordered 1 to 7 and are this grid's items here; the box after them is 8 */
+  .video.long > .next { order: 8; }
 }
 @media (min-width: 64em) and (min-height: 37.5em) and (max-height: 50em) { .stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .chapters li { position: relative; grid-template-columns: 4.2em minmax(0, 1fr) auto; }
@@ -1209,5 +1184,6 @@ html:not(.js) .chapters .share, html:not(.js) .code .copy { display: none; }
   .questions .level { padding-block: 0.375rem; align-items: center; }
   .questions input[type="radio"] { width: 1.5rem; height: 1.5rem; }
   /* a link inside a sentence keeps its line: the padding only widens where a finger can land */
-  main :is(p, li, td, figcaption, h2, dd) > a:not([class]), .chapters .try { padding-block: 0.25rem; }
+  /* :where, so this rule ranks below every rule above: as :is it reset their 0.5rem to 0.25rem */
+  main :where(p, li, td, figcaption, h2, dd) > a:where(:not([class])), .chapters .try { padding-block: 0.25rem; }
 }

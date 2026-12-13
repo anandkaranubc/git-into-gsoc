@@ -94,7 +94,10 @@ def site(tmp_path_factory: pytest.TempPathFactory) -> Path:
 @pytest.fixture(scope="module")
 def browser() -> Iterator[Any]:
     with sync_api.sync_playwright() as playwright:
-        chromium = playwright.chromium.launch()
+        try:
+            chromium = playwright.chromium.launch()
+        except sync_api.Error as error:  # the package is installed, its browser is not
+            pytest.skip(f"no browser: run `python -m playwright install chromium` ({error})")
         yield chromium
         chromium.close()
 
@@ -128,8 +131,9 @@ def test_a_wide_screen_is_used_and_not_framed(browser: Any, site: Path, page_pat
     # The page column was a fixed 1120 px: 58% of a 1920 px screen and 38% of a 2560 px one.
     for width, height, least in ((1920, 1080, 0.8), (2560, 1440, 0.75), (3840, 2160, 0.6)):
         page = _open(browser, site, page_path, width, height)
+        # the page's own column, not the header's: a page can frame its content under a wide header
         column = page.evaluate(
-            "document.querySelector('header.wrap, .wrap').getBoundingClientRect().width"
+            "(document.querySelector('main.wrap, main .wrap') || document.querySelector('.wrap')).getBoundingClientRect().width"
         )
         assert column / width >= least, f"{page_path} at {width}: column is {column:.0f} px"
         page.context.close()
@@ -169,9 +173,11 @@ def test_a_player_is_never_taller_than_the_window(browser: Any, site: Path, page
     # tall on a 768 px laptop with its play button below the first screen.
     for width, height in SIZES:
         page = _open(browser, site, page_path, width, height)
-        tallest = page.evaluate(
-            "Math.max(...[...document.querySelectorAll('.player')].map(p => p.getBoundingClientRect().height))"
+        heights = page.evaluate(
+            "[...document.querySelectorAll('.player')].map(p => p.getBoundingClientRect().height)"
         )
+        assert heights, f"{page_path} has no player"
+        tallest = max(heights)
         assert tallest <= height, f"{page_path} at {width}x{height}: player is {tallest:.0f} px"
         page.context.close()
 
@@ -255,3 +261,39 @@ def test_the_home_page_journey_keeps_its_narrow_number_column(browser: Any, site
     )
     assert first == "56px"
     page.context.close()
+
+
+def test_a_phone_on_its_side_keeps_a_long_video_in_order(browser: Any, site: Path) -> None:
+    # There the title stands beside the picture, and the parts under them are ordered by the
+    # stylesheet. The closing "try it" box once sorted first and sat above the summary.
+    page = _open(browser, site, "videos/first-open-source-contribution/index.html", 844, 390)
+    tops = page.evaluate(
+        "['h1', '.player', '.lead', '.notes', '.next'].map(s => document.querySelector(s).getBoundingClientRect().top)"
+    )
+    assert tops[1] < 390, "the picture starts on the first screen"
+    assert tops[2] < tops[3] < tops[4], tops
+    page.context.close()
+
+
+def test_a_finger_can_land_on_the_links_that_stand_alone(browser: Any, site: Path) -> None:
+    # 24 px is the least the accessibility guideline allows; these stood at 17 to 21 px.
+    def heights(page_path: str, selector: str) -> list[float]:
+        page = _open(browser, site, page_path, 390, 844, has_touch=True, is_mobile=True)
+        found = page.evaluate(
+            f"[...document.querySelectorAll({selector!r})].map(el => el.getBoundingClientRect().height).filter(Boolean)"
+        )
+        page.context.close()
+        return [float(h) for h in found]
+
+    for page_path, selector in (
+        ("orgs/llvm-compiler-infrastructure/index.html", ".org .links a, .crumb a, .org .fine a"),
+        (
+            "videos/first-open-source-contribution/index.html",
+            ".crumbs a, .watch-links a, .chapters .at",
+        ),
+        ("docs/guide/05-choose-an-issue/index.html", ".crumbs a, .doc .fine a"),
+        ("index.html", ".footer li a, .journey .links a, .tabs [role=tab]"),
+        ("orgs/index.html", ".chip, .lane .cat"),
+    ):
+        found = heights(page_path, selector)
+        assert found and min(found) >= 24, f"{page_path} {selector}: {sorted(found)[:3]}"

@@ -145,8 +145,11 @@ def test_the_stylesheet_is_sized_in_rem_and_its_breakpoints_in_em() -> None:
     for query in re.findall(r"@media ([^{]*)\{", css):
         assert "px" not in query, f"a breakpoint in px: @media {query.strip()}"
     lengths = {float(n) for n in re.findall(r"(?<![\w.-])(\d+(?:\.\d+)?)px", css)}
-    # 8: the pixel grid. 999: the pill radius. 1536 and 1920: a window width and the film's own.
-    assert {n for n in lengths if n >= 4} <= {8, 999, 1536, 1920}, sorted(lengths)
+    # 16: the pixel grid. 999: the pill radius. 1536 and 1920: a window width and the film's own.
+    assert {n for n in lengths if n >= 4} <= {16, 999, 1536, 1920}, sorted(lengths)
+    # The window's height goes through --svh, which falls back to vh: used bare, a browser
+    # without the svh unit drops the whole rule (a Short's player became 0 px wide).
+    assert re.findall(r"\d+svh", css) == ["1svh", "100svh"]
     assert "font-size: clamp(100%, 100% + (100vw - 1536px) / 512, 137.5%);" in css
     assert "--wrap: clamp(70rem, 88vw, 128rem);" in css
 
