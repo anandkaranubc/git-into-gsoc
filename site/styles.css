@@ -881,16 +881,16 @@ html:not(.js) .chapters .share, html:not(.js) .code .copy { display: none; }
 /* declutter pass */
 .videos .sub { color: var(--fg-2); margin-top: -4px; }
 #questions small { font-family: var(--gig-font-mono); font-size: 0.9rem; font-weight: 400; color: var(--fg-2); margin-left: 6px; }
-.transcript > summary { list-style: none; display: flex; align-items: baseline; gap: 10px; cursor: pointer; }
-.transcript > summary::-webkit-details-marker { display: none; }
-.transcript > summary h2 { display: inline; margin: 0; }
-.transcript > summary::after { content: "show"; font-size: 0.9rem; color: var(--accent-text); }
-.transcript[open] > summary::after { content: "hide"; }
+.transcript-box .transcript > summary { list-style: none; display: flex; align-items: baseline; gap: 10px; cursor: pointer; }
+.transcript-box .transcript > summary::-webkit-details-marker { display: none; }
+.transcript-box .transcript > summary h2 { display: inline; margin: 0; }
+.transcript-box .transcript > summary::after { content: "show"; font-size: 0.9rem; color: var(--accent-text); }
+.transcript-box .transcript[open] > summary::after { content: "hide"; }
 .transcript-box { margin-top: 2.4em; }
 .chapters-box > summary { list-style: none; display: flex; align-items: baseline; gap: 10px; cursor: pointer; margin-top: 1.4em; }
 .chapters-box > summary::-webkit-details-marker { display: none; }
 .chapters-box > summary h2 { margin: 0; }
-.chapters-box > summary h2 small, .transcript > summary h2 small { font-family: var(--gig-font-mono); font-size: 0.85rem; font-weight: 400; color: var(--fg-2); margin-left: 4px; }
+.chapters-box > summary h2 small, .transcript-box .transcript > summary h2 small { font-family: var(--gig-font-mono); font-size: 0.85rem; font-weight: 400; color: var(--fg-2); margin-left: 4px; }
 .chapters-box > summary::after { content: "show"; font-size: 0.9rem; color: var(--accent-text); }
 .chapters-box[open] > summary::after { content: "hide"; }
 .chapters-box > summary + .chapters { margin-top: 10px; }

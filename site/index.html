@@ -77,7 +77,6 @@
       <li><a href="orgs/">organizations</a></li>
       <li class="optional"><a href="docs/">guide</a></li>
       <li><a href="videos/">videos</a></li>
-      <li class="optional"><a href="docs/cli/">commands</a></li>
       <li class="optional"><a href="https://github.com/anandkaranubc/git-into-gsoc">github</a></li>
       <li><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">dark</button></li>
       <li class="cta"><a href="start/" aria-label="git in: answer four questions in your browser">git in</a></li>
@@ -96,8 +95,7 @@
     <div class="wrap grid">
       <div class="hero-copy">
         <h1 id="hero-title" class="pixel">open source has a door.</h1>
-        <p class="lede">git into gsoc finds the Google Summer of Code organizations that fit what you already know, the repositories where a newcomer's pull request gets merged, and the beginner issues nobody has claimed. <span class="mute">Every answer names its source.</span></p>
-        <p class="watch"><a href="#film" data-film-play data-out="film/hero"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0H3V1H4V2H5V3H6V5H5V6H4V7H3V8H1Z"/></svg><span>Watch the film</span><small>2:08</small></a></p>
+        <p class="lede">Find the Google Summer of Code organizations that fit what you know, the repositories that merge newcomers' pull requests, and the beginner issues nobody has claimed.</p>
 
         <div class="term" id="install">
           <div class="term-bar">
@@ -163,14 +161,14 @@ git-into-gsoc start</code></pre>
     <div class="wrap">
       <div class="section-head">
         <h2 id="proof-title" class="pixel">every reason names its source.</h2>
-        <p>Every season, many first-timers end up in an inactive repository, under an issue five people already claimed, or with a proposal that reads like a hundred others. <b>The information to avoid that exists. It is just scattered.</b></p>
+        <p>Many first-timers end up in a quiet repository, under an issue five people already claimed. The facts that prevent it exist, scattered across many sites. Each line below says where it came from.</p>
       </div>
       <div class="two">
         <div>
           <ul class="callouts">
-            <li tabindex="0" data-hl="fit"><b>A fit, not a promise</b><p>Strong, good, or partial says how well the work matches you. It never guesses your chance of being accepted.</p><span class="tag">fit · why it fits</span></li>
-            <li tabindex="0" data-hl="history"><b>Years and projects, from the archive</b><p>How many years an organization has taken part and how many contributors it accepted each year, read from the official archive.</p><span class="tag">years · projects</span></li>
-            <li tabindex="0" data-hl="source"><b>The source, every time</b><p>A reason says where it came from: the <a href="https://summerofcode.withgoogle.com">official listing</a> and archive, the ideas page, the repositories on GitHub or GitLab.</p><span class="tag">evidence</span></li>
+            <li tabindex="0" data-hl="fit"><b>A fit, not a promise</b><p>Strong, good, or partial says how well the work matches you. It never guesses your chance of being accepted.</p></li>
+            <li tabindex="0" data-hl="history"><b>Years and projects, from the archive</b><p>How many years an organization has taken part and how many contributors it accepted each year, read from the official archive.</p></li>
+            <li tabindex="0" data-hl="source"><b>The source, every time</b><p>A reason says where it came from: the <a href="https://summerofcode.withgoogle.com">official listing</a> and archive, the ideas page, the repositories on GitHub or GitLab.</p></li>
           </ul>
         </div>
         <div class="term" aria-label="Recorded output of git-into-gsoc orgs">
@@ -288,7 +286,7 @@ git-into-gsoc start</code></pre>
         </li>
         <li class="rule">
           <img src="brand/stickers/sticker-door-open.svg" alt="Sticker: the door is open." width="440" height="64">
-          <p>The tool never posts, comments, or submits anything for you. Your profile and progress stay in a file on your computer, with no account. Every message a maintainer reads is one you wrote.</p>
+          <p>The tool never posts, comments, or submits anything for you, and needs no account. Your progress stays in a file on your computer.</p>
         </li>
       </ul>
     </div>
@@ -298,7 +296,7 @@ git-into-gsoc start</code></pre>
     <div class="wrap">
       <div class="section-head">
         <h2 id="assist-title" class="pixel">bring your assistant.</h2>
-        <p>The same tools work inside your AI assistant, and a skill teaches it to coach without making things up. <b>It can look things up for you. It still can't write your proposal</b>, and many organizations' AI policies say it shouldn't.</p>
+        <p>The same tools work inside your AI assistant. <b>It can look things up for you. It still can't write your proposal</b>, and many organizations' AI policies say it shouldn't.</p>
       </div>
       <div class="two">
         <div>
@@ -306,7 +304,8 @@ git-into-gsoc start</code></pre>
             <li>Claude Code</li><li>Codex</li><li>Cursor</li><li>VS Code</li><li>Copilot CLI</li><li>Gemini CLI</li><li>Antigravity</li><li>Windsurf</li><li>any MCP client</li>
           </ul>
           <p>After installing, <code>git-into-gsoc setup</code> connects every assistant it finds. Plugins and manual setup are on the <a href="docs/assistants/">assistant page</a>.</p>
-          <p>Or add it to one app with one click (all but the Claude Desktop download need <a href="https://docs.astral.sh/uv/">uv</a>):</p>
+          <details class="oneclick"><summary>Add it to one app with one click</summary>
+          <p>All but the Claude Desktop download need <a href="https://docs.astral.sh/uv/">uv</a>.</p>
 <!-- generated:site-install-links -->
           <ul class="clients" aria-label="Add the server with one click">
             <li><a href="https://cursor.com/install-mcp?name=git-into-gsoc&amp;config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJnaXQtaW50by1nc29jQGxhdGVzdCIsIm1jcCJdfQ%3D%3D" data-out="install/cursor">Cursor</a></li>
@@ -318,6 +317,7 @@ git-into-gsoc start</code></pre>
             <li><a href="https://github.com/anandkaranubc/git-into-gsoc/releases/latest/download/git-into-gsoc.mcpb" data-out="install/claude-desktop-download">Claude Desktop (download)</a></li>
           </ul>
 <!-- /generated:site-install-links -->
+          </details>
         </div>
         <div class="term">
           <div class="term-bar"><span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>terminal</span><button class="copy" type="button" data-copy aria-label="Copy the setup commands"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M0 3H3V1H11V7H8V10H0ZM2 4V9H6V4ZM5 2V3H8V6H9V2Z"/></svg><span>copy</span></button></div>
@@ -336,7 +336,7 @@ and like science. Where do I start?"</span></pre>
   <div class="wrap cols">
     <div>
       <p class="tagline pixel">git in.<span class="cursor" aria-hidden="true"></span></p>
-      <p>git into gsoc is an independent, MIT-licensed project. It is not affiliated with or endorsed by Google. Google Summer of Code and GSoC are trademarks of Google LLC. Verify dates, organizations, and rules on the <a href="https://summerofcode.withgoogle.com">official program site</a> and follow each organization's <a href="https://developers.google.com/open-source/gsoc/resources/ai_guidance">AI policy</a>.</p>
+      <p>git into gsoc is an independent, MIT-licensed project, not affiliated with or endorsed by Google. Google Summer of Code and GSoC are trademarks of Google LLC. Verify dates, organizations, and rules on the <a href="https://summerofcode.withgoogle.com">official program site</a> and follow each organization's <a href="https://developers.google.com/open-source/gsoc/resources/ai_guidance">AI policy</a>.</p>
     </div>
     <ul>
       <li><a href="start/">Four questions</a></li>

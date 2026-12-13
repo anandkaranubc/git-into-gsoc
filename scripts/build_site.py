@@ -311,7 +311,7 @@ FOOT = (
   <div class="wrap cols">
     <div>
       <p class="tagline pixel">git in.<span class="cursor" aria-hidden="true"></span></p>
-      <p>git into gsoc is an independent, MIT-licensed project. It is not affiliated with or endorsed by Google. Google Summer of Code and GSoC are trademarks of Google LLC. Verify dates, organizations, and rules on the <a href="https://summerofcode.withgoogle.com">official program site</a> and follow each organization's <a href="https://developers.google.com/open-source/gsoc/resources/ai_guidance">AI policy</a>.</p>
+      <p>git into gsoc is an independent, MIT-licensed project, not affiliated with or endorsed by Google. Google Summer of Code and GSoC are trademarks of Google LLC. Verify dates, organizations, and rules on the <a href="https://summerofcode.withgoogle.com">official program site</a> and follow each organization's <a href="https://developers.google.com/open-source/gsoc/resources/ai_guidance">AI policy</a>.</p>
     </div>
     <ul>
       <li><a href="SITE/start/">Four questions</a></li>
@@ -443,6 +443,14 @@ def _link(url: str, text: str | None = None, out: str | None = None) -> str:
     return escape(text or url)
 
 
+def _labelled(value: str, label: str, out: str) -> str:
+    """A web address as a link named by its label; anything else (an email address, an IRC
+    channel) as "Label: value", so nothing a visitor needs to copy is hidden."""
+    if value.startswith(("https://", "http://")):
+        return _link(value, label, out)
+    return f"{escape(label)}: {escape(value)}"
+
+
 def _tags(values: list[str], label: str) -> str:
     if not values:
         return ""
@@ -523,6 +531,22 @@ def related_orgs(
 
 # Google stopped indexing the guide pages in November 2026 while each had only 4 to 7
 # links from the rest of the site; on every org page they get about 180 more.
+def description_html(name: str, description: str, keep: int = 320) -> str:
+    """An organization's description; past about two sentences the rest folds away, so a
+    1,000-character description no longer pushes its ideas below the first screen."""
+    if len(description) <= keep:
+        return f"<p>{escape(description)}</p>"
+    ends = [m.end() for m in re.finditer(r"[.!?](?=\s)", description)]
+    cut = next((e for e in ends[1:] if e >= 120), None) if len(ends) > 1 else None
+    if cut is None or cut >= len(description) - 40:
+        return f"<p>{escape(description)}</p>"
+    rest = description[cut:].strip()
+    return (
+        f"<p>{escape(description[:cut])}</p>"
+        f'<details class="more-about"><summary>More about {escape(name)}</summary><p>{escape(rest)}</p></details>'
+    )
+
+
 def next_steps(slug: str) -> str:
     """An organization page's next steps. The first is a video: the moment that shows this
     organization when there is one, otherwise how to check any organization is active."""
@@ -555,19 +579,20 @@ def org_page(
     links = []
     for label, kind, url in (
         ("Website", "website", org.get("website_url")),
-        ("Ideas page", "ideas", org.get("ideas_link")),
+        # The ideas block below already ends with a link to the same page.
+        ("Ideas page", "ideas", None if ideas.get("url") else org.get("ideas_link")),
         ("Contributor guide", "guide", org.get("contributor_guidance_url")),
         ("Source code", "source", org.get("source_code")),
     ):
         if url:
-            links.append(f"<li>{label}: {_link(str(url), out=f'org-link/{kind}')}</li>")
+            links.append(f"<li>{_labelled(str(url), label, f'org-link/{kind}')}</li>")
     for method in org.get("direct_comm_methods") or []:
         kind = str(method.get("name") or "")
         value = str(method.get("value") or "")
         if not value:
             continue
         label = CHANNEL_LABELS.get(kind, kind.capitalize() or "Contact")
-        links.append(f"<li>{escape(label)}: {_link(value, out='org-link/contact')}</li>")
+        links.append(f"<li>{_labelled(value, label, 'org-link/contact')}</li>")
 
     def idea_item(idea: dict[str, Any]) -> str:
         tags = ""
@@ -575,7 +600,8 @@ def org_page(
             tags += f' <span class="tag">{escape(str(idea["s"]))} project</span>'
         if idea.get("d"):
             tags += f' <span class="tag d">{escape(str(idea["d"]))}</span>'
-        return "<li>" + escape(str(idea.get("t") or "Untitled idea")) + tags + "</li>"
+        title = re.sub(r"^(?:Project|Idea)\s*\d+\s*[:.\-]\s*", "", str(idea.get("t") or ""))
+        return "<li>" + escape(title or "Untitled idea") + tags + "</li>"
 
     all_ideas = list(ideas.get("ideas") or [])
     # the first ten, the rest folded: a 38-idea list was a wall of text beside an empty column
@@ -585,13 +611,13 @@ def org_page(
         ideas_block += f'<ol class="ideas">{"".join(idea_item(i) for i in shown)}</ol>'
     if more:
         ideas_block += (
-            f'<details class="more-ideas"><summary>All {len(all_ideas)} ideas</summary>'
+            f'<details class="more-ideas"><summary>{len(more)} more ideas</summary>'
             f'<ol class="ideas" start="11">{"".join(idea_item(i) for i in more)}</ol></details>'
         )
     if ideas.get("url"):
         ideas_block += (
             f"<p>{_link(str(ideas['url']), 'Read the ideas page', 'org-link/ideas')}. "
-            "Ideas are for scope reference; never copy one into a proposal.</p>"
+            "Use ideas to judge scope; never copy one into a proposal.</p>"
         )
     rules = [str(s) for s in ideas.get("ai") or []]
     if rules:
@@ -618,7 +644,7 @@ def org_page(
         )
         gh_block = (
             f"<h2>On GitHub</h2>\n          <p>{count} pushed to in the last year"
-            + (f". Main languages: {lang}" if lang else "")
+            + (f". Main languages, by repository count: {lang}" if lang else "")
             + ".</p>"
         )
     else:
@@ -656,12 +682,15 @@ def org_page(
             )
             + "</p>"
         )
+    # SymPy's tagline is the first sentence of its description, word for word.
+    repeats = description.lower().startswith(tagline.lower().rstrip(".")) if tagline else True
+    lede_html = "" if repeats else f'<p class="lede">{escape(tagline)}</p>'
     html += f"""  <section class="section org" aria-labelledby="org-title">
     <div class="wrap">
       <p class="crumb"><a href="../">All organizations</a> · GSoC {year} · {escape(", ".join(org.get("categories") or []))}</p>
       <h1 id="org-title" class="org-name">{escape(name)}</h1>
-      <p class="lede">{escape(tagline)}</p>
-      <p>{escape(description)}</p>
+      {lede_html}
+      {description_html(name, description)}
       {org_video_card(str(org["slug"]))}
       {_tags(org.get("tech_tags") or [], "Technologies")}
       {_tags(org.get("topic_tags") or [], "Topics")}
@@ -729,7 +758,7 @@ def index_page(
             if small:
                 facts.append(f"{small} small")
         if years:
-            facts.append(f"{len(years)} year{'s' if len(years) != 1 else ''} of history")
+            facts.append(f"{len(years)} year{'s' if len(years) != 1 else ''} in GSoC")
         search = " ".join(
             [
                 str(org["name"]),
@@ -785,7 +814,7 @@ def index_page(
     <div class="wrap">
       <div class="section-head page-head">
         <h1 id="orgs-title" class="pixel">which door is yours?</h1>
-        <p>Every GSoC {year} organization from the <a href="https://summerofcode.withgoogle.com/programs/{year}/organizations">official list</a>. {year + 1} organizations are not announced yet, and {year} participants are the best predictor of who returns.</p>
+        <p>Every GSoC {year} organization from the <a href="https://summerofcode.withgoogle.com/programs/{year}/organizations">official list</a>. Until Google names the {year + 1} organizations, this year's are the best guide to who returns.</p>
       </div>
       <form class="filters" role="search" aria-label="Filter organizations" onsubmit="return false">
         <div class="row">
@@ -1013,7 +1042,7 @@ START_SCRIPT = """<script>
         }
         item.appendChild(head);
         if (org.description) item.appendChild(el("p", "", org.description));
-        if (org.why.length) item.appendChild(el("p", "why", "Why: " + org.why.join("; ")));
+        if (org.why.length) item.appendChild(el("p", "why", org.why.join(" · ")));
         if (org.evidence.length) {
           var details = el("details");
           details.appendChild(el("summary", "", "Evidence"));
@@ -1030,23 +1059,29 @@ START_SCRIPT = """<script>
       result.set_aside.forEach(function (org) {
         out.appendChild(el("p", "fine", "Left out: " + org.name + " says it will not take part this year (" + org.url + ")."));
       });
-      if (result.hours_note) out.appendChild(el("p", "warn", "! " + result.hours_note));
-      out.appendChild(el("h2", "pixel", "your next steps"));
-      var steps = el("ol", "steps");
-      result.next_steps.forEach(function (step) {
-        var item = el("li", "", step.title + " ");
-        item.appendChild(el("code", "", step.command));
-        steps.appendChild(item);
-      });
-      out.appendChild(steps);
+      if (result.hours_note) {
+        // The note ends with its source address; show it as a link, not raw text.
+        var source = /\\s*Source: (https:\\/\\/\\S+)\\s*$/.exec(result.hours_note);
+        var note = el("p", "warn", "! " + (source ? result.hours_note.slice(0, source.index) : result.hours_note) + " ");
+        if (source) {
+          var faq = el("a", "", "(GSoC FAQ)");
+          faq.href = source[1];
+          note.appendChild(faq);
+        }
+        out.appendChild(note);
+      }
       var watch = document.getElementById("start-watch");
       if (watch) out.appendChild(watch.content.cloneNode(true));
+      // One terminal block: the same answers, then each next step as a comment and its command.
       var term = el("div", "term");
       var bar = el("div", "term-bar");
-      bar.appendChild(el("span", "", "the same answers, in your terminal"));
+      bar.appendChild(el("span", "", "keep going in your terminal"));
       term.appendChild(bar);
+      // Not "lines": that name is already the helper that renders each card's reasons.
+      var script = result.commands.slice();
+      result.next_steps.forEach(function (step) { script.push("", "# " + step.title, step.command); });
       var pre = el("pre");
-      pre.appendChild(el("code", "", result.commands.join("\\n")));
+      pre.appendChild(el("code", "", script.join("\\n")));
       term.appendChild(pre);
       var ask = el("pre");
       ask.setAttribute("aria-label", "Or ask your assistant");
@@ -1126,7 +1161,7 @@ def start_page(year: int, generated: str, *, download_mb: int = DOWNLOAD_MB) -> 
     <div class="wrap">
       <div class="section-head page-head">
         <h1 id="start-title" class="pixel">where would you fit?</h1>
-        <p>Four questions, then three organizations that fit you, each with its reasons. Organizations come from the official GSoC {year} list. Your answers never leave this page.</p>
+        <p>Four questions, then three organizations from the official GSoC {year} list, each with its reasons. Your answers never leave this page.</p>
       </div>
       <form id="start-form" class="filters questions" aria-label="Four questions">
         <div class="q" data-q>
@@ -1139,7 +1174,7 @@ def start_page(year: int, generated: str, *, download_mb: int = DOWNLOAD_MB) -> 
         <div class="q" data-q>
           <span class="n" aria-hidden="true">02</span>
           <fieldset>
-            <legend><span class="visually-hidden">2 of 4. </span>What would you enjoy working on? <span class="hint">Pick any, or type your own.</span></legend>
+            <legend><span class="visually-hidden">2 of 4. </span>What would you enjoy working on? <span class="hint">Pick any.</span></legend>
             <div class="chips">{chips}</div>
             <label class="visually-hidden" for="start-interests">Your own words</label>
             <input id="start-interests" name="interests" type="text" placeholder="your own words, comma separated" autocomplete="off" autocapitalize="none">
@@ -1251,6 +1286,14 @@ def plan_page(
         "Proposal Ranking Deadline",
         "Projects Announced to Orgs",
     )
+    announced = next(
+        (
+            _day(m.at)
+            for m in build_timeline(program, official=official)
+            if m.key == "org_announce_public"
+        ),
+        "the date above",
+    )
     marks = [
         m
         for m in build_timeline(program, official=official)
@@ -1272,7 +1315,12 @@ def plan_page(
         else {}
     )
     pattern = ""
-    if earlier and {"org_announce_public", "contributor_proposals_open"} <= set(last):
+    # Last year's dates only help while this year's are estimates.
+    if (
+        not official
+        and earlier
+        and {"org_announce_public", "contributor_proposals_open"} <= set(last)
+    ):
         pattern = (
             f" In {earlier[-1]} the organizations were announced on {last['org_announce_public']} "
             f"and proposals opened on {last['contributor_proposals_open']}."
@@ -1316,14 +1364,14 @@ def plan_page(
     {f'<p class="fine">{escape(spread)}</p>' if spread else ""}
     <h2>What to do before applications open</h2>
     <ol>
-      <li>Learn how the program works: <a href="../docs/guide/01-understand-gsoc/">what GSoC is and who can join</a>. What changed this year: {watch_link("learn", "../", "2027")}</li>
+      <li>Learn how the program works: <a href="../docs/guide/01-understand-gsoc/">what GSoC is and who can join</a>. {watch_link("learn", "../", "2027")}</li>
       <li>Pick two or three organizations. <a href="../start/">Answer four questions in your browser</a> or <a href="../orgs/">browse all {len(orgs)}</a>. {short_link("gsoc-choose-organizations", "../", "2027")}</li>
-      <li>Find a beginner issue nobody has claimed and land one small pull request. <a href="../docs/guide/05-choose-an-issue/">The guide shows how</a>.</li>
+      <li>Land one small pull request on a beginner issue nobody has claimed (<a href="../docs/guide/05-choose-an-issue/">how</a>).</li>
       <li>Read each organization's contributor guide and its AI policy, then say hello in its public channel before you propose anything.</li>
       <li>Start your proposal early. <a href="../docs/guide/07-prepare-a-proposal/">The guide has a checklist</a>.</li>
     </ol>
     <h2>Organizations to look at first</h2>
-    <p>These have taken part the longest, so their ideas, mentors and habits are the easiest to learn from. Google publishes the new list on the date for accepted organizations above.</p>
+    <p>These have taken part the longest, so their ideas, mentors and habits are the easiest to learn from. Google names the {year} organizations on {announced}.</p>
     <ul>{longest}</ul>
   </article>
   </div>

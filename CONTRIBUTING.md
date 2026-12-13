@@ -176,7 +176,7 @@ The site counts page views and a few named clicks with GoatCounter; [docs/privac
 | `video/try`, `video/next`, `video/start` | After a chapter or a video, does anyone try the step it shows, watch the next one, or answer the start page's questions? |
 | `videos/search`, `video/ask`, `videos/none` | Does anyone use the question box on the videos index, open an answer from it, or find nothing (once a visit: a sign of questions no video answers yet)? The words typed are never sent. |
 | `short/guide` | Does a Short's "Try it now" lead anyone to the guide step? |
-| `film/hero`, `film/play`, `film/half`, `film/end`, `film/transcript` | Does the home page film get played (from the hero link or the poster), and is it watched past the middle and to the end? Sent by `site/film.js`, once each per visit. |
+| `film/play`, `film/half`, `film/end`, `film/transcript` | Does the home page film get played, and is it watched past the middle and to the end? Sent by `site/film.js`, once each per visit. |
 
 Add an event only with a question beside it, and never send anything a visitor typed. Local previews are not counted. To keep your own visits out, open https://gitintogsoc.me/#toggle-goatcounter once in each browser. The numbers live in the owner's GoatCounter account.
 
