@@ -186,10 +186,10 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
   background: var(--gig-ink); color: var(--gig-paper);
   /* The window less the header (3.75rem), so the hero ends on the fold: at 86% of the window
      the next section's heading was cut through its letters on 1280 x 800 and 1536 x 864. */
-  min-height: min(calc(var(--svh) - 3.75rem), 52.5rem); display: grid; align-items: start;
-
-  /* top-aligned and close under the header, so the whole first screen, down to the film link, fits a laptop */
-  padding: clamp(1rem, 2.5vw, 2.25rem) 0 clamp(2.5rem, 6vw, 5rem);
+  /* The words stand in the middle of the hall's height, level with the door. Top-aligned they
+     left 200 to 400 px of empty hall under the question box on a tall window. */
+  min-height: min(calc(var(--svh) - 3.75rem), 52.5rem); display: grid; align-items: center;
+  padding: clamp(1.25rem, 3vw, 3rem) 0;
 }
 .hero .scene { position: absolute; inset: 0; z-index: -1; }
 .hero .scene canvas { display: block; image-rendering: pixelated; }
@@ -218,8 +218,9 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
   /* the brand page's hero has no door above its heading, which touched the header */
   .hero:not(:has(.scene)) { padding-top: 1.5rem; }
   /* 260, not 400: on a phone the first question started below the first screen */
-  /* and a share of the window's height below that: on a 568 px tall phone 260 px of door left the heading at the fold */
-  .hero .scene { position: relative; inset: auto; height: clamp(9.25rem, calc(0.26 * var(--svh)), 16.25rem); z-index: 0; margin-bottom: 1rem; }
+  /* and less on a shorter phone, down to the 120 px the door itself needs: at 260 px for
+     everyone the first question was 60 px below the screen of a 667 px tall phone */
+  .hero .scene { position: relative; inset: auto; height: clamp(7.5rem, calc(0.4 * var(--svh) - 9.5rem), 16.25rem); z-index: 0; margin-bottom: 0.5rem; }
   .hero .scene .mark { left: 28%; width: 8.125rem; }
   .hero::after { display: none; }
   .hero .grid { grid-template-columns: minmax(0, 1fr); }
@@ -255,7 +256,15 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 .term-bar .dots { display: inline-flex; gap: 0.3125rem; margin-right: 0.625rem; vertical-align: middle; }
 .term-bar .dots i { width: 0.5rem; height: 0.5rem; background: var(--gig-ink-3); display: block; }
 .term-bar .dots i:first-child { background: var(--gig-open); }
-.term pre { margin: 0; padding: 1.125rem 1.25rem 1.25rem; overflow-x: auto; line-height: 1.6; font-size: 0.95rem; tab-size: 2; scrollbar-color: var(--gig-ink-3) var(--gig-ink); }
+.term pre {
+  margin: 0; padding: 1.125rem 1.25rem 1.25rem; overflow-x: auto; line-height: 1.6; font-size: 0.95rem; tab-size: 2; scrollbar-color: var(--gig-ink-3) var(--gig-ink);
+  /* A lime edge on the right while there is more to scroll to: a phone shows no scrollbar, and a
+     wide table cut at the edge read as broken. The ink cover travels with the text and hides
+     the edge once its end is reached. */
+  background:
+    linear-gradient(to left, var(--gig-ink), var(--gig-ink)) right / 1.25rem 100% no-repeat local,
+    linear-gradient(to left, color-mix(in srgb, var(--gig-open) 45%, transparent), transparent) right / 0.75rem 100% no-repeat scroll;
+}
 .term pre + pre { padding-top: 0; font-size: 0.85rem; }
 /* drawn inside: the terminal clips what leaves it, so the usual ring around a focused block was cut off whole */
 .term pre:focus-visible { outline-offset: -3px; }
@@ -364,7 +373,8 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 .journey .ico { width: 1.75rem; height: 1.75rem; margin-top: 0.25rem; fill: var(--fg); opacity: calc(0.4 + 0.6 * var(--lit)); }
 .journey h3 { grid-column: 3; font-size: 1.15rem; margin: 0.25rem 0; color: color-mix(in srgb, var(--fg) calc(var(--lit) * 100%), var(--fg-2)); }
 .journey p { grid-column: 3; font-size: 0.97rem; color: var(--fg-2); margin: 0 0 0.5rem; }
-.journey .links { grid-column: 3; display: flex; flex-wrap: wrap; gap: 0.375rem 1rem; align-items: baseline; font-size: 0.92rem; }
+/* one under the other in every step: side by side, some steps fitted on one line and others took two */
+.journey .links { grid-column: 3; display: flex; flex-direction: column; align-items: flex-start; gap: 0.375rem; font-size: 0.92rem; }
 .journey .links code { font-size: 0.85rem; color: var(--fg); }
 .journey .run { grid-column: 3; margin-top: 0.625rem; }
 .journey .run summary { cursor: pointer; font-size: 0.9rem; color: var(--accent-text); }
@@ -519,7 +529,7 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 .door:hover::after, .door:focus-visible::after, .door.lit::after { opacity: 1; }
 .door.off { background: var(--line); }
 .door.off:hover { background: var(--fg-2); }
-.wall-note { font-size: 0.9rem; color: var(--fg-2); margin: -0.375rem 0 0; min-height: 1.5em; }
+.wall-note { font-size: 0.9rem; color: var(--fg-2); margin: -0.375rem 0 1.25rem; min-height: 1.5em; }
 .wall-note b { color: var(--fg); }
 /* On a phone the wall was 750 px of doors before the first result: only its categories show,
    as chips. The languages and the categories are one row each, swiped sideways and cut at the
@@ -545,7 +555,7 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
   .explorer .section-head { margin-bottom: 1.5rem; }
   .explorer .filters, .explorer .wall { margin-bottom: 0; }
   .explorer h1.pixel { font-size: clamp(var(--px-2), 3.4vw, var(--px-4)); }
-  .explorer .wall-note { margin-top: 0.75rem; }
+  .explorer .wall-note { margin: 0.75rem 0 0; }
   .explorer .filters .row { grid-template-columns: minmax(0, 1fr); }
   /* each category's name sits above its doors; the three biggest keep a row each and the
      small ones stand three to a row, so the wall is about as tall as the filters beside it */
@@ -611,7 +621,8 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 .org .ideas { padding-left: 1.3em; max-width: var(--measure); }
 .org .ideas li { margin-bottom: 0.4em; }
 .org .tag { display: inline-block; border: 1.5px solid var(--line); border-radius: 999px; padding: 0 0.5rem; font-size: 0.8rem; color: var(--fg-2); margin-left: 0.25rem; }
-.org .tag.d { border-color: transparent; background: var(--bg-2); color: var(--fg); }
+/* difficulty is filled and bold, size is outlined: "medium project" and "medium" looked the same */
+.org .tag.d { border-color: transparent; background: var(--bg-2); color: var(--fg); font-weight: 600; }
 .org .more-ideas summary { cursor: pointer; margin: 0.25rem 0 0.75rem; color: var(--accent-text); }
 .org .links { padding-left: 0; list-style: none; margin: 0 0 1.25rem; display: grid; gap: 0.375rem; overflow-wrap: anywhere; }
 .org .term { max-width: none; }
@@ -1175,7 +1186,7 @@ html:not(.js) .chapters .share, html:not(.js) .code .copy { display: none; }
   /* a summary keeps its triangle: as an inline block it was a line of grey text, not something to open */
   .more-ideas summary, .transcript summary, .said summary, .journey .run summary, .doc > details > summary { padding-block: 0.5rem; }
   .lesson { padding-block: 0.5rem; }
-  .journey .links { gap: 0 1rem; }
+  .journey .links { gap: 0; }
   /* a category's name keeps its row height; the area a finger can land on grows around it */
   .lane .cat { position: relative; }
   .lane .cat::after { content: ""; position: absolute; inset: -0.5rem 0; }
