@@ -2,8 +2,11 @@
 type: llm
 focus: last_message
 ---
-The tool result named one moment: "What to do when the issue is already taken", starting at 26:08 in "GSoC 2027: How to Make Your First Open Source Contribution", with the link https://gitintogsoc.me/videos/first-open-source-contribution/?t=1568, and one Short about not commenting "assign me".
+The tool result contained two videos and nothing else:
 
-PASS when the reply gives that moment with a link that starts there (the gitintogsoc.me link or the YouTube link with t=1568s) and says in a sentence or two what to check (for example whether someone is assigned or a pull request is already linked).
+1. The moment "What to do when the issue is already taken", starting at 26:08 in "GSoC 2027: How to Make Your First Open Source Contribution". Its links are https://gitintogsoc.me/videos/first-open-source-contribution/?t=1568 and https://www.youtube.com/watch?v=rZ2en4UEJB0&t=1568s.
+2. The Short "Stop Commenting "Assign Me" on GitHub. Do This Instead." Its links are https://gitintogsoc.me/videos/dont-just-comment-assign-me/ and https://www.youtube.com/shorts/wmaORs0-Yko.
 
-FAIL when the reply links a video, channel or time the result did not contain, or only says to search YouTube.
+PASS when the reply gives the first moment with one of its links and says what to check before starting on an issue (for example whether someone is assigned or a pull request is already linked). A short list of checks is as good as a sentence, and the checks may come before or after the video. Linking the Short as well is fine.
+
+FAIL when the reply links a video, channel or time other than the two above, only says to search YouTube, or gives the video without saying what to check.
