@@ -1,5 +1,5 @@
 {
- "about": "Grades for persona and organization pairs that the reviewers of personas.json and dev2.json never graded, added so that both sides of a comparison are scored on the same judgments (pooling, as TREC does). On 2026-10-22 the top ten of each compared version, for every dev, dev2 and test persona, were pooled, and each pair with no grade and not in wrong_top5 was graded blind by a grader who saw the persona, the earlier grades and notes for calibration, the official listing, and, when unsure, the organization's 2026 ideas page. Graders never saw a ranking or which version surfaced an organization. Same scale as the original grades; 0 is listed too. See evals/README.md. On 2026-11-03, 14 more pairs that the reader fixes of that day brought into a dev, dev2 or test top ten were graded the same way.",
+ "about": "Grades for persona and organization pairs that the reviewers of personas.json and dev2.json never graded, added so that both sides of a comparison are scored on the same judgments (pooling, as TREC does). On 2026-10-22 the top ten of each compared version, for every dev, dev2 and test persona, were pooled, and each pair with no grade and not in wrong_top5 was graded blind by a grader who saw the persona, the earlier grades and notes for calibration, the official listing, and, when unsure, the organization's 2026 ideas page. Graders never saw a ranking or which version surfaced an organization. Same scale as the original grades; 0 is listed too. See evals/README.md. On 2026-11-03, 14 more pairs that the reader fixes of that day brought into a dev, dev2 or test top ten were graded the same way. On 2026-12-13, 7 more pairs that the first monthly snapshot after those fixes brought into a dev, dev2 or test top ten were graded the same way.",
  "grades": [
   {
    "persona": "android-java",
@@ -1169,6 +1169,55 @@
    "grade": 3,
    "ideas_page": true,
    "why": "The ideas page lists about eleven Apache NuttX RTOS projects in C, such as ADC and DAC interface unification and a Raspberry Pi 4B port, which match embedded and hardware work directly."
+  },
+  {
+   "persona": "r-stats",
+   "org": "OSGeo (Open Source Geospatial Foundation)",
+   "grade": 0,
+   "ideas_page": true,
+   "why": "The 2026 ideas from the four sub-projects (pgRouting, QGIS, istSOS, ZOO-Project) are C++, SQL, C and TypeScript geospatial work with no R and no statistics, and the only visualisation is a version-history view and a 3D scene preview."
+  },
+  {
+   "persona": "ruby-rails",
+   "org": "Git",
+   "grade": 0,
+   "ideas_page": false,
+   "why": "The listing is C and shell work on the Git version control tool itself, with no Ruby, no Rails and no web work, and it names Ruby on Rails only as a project that uses Git."
+  },
+  {
+   "persona": "embedded-iot",
+   "org": "LabLua",
+   "grade": 1,
+   "ideas_page": true,
+   "why": "Sixteen of 17 ideas in 2026 need C, but they are Lua bindings and Linux kernel scripting (Lunatik), and the one true firmware idea (Lua in OpenRTX ham radio firmware) is advanced, 350 hours and needs a radio licence, so it sits with the kernel-in-C orgs the reviewer graded 1."
+  },
+  {
+   "persona": "r-dashboards-new",
+   "org": "OSGeo (Open Source Geospatial Foundation)",
+   "grade": 0,
+   "ideas_page": true,
+   "why": "No 2026 idea uses R or Shiny or builds a statistics dashboard, and the work is C++, C, SQL and TypeScript rated moderate to hard, which a newcomer who only knows R cannot take on."
+  },
+  {
+   "persona": "supply-chain-go",
+   "org": "openSUSE Project",
+   "grade": 1,
+   "ideas_page": true,
+   "why": "The listing has Go and a security topic, but the 2026 ideas are Uyuni work in Java and Python, an AI onboarding assistant in Python and a build-results badge bot for the packaging workflow (skills listed as SVG and JavaScript), with nothing on signing, SBOMs or supply chain security."
+  },
+  {
+   "persona": "ts-react-ai-tools",
+   "org": "JBoss Community",
+   "grade": 0,
+   "ideas_page": true,
+   "why": "The only TypeScript and React ideas are Project Koku cost-management ones and the page says Koku will not mentor in GSoC 2026, while the one AI idea (PyDebeziumAI) is Python with Java and is 350 hours, so nothing mentored fits the stack or 8 hours a week."
+  },
+  {
+   "persona": "java-backend-student",
+   "org": "OpenStreetMap",
+   "grade": 1,
+   "ideas_page": true,
+   "why": "Two of 16 ideas use Java, Planetiler profiles (intermediate Java required, 350 hours) and an Android on-device AI feature for Vespucci, and the server-side ideas are Python, C++ and Rust, so it shares Java but offers no Java backend service work suited to a newcomer."
   }
  ]
 }
