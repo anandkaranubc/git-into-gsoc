@@ -1962,3 +1962,23 @@ def test_a_bold_title_keeps_its_underscore_and_only_a_statement_sets_a_field() -
         ("Fix the a*b parser", "small", None),
         ("Tidy the docs", "medium", None),
     ]
+
+
+def test_haskell_page_between_seasons_holds_no_ideas() -> None:
+    # Haskell.org emptied its page for 2027 and kept "send a pull request (example
+    # submission)", a link to a commit. The address holds "summer", so it was followed,
+    # and the snapshot of 2026-12-07 listed "0 commit comments" as an idea. With the
+    # commit skipped, the page's two parts were read as its ideas instead.
+    repo = "https://github.com/haskell-org/summer-of-haskell"
+    page = (
+        "# GSoC 2027 Ideas\n\n## For project maintainers\n\n"
+        f"Send a pull request to [our repository]({repo}) "
+        f"([example submission]({repo}/commit/63f360e)).\n\n"
+        "Projects should be concrete and small enough to finish in a summer.\n\n"
+        "## For students/contributors\n\nYou can apply for up to two ideas.\n"
+    )
+    doc = extract_ideas(markdown_to_lines(page), source_url="https://summer.haskell.org/ideas.html")
+    assert (doc.layout, doc.ideas, doc.fallback_ideas) == ("unstructured", [], [])
+    # Under any other heading the repository is still a page to open, the commit never.
+    doc = extract_ideas(markdown_to_lines(page.replace("For project", "Our")), source_url="u")
+    assert [p["url"] for p in doc.sub_pages] == [repo]
