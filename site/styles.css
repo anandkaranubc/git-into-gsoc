@@ -763,9 +763,11 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 .doc li code, .doc td code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius: 0.25rem; }
 .doc pre { background: var(--bg-2); padding: 0.875rem 1rem; border-radius: var(--gig-radius); overflow-x: auto; }
 .doc table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 1em 0; }
-/* A long address or command in a cell breaks where it must. Unbreakable, a five-column table
-   needed 1296 px and cut its last column off on every screen. Ordinary words still break only at spaces. */
-.doc td a, .doc td code { overflow-wrap: anywhere; }
+/* In a table of four or more columns a long address or command breaks where it must.
+   Unbreakable, the research page's five-column table needed 1296 px and cut its last column
+   off on every screen. Narrower tables keep whole words: there the same rule split
+   "organizations" before its last letter. */
+.doc table:has(th:nth-child(4)) :is(td a, td code) { overflow-wrap: anywhere; }
 .doc th, .doc td { border: 1px solid var(--line); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
 /* On a phone a table of three or more columns gave each about 110 px: two words to a line, and
    one row of the command reference was 1045 px tall. There each row is a block: its first cell
