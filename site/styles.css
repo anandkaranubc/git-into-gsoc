@@ -627,10 +627,13 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
   .org-side { grid-area: side; }
   .org-side > h2:first-child { margin-top: 0; }
 }
-/* only with a list of ideas to fill the middle: without one the centre of the screen was blank paper */
+/* the list of ideas fills the middle: without one the centre of the screen was blank paper */
 @media (min-width: 100em) {
   .org-grid:has(.ideas) { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 1fr; grid-template-areas: "head ideas side" "facts ideas side"; }
   .org-grid:has(.ideas) .org-ideas > h2:first-child { margin-top: 0; }
+  /* without a list, the history and the similar organizations take the middle instead */
+  .org-grid:not(:has(.ideas)) { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 1fr; grid-template-areas: "head facts side" "ideas facts side"; }
+  .org-grid:not(:has(.ideas)) .org-facts > h2:first-child { margin-top: 0; }
 }
 .org .ideas { padding-left: 1.3em; max-width: var(--measure); }
 .org .ideas li { margin-bottom: 0.4em; }
