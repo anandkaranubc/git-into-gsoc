@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from git_into_gsoc.coach import quoted
 from git_into_gsoc.errors import GigError, InputError
 from git_into_gsoc.progress.store import not_saved_note
 from git_into_gsoc.validation import split_csv
@@ -245,11 +246,11 @@ def next_steps_after_start(
         return [
             {
                 "title": f"Read {name} closely: ideas page, chat channels, past projects",
-                "command": f'git-into-gsoc org "{name}"',
+                "command": f"git-into-gsoc org {quoted(name)}",
             },
             {
                 "title": "See which of its repositories mentors work in and welcome newcomers",
-                "command": f'git-into-gsoc repos "{name}"',
+                "command": f"git-into-gsoc repos {quoted(name)}",
             },
             ask,
         ]
@@ -258,11 +259,11 @@ def next_steps_after_start(
         return [
             {
                 "title": f"Read {name} closely: ideas page, chat channels, past projects",
-                "command": f'git-into-gsoc org "{name}"',
+                "command": f"git-into-gsoc org {quoted(name)}",
             },
             {
                 "title": "Shortlist it if it fits, so the tool can follow it for you",
-                "command": f'git-into-gsoc org "{name}" --shortlist',
+                "command": f"git-into-gsoc org {quoted(name)} --shortlist",
             },
             ask,
         ]

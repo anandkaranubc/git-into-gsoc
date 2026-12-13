@@ -1,0 +1,2112 @@
+{
+  "channel": {
+    "name": "Karan Anand",
+    "url": "https://www.youtube.com/@KaranAnand",
+    "id": "UCKg3zg179hxkJbQSJiXxWaA"
+  },
+  "start_here": [
+    "gsoc-2027-changes",
+    "choose-gsoc-organization",
+    "first-open-source-contribution",
+    "how-gsoc-selection-works"
+  ],
+  "placements": {
+    "learn": [
+      {
+        "video": "gsoc-2027-changes",
+        "at": "0:00"
+      },
+      {
+        "video": "gsoc-rejection-to-mentor",
+        "at": "2:40"
+      }
+    ],
+    "discover": [
+      {
+        "video": "choose-gsoc-organization",
+        "at": "3:44"
+      },
+      {
+        "video": "gsoc-rejection-to-mentor",
+        "at": "4:19"
+      }
+    ],
+    "evaluate": [
+      {
+        "video": "choose-gsoc-organization",
+        "at": "7:46"
+      }
+    ],
+    "orient": [
+      {
+        "video": "first-open-source-contribution",
+        "at": "16:45"
+      }
+    ],
+    "community": [
+      {
+        "video": "gsoc-2027-changes",
+        "at": "1:43"
+      },
+      {
+        "video": "gsoc-rejection-to-mentor",
+        "at": "12:26"
+      }
+    ],
+    "find_issues": [
+      {
+        "video": "first-open-source-contribution",
+        "at": "24:06"
+      }
+    ],
+    "contribute": [
+      {
+        "video": "first-open-source-contribution",
+        "at": "0:00"
+      },
+      {
+        "video": "gsoc-rejection-to-mentor",
+        "at": "10:21"
+      }
+    ],
+    "iterate": [
+      {
+        "video": "gsoc-rejection-to-mentor",
+        "at": "15:10"
+      },
+      {
+        "video": "first-open-source-contribution",
+        "at": "42:47"
+      }
+    ],
+    "proposal": [
+      {
+        "video": "how-gsoc-selection-works",
+        "at": "9:57"
+      },
+      {
+        "video": "gsoc-rejection-to-mentor",
+        "at": "20:46"
+      }
+    ],
+    "track": [
+      {
+        "video": "how-gsoc-selection-works",
+        "at": "17:41"
+      }
+    ],
+    "org_page": [
+      {
+        "video": "choose-gsoc-organization",
+        "at": "7:46"
+      }
+    ],
+    "start_results": [
+      {
+        "video": "choose-gsoc-organization",
+        "at": "12:52"
+      }
+    ],
+    "issue_available": [
+      {
+        "video": "first-open-source-contribution",
+        "at": "26:08"
+      }
+    ],
+    "plan": [
+      {
+        "video": "gsoc-2027-changes",
+        "at": "5:00"
+      },
+      {
+        "video": "gsoc-rejection-to-mentor",
+        "at": "2:40"
+      }
+    ],
+    "ai_policy": [
+      {
+        "video": "gsoc-2027-changes",
+        "at": "1:05"
+      },
+      {
+        "video": "first-open-source-contribution",
+        "at": "34:46"
+      }
+    ]
+  },
+  "orgs": {
+    "mdanalysis": {
+      "video": "first-open-source-contribution",
+      "at": "0:00",
+      "label": "Watch a first contribution to MDAnalysis, from fork to pull request"
+    },
+    "stdlib": {
+      "video": "gsoc-rejection-to-mentor",
+      "at": "8:41",
+      "label": "How one contributor found stdlib, then mentored there"
+    },
+    "gemini-cli": {
+      "video": "choose-gsoc-organization",
+      "at": "7:46",
+      "label": "Watch a live check of whether Gemini CLI is active"
+    }
+  },
+  "videos": [
+    {
+      "slug": "gsoc-2027-changes",
+      "id": "Xzxb7LWCkWM",
+      "kind": "update",
+      "title": "GSoC 2027 Is Here! Important Changes You Must Know",
+      "label": "What changed for GSoC 2027",
+      "description": "What changed for GSoC 2027: two proposals instead of three, required AI policies, contacting communities first, interviews, and the official dates.",
+      "summary": [
+        "I go through Google's GSoC 2027 announcement: why Google made changes, the new limit of two proposals, the AI usage policy every organization must publish, and why Google wants you in the community before you open pull requests.",
+        "I also cover shorter project ideas, interviews, the focus on security and AI/ML, the official dates, and what to do now."
+      ],
+      "outcome": "After this, you know what changed in GSoC 2027 and what to do before March.",
+      "for": "Anyone thinking about GSoC 2027, right after the announcement and before organizations are announced in February.",
+      "published": "2026-12-09T20:45:19-08:00",
+      "seconds": 447,
+      "thumbnail": "gsoc-2027-changes.webp",
+      "transcript": "transcripts/gsoc-2027-changes.md",
+      "notes": "notes/gsoc-2027-changes.md",
+      "phases": [
+        "learn",
+        "community"
+      ],
+      "chapters": [
+        {
+          "at": "0:00",
+          "title": "GSoC 2027 is officially here!",
+          "phase": "learn",
+          "answers": [
+            "is gsoc 2027 happening"
+          ]
+        },
+        {
+          "at": "0:17",
+          "title": "Why Google is making these changes",
+          "phase": "learn",
+          "answers": [
+            "why did google change gsoc for 2027"
+          ]
+        },
+        {
+          "at": "0:38",
+          "title": "New proposal limit: 3 to 2",
+          "phase": "proposal",
+          "answers": [
+            "how many proposals can i submit in gsoc 2027",
+            "did the gsoc proposal limit change"
+          ]
+        },
+        {
+          "at": "1:05",
+          "title": "Mandatory AI policies",
+          "phase": "learn",
+          "answers": [
+            "can i use ai for gsoc 2027",
+            "do gsoc organizations need an ai policy"
+          ]
+        },
+        {
+          "at": "1:43",
+          "title": "Contact organizations before opening PRs",
+          "phase": "community",
+          "answers": [
+            "should i talk to the community before opening a pr",
+            "how do i start with a gsoc organization"
+          ]
+        },
+        {
+          "at": "2:10",
+          "title": "Shorter project idea descriptions",
+          "phase": "proposal",
+          "answers": [
+            "why are gsoc 2027 project ideas shorter",
+            "how do i get more context on a gsoc project idea"
+          ]
+        },
+        {
+          "at": "3:13",
+          "title": "Interviews and prerequisites",
+          "phase": "proposal",
+          "answers": [
+            "are there interviews in gsoc 2027",
+            "will gsoc mentors contact me"
+          ]
+        },
+        {
+          "at": "3:42",
+          "title": "Why community involvement matters",
+          "phase": "community",
+          "answers": [
+            "does community involvement matter in gsoc"
+          ]
+        },
+        {
+          "at": "4:07",
+          "title": "New GSoC organizations",
+          "phase": "discover",
+          "answers": [
+            "how many new organizations will join gsoc 2027"
+          ]
+        },
+        {
+          "at": "4:21",
+          "title": "Focus on Security and AI/ML",
+          "phase": "discover",
+          "answers": [
+            "does gsoc 2027 favor ai or security organizations",
+            "should i switch to an ai/ml org for better chances"
+          ],
+          "try": {
+            "href": "start/",
+            "text": "Find organizations that match your interests"
+          }
+        },
+        {
+          "at": "5:00",
+          "title": "Official GSoC 2027 timeline",
+          "phase": "learn",
+          "answers": [
+            "when is the gsoc 2027 application period",
+            "when are gsoc 2027 organizations announced",
+            "when are gsoc 2027 results announced"
+          ],
+          "try": {
+            "href": "gsoc-2027/",
+            "text": "See the GSoC 2027 dates and plan"
+          }
+        },
+        {
+          "at": "5:55",
+          "title": "Google's contributor information sessions",
+          "phase": "learn",
+          "answers": [
+            "are there official gsoc information sessions",
+            "how do i join a gsoc 2027 info session"
+          ]
+        },
+        {
+          "at": "6:18",
+          "title": "What you should do right now",
+          "phase": "discover",
+          "answers": [
+            "how do i start preparing for gsoc 2027",
+            "what should i do if i already made my first contribution"
+          ],
+          "try": {
+            "href": "orgs/",
+            "text": "Browse every organization"
+          }
+        },
+        {
+          "at": "6:50",
+          "title": "GSoC preparation resources and what's next",
+          "phase": "learn",
+          "answers": [
+            "where can i learn more about preparing for gsoc"
+          ]
+        }
+      ],
+      "expires": {
+        "on": "2027-11-10",
+        "note": "This is about GSoC 2027, which has ended. Rules and dates change each year, so check Google's current program pages.",
+        "href": "https://summerofcode.withgoogle.com/rules"
+      }
+    },
+    {
+      "slug": "choose-gsoc-organization",
+      "id": "ZREFUdF4qVU",
+      "kind": "walkthrough",
+      "title": "How to Choose the Right GSoC 2027 Organization (Step by Step)",
+      "label": "How to choose your organization",
+      "description": "Six steps to choose a GSoC organization: pick an area, use the official list, check the repo is alive, shortlist three, try all three, go deep on one.",
+      "summary": [
+        "Google Summer of Code has a long list of organizations, and you have to pick one. I start with what not to do, then walk through the six steps I'd use for GSoC 2027: pick your area, start from the official list, check whether a project is alive, shortlist three, contribute to all three for a week or two, then go all in on one.",
+        "At the end I run the same search with git-into-gsoc, the free tool I built, inside Claude Code."
+      ],
+      "outcome": "After this, you can check if a project is alive and narrow three orgs down to one.",
+      "for": "Anyone preparing for GSoC 2027 who has not picked an organization yet, best watched before the 2027 organization list comes out.",
+      "published": "2026-11-29T05:00:36-08:00",
+      "seconds": 1321,
+      "thumbnail": "choose-gsoc-organization.webp",
+      "transcript": "transcripts/choose-gsoc-organization.md",
+      "notes": "notes/choose-gsoc-organization.md",
+      "phases": [
+        "discover",
+        "evaluate"
+      ],
+      "chapters": [
+        {
+          "at": "0:00",
+          "title": "Don't game the system",
+          "phase": "discover",
+          "answers": [
+            "Should I pick an organization that is new to GSoC?",
+            "Is it easier to get into GSoC with a first-time organization?"
+          ]
+        },
+        {
+          "at": "0:46",
+          "title": "Intro",
+          "phase": "discover",
+          "answers": [
+            "What factors matter when choosing a GSoC organization?"
+          ]
+        },
+        {
+          "at": "1:08",
+          "title": "Why the right organization matters",
+          "phase": "community",
+          "answers": [
+            "Why does choosing the right GSoC organization matter?",
+            "Is any GSoC organization better than the others?"
+          ]
+        },
+        {
+          "at": "3:44",
+          "title": "Step 1: Pick your area, not your language",
+          "phase": "discover",
+          "answers": [
+            "Should I choose a GSoC organization by programming language?",
+            "How do I find out what area of open source I like?"
+          ],
+          "try": {
+            "href": "start/",
+            "text": "Answer four questions about what you like"
+          }
+        },
+        {
+          "at": "5:19",
+          "title": "Step 2: Start from the official list",
+          "phase": "discover",
+          "answers": [
+            "Where can I find GSoC organizations before the 2027 list is out?",
+            "How do I guess which organizations will be in GSoC 2027?"
+          ],
+          "try": {
+            "href": "orgs/",
+            "text": "Browse every organization"
+          },
+          "expires": {
+            "on": "2027-02-18",
+            "note": "Recorded before Google published the GSoC 2027 organizations on 18 February 2027. The new list is on the organizations page.",
+            "href": "orgs/"
+          }
+        },
+        {
+          "at": "7:46",
+          "title": "Step 3: Check if the project is alive",
+          "phase": "evaluate",
+          "answers": [
+            "How do I check if an open-source repository is active?",
+            "What should I look at in a GSoC organization's repository?"
+          ],
+          "try": {
+            "href": "docs/guide/05-choose-an-issue/",
+            "text": "Check if a repository is active"
+          }
+        },
+        {
+          "at": "12:06",
+          "title": "Step 4: Shortlist three",
+          "phase": "evaluate",
+          "answers": [
+            "How many GSoC organizations should I shortlist?"
+          ],
+          "try": {
+            "href": "docs/guide/04-find-organizations/#make-a-small-shortlist",
+            "text": "Make a small shortlist"
+          }
+        },
+        {
+          "at": "12:52",
+          "title": "Step 5: The vibe-matching phase",
+          "phase": "evaluate",
+          "answers": [
+            "How do I choose between my top three GSoC organizations?",
+            "Should I contribute to more than one organization at first?"
+          ],
+          "try": {
+            "href": "docs/guide/06-first-contribution/",
+            "text": "Make your first contribution"
+          }
+        },
+        {
+          "at": "14:07",
+          "title": "Step 6: Go all in and own a niche",
+          "phase": "iterate",
+          "answers": [
+            "What do I do after choosing my GSoC organization?",
+            "How do I stand out in a GSoC organization?"
+          ]
+        },
+        {
+          "at": "15:37",
+          "title": "The faster way: Git into GSoC",
+          "phase": "discover",
+          "answers": [
+            "Can an AI assistant help me find a GSoC organization?"
+          ],
+          "try": {
+            "href": "docs/guide/03-connect-your-ai-assistant/",
+            "text": "Add it to your AI assistant"
+          }
+        },
+        {
+          "at": "17:14",
+          "title": "Demo: three prompts in Claude Code",
+          "phase": "discover",
+          "answers": [
+            "What prompts can I use to find GSoC organizations with Claude Code?",
+            "How do I compare GSoC organizations side by side?"
+          ],
+          "try": {
+            "href": "docs/cli/",
+            "text": "See every command"
+          }
+        },
+        {
+          "at": "21:09",
+          "title": "Feedback, next video, good luck",
+          "phase": "discover",
+          "answers": [
+            "Where can I give feedback on git-into-gsoc?"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "first-open-source-contribution",
+      "id": "rZ2en4UEJB0",
+      "kind": "walkthrough",
+      "title": "GSoC 2027: How to Make Your First Open Source Contribution",
+      "label": "A first contribution, start to finish",
+      "description": "Follow a real first contribution to MDAnalysis: read the rules, fork and clone, find a free issue, change three test lines, run tests and open a PR.",
+      "summary": [
+        "I pick MDAnalysis, a Python project I had never worked on, and go from its GitHub page to an open pull request (PR). I read the contributing guide and AI policy, fork and clone the code, set it up, and run the tests before changing anything.",
+        "My first issue was already taken, so I show how I found another, changed three lines of test code, explained a tolerance choice to reviewers, and disclosed how I used Claude."
+      ],
+      "outcome": "After this, you can take an unfamiliar repository to your first open pull request.",
+      "for": "Anyone who has shortlisted a few GSoC organizations and is ready to make a first contribution, well before proposals are due.",
+      "published": "2026-12-05T21:30:03-08:00",
+      "seconds": 2900,
+      "thumbnail": "first-open-source-contribution.webp",
+      "transcript": "transcripts/first-open-source-contribution.md",
+      "notes": "notes/first-open-source-contribution.md",
+      "phases": [
+        "contribute",
+        "orient"
+      ],
+      "chapters": [
+        {
+          "at": "0:00",
+          "title": "My first contribution to an unfamiliar project",
+          "phase": "discover",
+          "answers": [
+            "how do i make my first open source contribution for gsoc",
+            "how do i choose an area to contribute to in open source"
+          ],
+          "try": {
+            "href": "start/",
+            "text": "Find three organizations that fit you"
+          }
+        },
+        {
+          "at": "3:03",
+          "title": "Understand the project and check its activity",
+          "phase": "evaluate",
+          "answers": [
+            "how many gsoc organizations should i contribute to",
+            "how do i understand what an open source project does",
+            "what should i check before contributing to a repository"
+          ],
+          "try": {
+            "href": "orgs/",
+            "text": "Browse every organization"
+          }
+        },
+        {
+          "at": "7:36",
+          "title": "GSoC 2027 FAQ and early contributions",
+          "phase": "community",
+          "answers": [
+            "where do i ask an open source project questions",
+            "should i join an organization's discord before contributing",
+            "how do i install and try a library before contributing"
+          ]
+        },
+        {
+          "at": "11:50",
+          "title": "Read the contributing guide and AI policy",
+          "phase": "orient",
+          "answers": [
+            "where do i find a project's contributing guide",
+            "how do i check an organization's ai policy",
+            "what is a good first contribution to a new repository"
+          ],
+          "try": {
+            "href": "docs/guide/06-first-contribution/",
+            "text": "Read the first-contribution guide"
+          }
+        },
+        {
+          "at": "16:45",
+          "title": "Fork, clone and set up the project",
+          "phase": "orient",
+          "answers": [
+            "why do i need to fork a repository instead of cloning it",
+            "what is the difference between origin and upstream",
+            "how do i set up a project locally to contribute",
+            "do i need to know git for gsoc"
+          ]
+        },
+        {
+          "at": "23:41",
+          "title": "Run the tests before changing anything",
+          "phase": "orient",
+          "answers": [
+            "should i run the tests before making changes"
+          ]
+        },
+        {
+          "at": "24:06",
+          "title": "Find a good first issue",
+          "phase": "find_issues",
+          "answers": [
+            "how do i find good first issues on github",
+            "how do i know if an issue is legit",
+            "should i pick an issue with a lot of discussion"
+          ],
+          "try": {
+            "href": "docs/guide/05-choose-an-issue/",
+            "text": "Learn how to choose an issue"
+          }
+        },
+        {
+          "at": "26:08",
+          "title": "What to do when the issue is already taken",
+          "phase": "find_issues",
+          "answers": [
+            "what do i do if someone already opened a pr for my issue",
+            "should i ask maintainers to assign me an issue",
+            "how do i know if a project assigns issues"
+          ]
+        },
+        {
+          "at": "32:42",
+          "title": "Pick a new issue and make a three-line change",
+          "phase": "contribute",
+          "answers": [
+            "how small can a first open source contribution be",
+            "how do i replace assert_almost_equal in tests"
+          ]
+        },
+        {
+          "at": "34:46",
+          "title": "How I used Claude for guidance",
+          "phase": "contribute",
+          "answers": [
+            "can i use ai for my first open source contribution",
+            "how do i use ai without having it write my code"
+          ]
+        },
+        {
+          "at": "35:52",
+          "title": "Understand the tolerance and test your changes",
+          "phase": "contribute",
+          "answers": [
+            "why does pytest approx use 1.5e-3 instead of 1e-3",
+            "how do i check my change follows the project's conventions"
+          ]
+        },
+        {
+          "at": "38:35",
+          "title": "Open a pull request: AUTHORS, commit and push",
+          "phase": "contribute",
+          "answers": [
+            "how do i open my first pull request",
+            "how do i write a commit message for an open source project",
+            "should i add my name to the authors file"
+          ],
+          "try": {
+            "href": "docs/guide/06-first-contribution/",
+            "text": "Check your PR steps in the guide"
+          }
+        },
+        {
+          "at": "41:50",
+          "title": "Write the PR description and disclose AI use",
+          "phase": "contribute",
+          "answers": [
+            "how do i write a pull request description",
+            "how do i disclose ai use in a pull request"
+          ]
+        },
+        {
+          "at": "42:47",
+          "title": "What happens after you submit a PR",
+          "phase": "iterate",
+          "answers": [
+            "what do i do if ci checks fail on my pr",
+            "how long should i wait for a pr review",
+            "when should i tag a maintainer on my pull request"
+          ]
+        },
+        {
+          "at": "45:14",
+          "title": "Explain your reasoning to reviewers",
+          "phase": "iterate",
+          "answers": [
+            "how do i explain a change to reviewers"
+          ]
+        },
+        {
+          "at": "47:05",
+          "title": "What to do after your first PR",
+          "phase": "iterate",
+          "answers": [
+            "what should i do after my first pull request",
+            "how do i stand out in a gsoc organization"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "how-gsoc-selection-works",
+      "id": "IVvRslNgmsY",
+      "kind": "explainer",
+      "title": "GSoC 2027: How Selection Actually Works (A GSoC Mentor Explains)",
+      "label": "How GSoC selection works",
+      "description": "Who picks GSoC contributors: how organizations get accepted, how mentors filter and rank proposals, and how Google's slots decide who gets funded.",
+      "summary": [
+        "I walk through GSoC selection from both sides: who the four groups of people are, how organizations apply and get accepted, what goes into a proposal, and how mentors and organization admins filter and rank applications.",
+        "Then I use a made-up example to show how Google's slot count decides who is funded, and answer common questions about pull requests, past contributions and rejection."
+      ],
+      "outcome": "After this, you know who decides your GSoC result and what each step looks for.",
+      "for": "Anyone planning to apply to GSoC 2027, ideally before the contributor application period opens in March.",
+      "published": "2026-12-12T06:30:13-08:00",
+      "seconds": 1122,
+      "thumbnail": "how-gsoc-selection-works.webp",
+      "transcript": "transcripts/how-gsoc-selection-works.md",
+      "notes": "notes/how-gsoc-selection-works.md",
+      "phases": [
+        "proposal",
+        "learn"
+      ],
+      "chapters": [
+        {
+          "at": "0:00",
+          "title": "How GSoC selection actually works",
+          "phase": "learn",
+          "answers": [
+            "how does gsoc selection work"
+          ]
+        },
+        {
+          "at": "0:12",
+          "title": "Who makes the decisions in GSoC?",
+          "phase": "learn",
+          "answers": [
+            "who decides who gets into gsoc",
+            "what does a gsoc org admin do",
+            "what is the role of a gsoc mentor"
+          ],
+          "try": {
+            "href": "docs/guide/01-understand-gsoc/",
+            "text": "Read how GSoC works"
+          }
+        },
+        {
+          "at": "2:12",
+          "title": "How organizations apply to GSoC",
+          "phase": "learn",
+          "answers": [
+            "how do organizations apply to gsoc",
+            "what is in a gsoc project idea"
+          ]
+        },
+        {
+          "at": "3:17",
+          "title": "GSoC project sizes explained (90, 175 and 350 hours)",
+          "phase": "learn",
+          "answers": [
+            "what are the gsoc project sizes",
+            "how many hours per week is a large gsoc project",
+            "should i pick a small, medium or large gsoc project"
+          ]
+        },
+        {
+          "at": "4:21",
+          "title": "How Google selects organizations",
+          "phase": "learn",
+          "answers": [
+            "how does google select gsoc organizations",
+            "are past gsoc organizations selected again automatically",
+            "how many new organizations join gsoc 2027"
+          ],
+          "try": {
+            "href": "orgs/",
+            "text": "Browse every organization"
+          }
+        },
+        {
+          "at": "7:07",
+          "title": "Connecting with organizations and mentors",
+          "phase": "community",
+          "answers": [
+            "what happens in the gsoc project discussion period",
+            "when should i contact gsoc mentors"
+          ],
+          "try": {
+            "href": "start/",
+            "text": "Find three organizations that fit you"
+          }
+        },
+        {
+          "at": "7:40",
+          "title": "What goes into a GSoC proposal?",
+          "phase": "proposal",
+          "answers": [
+            "what should a gsoc proposal include",
+            "do i mention exams in my gsoc proposal",
+            "how do i write a good gsoc proposal"
+          ],
+          "try": {
+            "href": "docs/guide/07-prepare-a-proposal/",
+            "text": "Prepare your proposal"
+          }
+        },
+        {
+          "at": "8:45",
+          "title": "The new two-proposal limit for GSoC 2027",
+          "phase": "proposal",
+          "answers": [
+            "how many proposals can i submit in gsoc 2027",
+            "can i submit a backup gsoc proposal"
+          ],
+          "try": {
+            "href": "gsoc-2027/",
+            "text": "See the GSoC 2027 dates"
+          },
+          "expires": {
+            "on": "2027-11-10",
+            "note": "This is about GSoC 2027, which has ended. Rules and dates change each year, so check Google's current program pages.",
+            "href": "https://summerofcode.withgoogle.com/rules"
+          }
+        },
+        {
+          "at": "9:06",
+          "title": "Where to submit your final proposal",
+          "phase": "proposal",
+          "answers": [
+            "where do i submit my gsoc proposal",
+            "is sharing my proposal on the org's platform enough"
+          ]
+        },
+        {
+          "at": "9:57",
+          "title": "How organizations filter and evaluate applications",
+          "phase": "proposal",
+          "answers": [
+            "how do gsoc mentors evaluate proposals",
+            "why do gsoc proposals get rejected early",
+            "is there a google scoring system for gsoc proposals"
+          ]
+        },
+        {
+          "at": "12:07",
+          "title": "How mentors and organization admins rank proposals",
+          "phase": "proposal",
+          "answers": [
+            "how are gsoc proposals ranked",
+            "what do organizations consider when ranking applicants"
+          ]
+        },
+        {
+          "at": "13:02",
+          "title": "How Google allocates slots and why good applicants miss out",
+          "phase": "proposal",
+          "answers": [
+            "what is a gsoc slot",
+            "why was my good gsoc proposal not selected",
+            "who decides how many slots an organization gets"
+          ]
+        },
+        {
+          "at": "14:58",
+          "title": "What if two organizations select you?",
+          "phase": "proposal",
+          "answers": [
+            "what happens if two gsoc organizations select me"
+          ]
+        },
+        {
+          "at": "15:12",
+          "title": "How GSoC results are announced",
+          "phase": "track",
+          "answers": [
+            "where are gsoc results announced",
+            "when will i know if i got into gsoc"
+          ]
+        },
+        {
+          "at": "15:29",
+          "title": "The entire selection process in one diagram",
+          "phase": "learn",
+          "answers": [
+            "gsoc selection process overview"
+          ]
+        },
+        {
+          "at": "15:42",
+          "title": "Does Google select GSoC contributors?",
+          "phase": "learn",
+          "answers": [
+            "does google pick gsoc contributors",
+            "who ranks gsoc applicants"
+          ]
+        },
+        {
+          "at": "16:02",
+          "title": "How many pull requests do you need?",
+          "phase": "iterate",
+          "answers": [
+            "how many prs do i need for gsoc",
+            "does the contributor with the most prs get selected"
+          ],
+          "try": {
+            "href": "docs/guide/06-first-contribution/",
+            "text": "Make a first contribution"
+          }
+        },
+        {
+          "at": "16:36",
+          "title": "Previous contributions, acceptance numbers and FAQs",
+          "phase": "proposal",
+          "answers": [
+            "can i get into gsoc without contributing first",
+            "can i apply to two projects in the same gsoc organization",
+            "can i propose a project that is not on the ideas list"
+          ]
+        },
+        {
+          "at": "17:41",
+          "title": "Why GSoC rejection doesn't mean failure",
+          "phase": "track",
+          "answers": [
+            "what to do after gsoc rejection",
+            "can i apply to gsoc again after being rejected"
+          ],
+          "try": {
+            "href": "docs/guide/08-track-progress/",
+            "text": "Keep track of your progress"
+          }
+        },
+        {
+          "at": "18:12",
+          "title": "What's next for GSoC 2027?",
+          "phase": "learn",
+          "answers": [],
+          "expires": {
+            "on": "2027-11-10",
+            "note": "This is about GSoC 2027, which has ended. Rules and dates change each year, so check Google's current program pages.",
+            "href": "https://summerofcode.withgoogle.com/rules"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "gsoc-rejection-to-mentor",
+      "id": "RjqTWjdtIB8",
+      "kind": "story",
+      "title": "From GSoC Rejection to Mentor: Lessons for GSoC 2027",
+      "label": "From rejection to mentor",
+      "description": "Rejected from GSoC in 2024, a contributor at stdlib in 2025, a mentor in 2026: the lessons for GSoC 2027.",
+      "summary": [
+        "I got rejected from Google Summer of Code in 2024. In 2025 I was a GSoC contributor at stdlib, and in 2026 I was a GSoC mentor there. This is that story, plus the lessons I'd give anyone preparing for GSoC 2027.",
+        "I talk about why my first application fell short, how I picked an organization, the mistake I made by opening a batch of near-identical PRs in two days, the contribution that made me stand out (a benchmark fix that had no issue), and how contributing turned into mentoring."
+      ],
+      "outcome": "After this, you know when to start for GSoC and how to stand out in one organization.",
+      "for": "Anyone thinking about GSoC 2027, best watched early, before you pick an organization or write a proposal.",
+      "published": "2026-11-23T05:00:09-08:00",
+      "seconds": 1472,
+      "thumbnail": "gsoc-rejection-to-mentor.webp",
+      "transcript": "transcripts/gsoc-rejection-to-mentor.md",
+      "notes": "notes/gsoc-rejection-to-mentor.md",
+      "phases": [
+        "iterate",
+        "learn"
+      ],
+      "chapters": [
+        {
+          "at": "0:00",
+          "title": "Intro",
+          "phase": "learn",
+          "answers": [
+            "What is it like to go from GSoC contributor to mentor?"
+          ]
+        },
+        {
+          "at": "0:36",
+          "title": "How I found GSoC, and got rejected",
+          "phase": "learn",
+          "answers": [
+            "Why did my GSoC application get rejected?",
+            "Is March too late to start preparing for GSoC?"
+          ]
+        },
+        {
+          "at": "2:40",
+          "title": "Lesson 1: Start early",
+          "phase": "learn",
+          "answers": [
+            "When should I start preparing for GSoC 2027?",
+            "Is it too late to start GSoC if others started before me?"
+          ],
+          "try": {
+            "href": "gsoc-2027/",
+            "text": "See the GSoC 2027 dates"
+          }
+        },
+        {
+          "at": "4:19",
+          "title": "Lesson 2: Know what you enjoy",
+          "phase": "discover",
+          "answers": [
+            "How do I figure out what I want to work on in GSoC?",
+            "Should I know my interests before choosing an organization?"
+          ],
+          "try": {
+            "href": "start/",
+            "text": "Answer four questions about what you like"
+          }
+        },
+        {
+          "at": "6:05",
+          "title": "Lesson 3: Don't stick to one organization",
+          "phase": "evaluate",
+          "answers": [
+            "Should I contribute to more than one GSoC organization?",
+            "How do I tell if an organization's maintainers are responsive?"
+          ],
+          "try": {
+            "href": "orgs/",
+            "text": "Browse every organization"
+          }
+        },
+        {
+          "at": "7:57",
+          "title": "git-into-gsoc: a free tool to find your org",
+          "phase": "discover",
+          "answers": [
+            "Is there a tool to help me find a GSoC organization?"
+          ],
+          "try": {
+            "href": "docs/guide/03-connect-your-ai-assistant/",
+            "text": "Add it to your AI assistant"
+          }
+        },
+        {
+          "at": "8:41",
+          "title": "How I found stdlib",
+          "phase": "discover",
+          "answers": [
+            "What is stdlib and what does it work on?",
+            "How did Karan pick stdlib for GSoC?"
+          ],
+          "try": {
+            "href": "orgs/stdlib/",
+            "text": "stdlib's organization page"
+          }
+        },
+        {
+          "at": "10:21",
+          "title": "My early mistake: mass-creating PRs",
+          "phase": "contribute",
+          "answers": [
+            "Is it bad to open many PRs for good first issues at once?",
+            "Quality or quantity of PRs for GSoC?",
+            "should i make many prs in one day"
+          ],
+          "try": {
+            "href": "docs/guide/06-first-contribution/",
+            "text": "Make one first contribution well"
+          }
+        },
+        {
+          "at": "12:26",
+          "title": "Join the community (office hours)",
+          "phase": "community",
+          "answers": [
+            "Do I need to be active in the community chat for GSoC?",
+            "What are office hours in an open-source project?"
+          ],
+          "try": {
+            "href": "docs/guide/05-choose-an-issue/#introduce-yourself-to-the-community",
+            "text": "Introduce yourself"
+          }
+        },
+        {
+          "at": "13:51",
+          "title": "Step out of good first issues",
+          "phase": "iterate",
+          "answers": [
+            "When should I stop doing good first issues?",
+            "How do I find contributions that are not listed as issues?"
+          ],
+          "try": {
+            "href": "docs/guide/05-choose-an-issue/",
+            "text": "Choose an issue nobody has claimed"
+          }
+        },
+        {
+          "at": "15:10",
+          "title": "The benchmark fix that changed things",
+          "phase": "iterate",
+          "answers": [
+            "What kind of contribution makes you stand out in GSoC?",
+            "Can I open a PR for something discussed in chat with no issue?"
+          ]
+        },
+        {
+          "at": "17:57",
+          "title": "Get out of your comfort zone",
+          "phase": "iterate",
+          "answers": [
+            "Should I work on hard or old issues before GSoC?"
+          ]
+        },
+        {
+          "at": "18:37",
+          "title": "Help maintainers, carefully",
+          "phase": "iterate",
+          "answers": [
+            "Should I review other contributors' PRs before GSoC?",
+            "How can I help maintainers without overdoing it?"
+          ]
+        },
+        {
+          "at": "20:46",
+          "title": "Start your proposal early",
+          "phase": "proposal",
+          "answers": [
+            "When should I share my GSoC proposal draft?",
+            "Why submit a GSoC proposal early?"
+          ],
+          "try": {
+            "href": "docs/guide/07-prepare-a-proposal/",
+            "text": "The proposal checklist"
+          }
+        },
+        {
+          "at": "22:55",
+          "title": "From contributor to mentor",
+          "phase": "track",
+          "answers": [
+            "How do you become a GSoC mentor?",
+            "What happens after GSoC as a contributor?"
+          ]
+        },
+        {
+          "at": "23:56",
+          "title": "Closing thoughts",
+          "phase": "learn",
+          "answers": [
+            "What is Karan's final advice for GSoC 2027?"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "gsoc-2027-when-to-start",
+      "id": "BKhzIUTHhd4",
+      "kind": "short",
+      "title": "I got rejected from GSoC. Here's when I'd start for 2027.",
+      "description": "I found GSoC in March 2024, when proposals were already going in, and got rejected. Here is when I'd start preparing for GSoC 2027.",
+      "summary": [
+        "I found Google Summer of Code in March 2024, when people were already submitting proposals. No surprise: I got rejected. A year later I was a GSoC contributor at stdlib, and in 2026 a mentor.",
+        "GSoC has become very competitive, so start early, even if you have exams or other commitments right now. For 2025, I started looking at organizations in late November to early December, and I think that is one of the best times to start."
+      ],
+      "label": "When I'd start",
+      "question": "When should I start preparing for GSoC 2027?",
+      "published": "2026-11-23T17:00:32-08:00",
+      "seconds": 77,
+      "thumbnail": "gsoc-2027-when-to-start.webp",
+      "phase": "learn",
+      "transcript": [
+        "I got rejected in 2024. I came to know about GSoC in 2024 when I saw one of my friends in college preparing for that. Unfortunately, that was the time of March, and if you are a little bit familiar with the GSoC timeline, March is the time when people are submitting their proposals for GSoC.",
+        "So no surprise, I got rejected in 2024. And I kind of knew about that, because I wasn't prepared for that, but that did give me a lesson about starting early when you want to get into GSoC. GSoC has become very competitive in the following years, and I've seen this as a contributor and a mentor.",
+        "The best time to invest in the stock market or anywhere was 10 years ago, and the second best time to invest is right now. And I think that very well applies with GSoC as well. It is completely understandable if you have exams right now or if you have other commitments, but you just have to make sure that you start early.",
+        "And that's why, when I was preparing for 2025, I started looking out for organizations in, I think, late November to early December. So I think this is probably one of the best times to start exploring GSoC, knowing what it is and finding organizations."
+      ],
+      "from": {
+        "video": "gsoc-rejection-to-mentor",
+        "at": "2:40"
+      },
+      "official": {
+        "href": "https://developers.google.com/open-source/gsoc/timeline",
+        "text": "Official GSoC timeline"
+      }
+    },
+    {
+      "slug": "gsoc-mistake-22-pull-requests",
+      "id": "jcgys6yl2Hc",
+      "kind": "short",
+      "title": "The biggest mistake I made before GSoC",
+      "description": "Before GSoC 2025 I opened about 20 near-identical pull requests in two days. What that taught me about one careful contribution over many.",
+      "summary": [
+        "Before Google Summer of Code 2025, I opened about 20 near-identical PRs for good first issues in two days. The review on my first one applied to all the others, and someone had to write it again and again. Here's what that taught me about quality over quantity.",
+        "The quality of your contributions matters more than the quantity. A PR merged with no review comments makes the reviewer as happy as it makes you."
+      ],
+      "label": "Too many PRs at once",
+      "question": "Should I open lots of pull requests for good first issues?",
+      "published": "2026-11-23T22:30:13-08:00",
+      "seconds": 74,
+      "thumbnail": "gsoc-mistake-22-pull-requests.webp",
+      "phase": "contribute",
+      "transcript": [
+        "I think one of the mistakes I did at that time was mass-creating PRs for the good first issues. One day, or considering a two-day time period, I probably created 20 PRs for good first issues, and I think that was a big mistake.",
+        "Because what was happening was, let's say there is a good first issue and I created a PR about that. I would get some review and response from it. And because I created all of those PRs with the same level of mindset and the same level of experience, the reviews that I was getting for my first PR also applied to the other 19 PRs. Which, if you think from the maintainer's perspective or the reviewer's perspective, they would not like to comment the same things on your other PRs as well. And I stopped doing that.",
+        "So if you are contributing to those good first issues, you would hear this a lot, and it is generally true that the quality of your contributions is more important than the quantity of your contributions. I would vouch for the fact that the amount of happiness you will gain on getting a PR merged with no comments from the reviewer is the same as the reviewer gets from your PR being merged and putting no comments on that."
+      ],
+      "from": {
+        "video": "gsoc-rejection-to-mentor",
+        "at": "10:21"
+      }
+    },
+    {
+      "slug": "gsoc-contribution-that-stood-out",
+      "id": "itB1y3eFCzw",
+      "kind": "short",
+      "title": "The one thing that made me stand out in GSoC",
+      "description": "My breakthrough at stdlib wasn't a good first issue. It was a benchmark problem nobody had filed, and fixing it made me stand out.",
+      "summary": [
+        "My breakthrough at stdlib wasn't a good first issue. People were talking about a benchmark problem in our community chat, and nobody had opened an issue for it. So I fixed it, opened a PR, and then created the issue and linked my PR to it.",
+        "From the organization's side, anybody can do good first issues. They want to see what you're good at, and what gaps you can fill."
+      ],
+      "label": "The fix nobody had filed",
+      "question": "How do I stand out as a GSoC contributor?",
+      "published": "2026-11-24T18:30:16-08:00",
+      "seconds": 96,
+      "thumbnail": "gsoc-contribution-that-stood-out.webp",
+      "phase": "iterate",
+      "transcript": [
+        "I think that was my major breakthrough in stdlib as a contributor. When I was contributing to stdlib, there was a discussion in our community channel where we were doing something wrong in the benchmarks, or in the benchmarking implementations we had, and there was no issue for that. It was just a discussion in the community channel.",
+        "So I was like, okay, maybe I can contribute to this thing. I went into one of those implementations which were wrong in terms of benchmarks, and I fixed those. I created a PR for that. There was no issue for it, so I created an issue to fix those benchmarking implementations, and also linking my PR to it.",
+        "And I'll be very honest, I think that was my major breakthrough in stdlib as a contributor. I think that was the time when my contributions started getting a little unique, a little different than what the other contributors were doing, and I think that also made me stand out in front of the maintainers.",
+        "From the organization perspective, they would not really want a contributor who only stays in the comfort zone of making good first contributions, because anybody can come into the repository and make those. They really want to know what you are good at, what your unique capabilities are that they might not find in other contributors. It is really important to find what you are interested in, of course, but it is also really important to find what the gaps would be in the organization that you can fill up."
+      ],
+      "from": {
+        "video": "gsoc-rejection-to-mentor",
+        "at": "15:10"
+      }
+    },
+    {
+      "slug": "gsoc-choose-organizations",
+      "id": "n3hdHYN1czg",
+      "kind": "short",
+      "title": "How to choose organizations for GSoC 2027",
+      "description": "Don't commit to one GSoC organization. Try a good first issue in a few, and see how fast maintainers respond and review.",
+      "summary": [
+        "Don't commit to just one organization. Before I picked mine, I tried a good first issue in several. How fast do maintainers respond? How long do reviews take? Is the organization active, or too overwhelmed to give feedback?"
+      ],
+      "label": "Try a few orgs first",
+      "question": "Should I contribute to only one GSoC organization?",
+      "published": "2026-11-25T05:30:34-08:00",
+      "seconds": 83,
+      "thumbnail": "gsoc-choose-organizations.webp",
+      "phase": "evaluate",
+      "transcript": [
+        "I think it is really important to not stick to one organization. You should definitely shortlist a couple of organizations, multiple organizations, start contributing, start adjusting to their culture, knowing what their culture is, knowing how active the maintainers are, or the people who review your PRs are.",
+        "At that time, when I was looking into organizations and contributing to multiple organizations at the same time, I was only looking at good first issues, just to get an understanding of: okay, let's say I create a PR on this good first issue, how would the response be from the maintainers, and also how long it would take for them to review everything and me getting feedback from everything. Because I think it's really important that the organization is active and open to the people who are contributing.",
+        "And I think I also came to realize some organizations which were not very active, or they were so bombarded with multiple contributions that I was not getting enough time for reviews and not proper feedback. And I think it is really important for you as a contributor to also understand that aspect, and maybe start contributing to those organizations where you would genuinely enjoy working. By the way, I made a tool for that, which is a completely free, open source tool. It's called git-into-gsoc."
+      ],
+      "from": {
+        "video": "gsoc-rejection-to-mentor",
+        "at": "6:05"
+      }
+    },
+    {
+      "slug": "gsoc-how-i-found-my-organization",
+      "id": "4hzJwKF511I",
+      "kind": "short",
+      "title": "How I got into GSoC as a contributor and a mentor",
+      "description": "Every math function, like square root or log, has code behind it. Wanting to read that code is how I found stdlib, and then GSoC.",
+      "summary": [
+        "It started with a question. Every math function you've used, like square root, max, sum or log, has an implementation behind it. I wanted to know how those implementations work, and that's how I found stdlib, a numerical and scientific computing library for JavaScript. It became my entry point to GSoC, as a contributor and then a mentor."
+      ],
+      "label": "The code behind math functions",
+      "question": "How did you find your GSoC organization?",
+      "published": "2026-11-25T18:30:27-08:00",
+      "seconds": 47,
+      "thumbnail": "gsoc-how-i-found-my-organization.webp",
+      "phase": "discover",
+      "transcript": [
+        "Let's say you would have used the square root function, or maybe the max function, or the sum function, or the log function. When you use it in a calculator or something, you know that there is an implementation behind it. stdlib is one of the organizations which implement all of those functions. And I really wanted to get into the space, because I really wanted to know how the implementation of these mathematical functions are.",
+        "Of course, this is only one aspect of what stdlib-js is. There are multiple areas in stdlib, like mathematics, like statistics, linear algebra, BLAS routines, WebAssembly, ndarrays. And that organization also became my entry point to GSoC as a contributor and mentor."
+      ],
+      "from": {
+        "video": "gsoc-rejection-to-mentor",
+        "at": "8:41"
+      }
+    },
+    {
+      "slug": "gsoc-proposal-three-weeks-early",
+      "id": "fcrOZTyKONE",
+      "kind": "short",
+      "title": "Don't wait for the GSoC 2027 deadline",
+      "description": "Maintainers have limited time near the GSoC deadline. I shared my proposal before the wave and got detailed feedback from maintainers.",
+      "summary": [
+        "Near the deadline everybody sends proposals, and maintainers have limited time to review them. I shared my proposal early, before that wave, and got detailed feedback from the maintainers and other contributors. Later I was selected as a contributor at stdlib.",
+        "Ask maintainers what they really want from the project, then share your draft early."
+      ],
+      "label": "Why 3 weeks early",
+      "question": "When should I share my GSoC proposal draft?",
+      "published": "2026-11-26T06:30:34-08:00",
+      "seconds": 61,
+      "thumbnail": "gsoc-proposal-three-weeks-early.webp",
+      "phase": "proposal",
+      "transcript": [
+        "Everybody will be sending proposals, and maintainers have a limited bandwidth to review everything and suggest improvements, right? Ask maintainers the right questions and see what they really want to get out of that project, and start preparing for it. It is very important in the project sense as well, where you have to start putting out your proposal and getting early feedback on your project proposals.",
+        "So if you start early on, and if you're creating those proposals before the wave of proposal contributions comes in, you would be able to gain that experience and get detailed feedback on your proposal.",
+        "So luckily, I submitted my proposal early on. I gained a lot of feedback, not only from the maintainers but also from other contributors, and I think that generally stood out and also helped me a lot to get proper feedback and submit the best application. And later on, I got selected as a contributor for stdlib."
+      ],
+      "from": {
+        "video": "gsoc-rejection-to-mentor",
+        "at": "20:46"
+      }
+    },
+    {
+      "slug": "help-maintainers-carefully",
+      "id": "7XfV1-XhBLI",
+      "kind": "short",
+      "title": "Don't do this in GSoC 2027",
+      "description": "Once you know a codebase, reviewing first-timers' PRs eases the load on maintainers. Don't overdo it: review only when you can do it like a maintainer.",
+      "summary": [
+        "After a few contributions, you know the codebase and the mistakes first-time contributors keep repeating. You can help by answering questions in the community channel and reviewing first-timers' pull requests (PRs), which eases the burden on maintainers.",
+        "But some contributors overdo it and review PRs they lack the expertise for, which confuses the author. Only do it when you're confident you can review the way a maintainer would. That's how I gained experience at stdlib as a contributor, and partly as a reviewer."
+      ],
+      "label": "Review PRs only when confident",
+      "question": "Should I review other contributors' pull requests?",
+      "published": "2026-11-26T21:15:31-08:00",
+      "seconds": 80,
+      "thumbnail": "help-maintainers-carefully.webp",
+      "phase": "community",
+      "transcript": [
+        "Contributors start doing that, but they overdo it. They over-index on reviewing PRs, also reviewing PRs that they might not have that expertise in. So they would start confusing the person who created that PR.",
+        "But let's say once you start contributing to those different PRs, you will get very familiar with the codebase, you will understand what the common mistakes are and what the first-time contributors keep on doing and repeating. And you would also want to help them in a way. You can do that by answering questions on maybe their community channels. You can also go to their PRs for the first-time contributors and start reviewing those PRs, so you can ease the burden on the maintainers.",
+        "So that's why I would say, if you want to communicate or help anyone in terms of discussions in the community channel or reviewing PRs, I think you also have to be in the position of being very confident in that contribution, and also being confident that you can review this PR in the best way possible, similar to what a maintainer would do. And this is how I gained my experiences in stdlib as a contributor, and also partially as a reviewer."
+      ],
+      "from": {
+        "video": "gsoc-rejection-to-mentor",
+        "at": "18:37"
+      }
+    },
+    {
+      "slug": "know-what-you-want-to-work-on",
+      "id": "85k3Qz2vpaw",
+      "kind": "short",
+      "title": "Don't start GSoC without asking yourself this",
+      "description": "Before you pick a GSoC organization, ask what you want to work on: web, apps, scientific libraries, AI? Then you learn something even if not selected.",
+      "summary": [
+        "Before you explore organizations, figure out what you like working on. Web development or app development? Mathematical and scientific libraries? AI or machine learning? If you pick something you really care about and don't get selected, you still learn from the experience.",
+        "I like math, especially where it meets computer science, so I looked for organizations doing that, shortlisted four or five, and started with their good first issues."
+      ],
+      "label": "Know what you enjoy first",
+      "question": "What should I figure out before choosing a GSoC organization?",
+      "published": "2026-11-27T06:30:16-08:00",
+      "seconds": 69,
+      "thumbnail": "know-what-you-want-to-work-on.webp",
+      "phase": "discover",
+      "transcript": [
+        "So, you really have to know what you're interested in before you start exploring. Because if you know that you're interested in it, God forbid, if you don't get selected, you would still learn something out of it, out of the experience that you would have. It is really important to understand what you like doing or what you like contributing to.",
+        "Is there web development that interests you more than app development? Are you interested more in mathematical and scientific libraries than something else? Are you interested in artificial intelligence or machine learning? So, the first thing is to definitely get a good understanding of: what do I really want to do? What do I really want to contribute to? What do I really want to implement in my GSoC journey?",
+        "Since I genuinely like math, and especially the intersection of math and computer science, so I knew I wanted to contribute to some organizations which were doing something like that. And then I started exploring organizations. I think I shortlisted four or five organizations, and then I got into those and I started looking into good first issues."
+      ],
+      "from": {
+        "video": "gsoc-rejection-to-mentor",
+        "at": "4:19"
+      }
+    },
+    {
+      "slug": "starting-gsoc-late",
+      "id": "7bzPGdNeYjY",
+      "kind": "short",
+      "title": "I found GSoC in March and got rejected",
+      "description": "By March, many applicants have contributed for months. I found GSoC then, had two or three weeks, and got rejected. You can start late with extra effort.",
+      "summary": [
+        "By March, many contributors have already worked with an organization and are proposing to continue that work, and organizations often have a general idea of whom they want to select. I found GSoC then, in 2024, and spent two or three weeks on an application. With no experience it wasn't strong, and I got rejected.",
+        "Others will have started before you. If you start late, you need to put in extra commitment and time."
+      ],
+      "label": "Can I still start late?",
+      "question": "Can I still prepare for GSoC if I start late?",
+      "published": "2026-11-27T18:30:26-08:00",
+      "seconds": 67,
+      "thumbnail": "starting-gsoc-late.webp",
+      "phase": "learn",
+      "transcript": [
+        "In March, organizations also know, or have a general idea, on which contributors they want to select for GSoC or not. At that time, most of the contributors who have contributed to some organizations, they already know what they're doing. They already might have done something related to their project, and they're just submitting a proposal to continue it. So in short, they have a very big head start in terms of getting selected at GSoC.",
+        "So since I didn't have much time, and I didn't know what they were doing, but I still tried my best, taking two weeks or three weeks to get a really strong application. But because I didn't have any experience about anything, I don't think it was a really good application. So no surprise, I got rejected in 2024.",
+        "When you will be contributing to an organization, there will be people who would have started contributing before you. So the amount of effort that you will have to put compared to them would have to be higher. And if you're willing to put that extra commitment and time, you can start preparing later on as well."
+      ],
+      "from": {
+        "video": "gsoc-rejection-to-mentor",
+        "at": "0:36"
+      }
+    },
+    {
+      "slug": "be-active-beyond-github",
+      "id": "rOePAkthg4U",
+      "kind": "short",
+      "title": "GitHub alone isn't enough for GSoC 2027",
+      "description": "You can only learn so much from GitHub. Join the community channel and office hours, like stdlib's weekly ones, to ask questions and get feedback.",
+      "summary": [
+        "There is only so much experience you can get from GitHub, so be a little active in the organization's community channels too. At stdlib there was a group chat and a community channel, and also office hours, which still happen every week. Anyone who wants to contribute can come, ask questions about their work, or get feedback on their contributions. Office hours, or any involvement in the community, is a good way to get that experience."
+      ],
+      "label": "Be active beyond GitHub",
+      "question": "Is being active on GitHub enough for GSoC?",
+      "published": "2026-11-28T06:30:36-08:00",
+      "seconds": 43,
+      "thumbnail": "be-active-beyond-github.webp",
+      "phase": "community",
+      "transcript": [
+        "There is only much experience you can get from GitHub. It is also very important not only to be active on GitHub, but also be a little active on the community channels as well. In stdlib, they had, of course, a group chat and a community channel, but they also used to have office hours. They still have it every week.",
+        "Anyone who would like to contribute to that library can come to those office hours. If you have any questions based on what you're doing, if you want to get some feedback on your contributions, I think that office hours, or any sort of involvement in the community, is a really good source to get that experience. So it is really important to get involved in those areas as well."
+      ],
+      "from": {
+        "video": "gsoc-rejection-to-mentor",
+        "at": "12:26"
+      }
+    },
+    {
+      "slug": "work-on-old-hard-issues",
+      "id": "YP0PLfAG-Nc",
+      "kind": "short",
+      "title": "Before GSoC, I took on a problem unsolved for 7 years",
+      "description": "Before GSoC 2025 I looked at stdlib issues over six years old that nobody had taken. More effort and discomfort, and it earned the maintainers' trust.",
+      "summary": [
+        "Instead of the popular issues, I started looking at stdlib issues more than six years old. People hadn't worked on them because they were complex or needed expertise, and I didn't have that expertise either. Slowly the maintainers got interested, I started talking to them, and I gained their trust.",
+        "Stepping out of your comfort zone brings discomfort and more effort than the popular issues, but it is a useful experience that makes you stand out."
+      ],
+      "label": "Try the old, hard issues",
+      "question": "How do I earn maintainers' trust before GSoC?",
+      "published": "2026-11-28T18:30:03-08:00",
+      "seconds": 54,
+      "thumbnail": "work-on-old-hard-issues.webp",
+      "phase": "iterate",
+      "transcript": [
+        "I decided looking into issues in stdlib which were way old, older than like six years ago. People would have not worked on it because they were either very complex or they didn't have expertise in that. Even I didn't have any expertise in that, but I started looking into those issues, and I think that slowly got the interest from the maintainer side, and then I started communicating to them. And I think by doing this, I sort of gained the trust from the maintainers.",
+        "Trust me, if you do that, if you step out of your comfort zone and maybe look for issues that other contributors are not doing, you would have some discomfort, probably more effort than it would take you to solve the other issues which are very famous in that repository, but it would genuinely be a very useful and standing-out experience in that organization."
+      ],
+      "from": {
+        "video": "gsoc-rejection-to-mentor",
+        "at": "17:57"
+      }
+    },
+    {
+      "slug": "from-contributor-to-mentor",
+      "id": "RdXcoPJ_IOs",
+      "kind": "short",
+      "title": "Becoming a GSoC mentor is easier than getting in",
+      "description": "Getting in as a contributor was the hard part. After my GSoC 2025 project I kept contributing to stdlib, and in 2026 I was a mentor.",
+      "summary": [
+        "Becoming a mentor is much easier than becoming a contributor, because by then you already have the experience and the mindset of what the organization really wants. After my GSoC project, I kept contributing to the organization. Think of it as having one year of experience in a codebase and then applying to GSoC again. That's how I became a mentor for GSoC 2026."
+      ],
+      "label": "From contributor to mentor",
+      "question": "How do you become a GSoC mentor?",
+      "published": "2026-11-29T18:30:34-08:00",
+      "seconds": 33,
+      "thumbnail": "from-contributor-to-mentor.webp",
+      "phase": "track",
+      "transcript": [
+        "The part of becoming a mentor is much easier than becoming a contributor, because you already have gained that experience and mindset on what the organization really wants. Long story short, I did my project, and then I continued contributing to that organization.",
+        "Think about it in terms of having one year of experience contributing to a codebase and then applying for GSoC again. And that's how I eventually became a mentor for GSoC 2026."
+      ],
+      "from": {
+        "video": "gsoc-rejection-to-mentor",
+        "at": "22:55"
+      }
+    },
+    {
+      "slug": "look-at-returning-organizations",
+      "id": "XTVPrL5IDjQ",
+      "kind": "short",
+      "title": "How to choose your GSoC 2027 organization",
+      "description": "The 2027 list isn't out yet. Look at organizations selected the last three years (no guarantee), and ask maintainers if they plan to take part.",
+      "summary": [
+        "The 2027 organization list isn't out yet. To find one that might take part next year, look at organizations selected consistently for the last three years. Some may have better chances than others, but no organization selected this year is guaranteed a place next year. You can also ask the maintainers whether they plan to take part in Google Summer of Code 2027.",
+        "Of the 183 organizations on the 2026 list, 128 were also on the 2025 and 2024 lists."
+      ],
+      "label": "Look at returning orgs",
+      "question": "Which organizations should I look at before the GSoC 2027 list is out?",
+      "published": "2026-11-30T06:30:10-08:00",
+      "seconds": 36,
+      "thumbnail": "look-at-returning-organizations.webp",
+      "phase": "discover",
+      "transcript": [
+        "The 2027 organization list is not released yet. So if you want to increase your chances of finding an organization which you think might be selected for next year, you can look for organizations which have been consistently selected for the last three years.",
+        "Of course, there could be higher chances for some organizations over the other, but there is no guarantee of an organization which is selected this year to be selected again next year. And you can, of course, go to those organizations and ask the maintainers as well if they are looking for participating in Google Summer of Code 2027."
+      ],
+      "from": {
+        "video": "choose-gsoc-organization",
+        "at": "5:19"
+      },
+      "expires": {
+        "on": "2027-02-18",
+        "note": "Recorded before Google published the GSoC 2027 organizations on 18 February 2027. The new list is on the organizations page.",
+        "href": "orgs/"
+      }
+    },
+    {
+      "slug": "find-ai-ml-organizations",
+      "id": "U0zoimXW3G4",
+      "kind": "short",
+      "title": "How to find AI/ML organizations for GSoC 2027",
+      "description": "On the GSoC 2026 organizations page, the Artificial Intelligence filter still leaves a long list (38 of 183). Checking each one by hand is slow.",
+      "summary": [
+        "Say I'm interested in artificial intelligence. On the official page of 2026 organizations, I select the Artificial Intelligence topic, and there is still a huge list (38 of 183 organizations). Going through every one to see which fits your needs is tedious. You can paste it all into ChatGPT or Claude Code and ask for a summary, and in the full video I show a better way with an end-to-end example."
+      ],
+      "label": "Find AI/ML organizations",
+      "question": "How do I find AI/ML organizations for GSoC?",
+      "published": "2026-11-30T18:30:24-08:00",
+      "seconds": 35,
+      "thumbnail": "find-ai-ml-organizations.webp",
+      "phase": "discover",
+      "transcript": [
+        "Let's say I am interested in artificial intelligence. So I'll select artificial intelligence over there, looking at the 2026 organizations that were selected. Now you'll see over here there is a huge list. So it's a tedious process, because you would have to look into all of those organizations and find which organization might fit better according to your needs.",
+        "Of course, you can put this all into ChatGPT or Claude Code and ask it to summarize it. I'll also show a better way to do that at the end of the video, where we'll cover an end-to-end example on how you can find the right organization for you."
+      ],
+      "from": {
+        "video": "choose-gsoc-organization",
+        "at": "5:19"
+      }
+    },
+    {
+      "slug": "area-before-programming-language",
+      "id": "5qRW6mw8TqU",
+      "kind": "short",
+      "title": "Best programming language for GSoC 2027?",
+      "description": "I don't think the language you know is a big barrier to open source: you can learn languages quickly now. Decide the area you want to work in first.",
+      "summary": [
+        "I don't think the programming language you know is a big barrier to getting into open source. In this world of AI, anyone can learn a language pretty quickly. So the language matters less than the category, or area, you want to work in. Work out that area first."
+      ],
+      "label": "Pick an area, not a language",
+      "question": "What is the best programming language for GSoC?",
+      "published": "2026-12-01T18:30:23-08:00",
+      "seconds": 25,
+      "thumbnail": "area-before-programming-language.webp",
+      "phase": "discover",
+      "transcript": [
+        "I don't think programming language is a big barrier for getting into open source. In this world of AI, everybody can learn languages pretty quickly. In that aspect, I don't think the programming language becomes as important as finding out the category of where you want to go to. So it is important to first understand the category or the area that you would like to work on."
+      ],
+      "from": {
+        "video": "choose-gsoc-organization",
+        "at": "3:44"
+      }
+    },
+    {
+      "slug": "try-your-top-three-orgs",
+      "id": "JdxOaY1e6Qw",
+      "kind": "short",
+      "title": "Don't pick your GSoC 2027 org before trying this",
+      "description": "With three organizations shortlisted, spend a week or two contributing to all of them: open PRs, join the community, watch the response. Then pick one.",
+      "summary": [
+        "Once you have your top three organizations, go all in. Spend a week or two contributing to all three: create pull requests (PRs), get involved in the community, and see how much response you get. I call this the vibe-matching phase. You'll get a good sense of which organization matches you. Once you've picked it, I'd stop looking at others, because the groundwork is done."
+      ],
+      "label": "Try your top three for a week",
+      "question": "How do I choose between my top three organizations?",
+      "published": "2026-12-02T06:30:05-08:00",
+      "seconds": 37,
+      "thumbnail": "try-your-top-three-orgs.webp",
+      "phase": "evaluate",
+      "transcript": [
+        "This is the most important step once you have found out the top three organizations that you want to contribute to. Go all in on those organizations, spend a week or two contributing to all of those organizations, create PRs, get involved in the community, see how much response you can get. And this is the phase that I call the vibe-matching phase.",
+        "You would get a pretty good understanding of the organization that you think matches with the vibe. Once you've selected that organization, I would not look into any other organizations, because we've already done our groundwork."
+      ],
+      "from": {
+        "video": "choose-gsoc-organization",
+        "at": "12:52"
+      }
+    },
+    {
+      "slug": "is-there-a-best-gsoc-organization",
+      "id": "uumiS64uMbE",
+      "kind": "short",
+      "title": "Best GSoC 2027 organization?",
+      "description": "My honest answer: every organization Google selects for GSoC is a good one to work with. Some will suit you better: the ones where you feel you belong.",
+      "summary": [
+        "I believe every organization Google selects for Google Summer of Code is a really good organization to work on. But some will suit you better than others: the ones where you feel a stronger sense of belonging. How to find that organization for you is what the full video covers."
+      ],
+      "label": "Is there a best org?",
+      "question": "Which is the best GSoC organization?",
+      "published": "2026-12-02T18:30:35-08:00",
+      "seconds": 23,
+      "thumbnail": "is-there-a-best-gsoc-organization.webp",
+      "phase": "discover",
+      "transcript": [
+        "I genuinely believe that every organization which has been selected by Google for Google Summer of Code is a really good organization to work on. But, of course, there would be some organizations that you would feel better suited for, that you would find more sense of belonging. And that is what I'll be covering in this video, and how you can find the right organization for you."
+      ],
+      "from": {
+        "video": "choose-gsoc-organization",
+        "at": "1:08"
+      }
+    },
+    {
+      "slug": "is-a-repo-open-to-beginners",
+      "id": "zBgo0n1vm2c",
+      "kind": "short",
+      "title": "3 numbers that show if a GSoC 2026 org is open to beginners",
+      "description": "Three things to read on GitHub before you shortlist: how many outside PRs got merged, how fast a person first replied, and how big merged PRs are.",
+      "summary": [
+        "Before you shortlist organizations, check how active a repository is, what its contribution guidelines say, and how approachable it is for a beginner. Three useful signals: how many pull requests (PRs) from outside contributors were merged, how long until a person first replied to them, and how big a typical merged PR is. All of this is on GitHub. Weigh these to shortlist the three organizations you think you can contribute to."
+      ],
+      "label": "3 signs a repo is open",
+      "question": "How can I tell if a repository is open to beginners?",
+      "published": "2026-12-03T06:30:23-08:00",
+      "seconds": 34,
+      "thumbnail": "is-a-repo-open-to-beginners.webp",
+      "phase": "evaluate",
+      "transcript": [
+        "We also want to know how active the repository is, what the contribution guidelines are, and how approachable these repositories are for a beginner. We have insights on how many outside PRs were merged and the first human replies on those PRs. We also have insights on how big those typical merged PRs are.",
+        "All of this information is available on GitHub. So there are a lot of factors that you will have to consider to first shortlist maybe the three best organizations that you think you can contribute to."
+      ],
+      "from": {
+        "video": "choose-gsoc-organization",
+        "at": "12:06"
+      }
+    },
+    {
+      "slug": "what-is-a-good-first-issue",
+      "id": "q9yMlvOERdw",
+      "kind": "short",
+      "title": "What is a good first issue?",
+      "description": "Good first issues are beginner-friendly tasks a repository labels for newcomers. I look at them on gemini-cli and on stdlib, where I contribute.",
+      "summary": [
+        "Good first issues are beginner-friendly tasks you can start on when you're new to a repository. The first repository I checked had very few, so I showed stdlib, the repository I contribute to. Its good first issues are mostly fixes for errors or bugs, plus small feature requests that help you get familiar with the codebase. As a beginner, start with good first issues in repositories you find worth contributing to."
+      ],
+      "label": "What is a good first issue?",
+      "question": "What is a good first issue?",
+      "published": "2026-12-03T18:30:03-08:00",
+      "seconds": 44,
+      "thumbnail": "what-is-a-good-first-issue.webp",
+      "phase": "find_issues",
+      "transcript": [
+        "Good first issues are like beginner-friendly tasks that you can start working on if you are very new to the repository and if you want to start contributing to. So I'll go over the good first issues in this repository. Seems like there are not much good first issues over here, but I'll give you an example of stdlib.",
+        "So if we look at stdlib, and this is the repository that I contribute to, if I click on good first issues, you will see a number of good first issues which are mostly about fixing some errors or bugs that we have in the repository, some feature requests, some mini feature requests, so you can get familiar with the codebase and start contributing to.",
+        "So I think as a beginner, you can start looking into good first issues in the repositories that you find worth contributing to."
+      ],
+      "from": {
+        "video": "choose-gsoc-organization",
+        "at": "7:46"
+      }
+    },
+    {
+      "slug": "dont-game-gsoc-with-new-orgs",
+      "id": "YrRvdzP6hD4",
+      "kind": "short",
+      "title": "Don't do this for GSoC 2027",
+      "description": "Picking an organization just because it's new to GSoC isn't a long-term plan, and it's risky. Look at many, then shortlist three you'd love to join.",
+      "summary": [
+        "Some people try to game the system by picking organizations selected for the first time, hoping fewer contributors know them, so there is more to work on and it's easier to stand out. I don't think that's the right strategy. It might work for 5 or 10% of people, but it isn't sustainable or long-term, and it's risky.",
+        "Instead, don't stick to one organization. Look at as many as you can, then shortlist the three you'd love to contribute to."
+      ],
+      "label": "Don't game it with new orgs",
+      "question": "Should I pick a GSoC organization because it is new to the program?",
+      "published": "2026-12-03T23:00:34-08:00",
+      "seconds": 58,
+      "thumbnail": "dont-game-gsoc-with-new-orgs.webp",
+      "phase": "discover",
+      "transcript": [
+        "People try to game the system in a way that they start looking out for organizations which have been selected for the first time, maybe because they think that those organizations, the people or the other contributors, would not know much about that, and then they can find more things to work on or they can stand out.",
+        "Well, I don't think that's the right strategy to go about. Of course, it could work for 5% or 10% of the audience which follow that approach and get into GSoC, but I don't think that's a sustainable and a long-term solution if you want to get into open source or contribute to Google Summer of Code, and it is also a risky scenario as well.",
+        "I would suggest not sticking to one organization to start with. I'd look into more organizations as much as I can, and then try to find or shortlist the three best organizations that you think you would love to contribute to."
+      ],
+      "from": {
+        "video": "choose-gsoc-organization",
+        "at": "0:00"
+      }
+    },
+    {
+      "slug": "why-i-stayed-at-stdlib",
+      "id": "9bfZbztZ-j4",
+      "kind": "short",
+      "title": "The real reason I stayed in my GSoC org",
+      "description": "I've contributed to several open source organizations. I've stayed at stdlib for over two years because of the people: office hours, maintainers, reviews.",
+      "summary": [
+        "I've contributed to several open source organizations, and I've stayed with stdlib for over two years. The tasks interest me and there is a lot to explore, but the deciding factor is the people and the community that helped me grow. In office hours, discussions, talks with maintainers and PR reviews, I always find more to learn, and people are open.",
+        "When you choose a GSoC organization, look for the right people and a sense of belonging too."
+      ],
+      "label": "Why I stayed: the people",
+      "question": "What matters most when choosing a GSoC organization?",
+      "published": "2026-12-04T06:30:39-08:00",
+      "seconds": 73,
+      "thumbnail": "why-i-stayed-at-stdlib.webp",
+      "phase": "community",
+      "transcript": [
+        "I have contributed to multiple open source organizations. I have been contributing to stdlib, I think, for over two years now. I think the reason why I've stayed with the organization for a really long time is, of course, because there are tasks over there which I feel really interested to work on. And yes, there is lots of things to do and a lot of areas to explore.",
+        "But I think the more deciding factor on why I've stayed with the organization, and continue to stay in the organization for as long as I can, is because of the people and the community that has helped me grow in the open source environment. And I think that is really important.",
+        "Whenever I attend office hours, or I am participating in those discussions, or talking to the maintainers, or putting PRs and getting review feedback back, I always feel like there's so much to learn and explore and grow in the community, and especially in the organization. And the people and the community over there are very open, and that is why I think I've stayed in the organization.",
+        "And when you start contributing to Google Summer of Code, it is really important to find the right organization, but also finding the right people in the community and the sense of belonging in that organization."
+      ],
+      "from": {
+        "video": "choose-gsoc-organization",
+        "at": "1:08"
+      }
+    },
+    {
+      "slug": "become-the-expert-in-one-area",
+      "id": "mti8C60mm2w",
+      "kind": "short",
+      "title": "Best GSoC 2027 advice",
+      "description": "Pick one subfield in your organization that you enjoy and become its expert. You secure your spot, review others' work, and help newcomers get started.",
+      "summary": [
+        "The most important thing is to become the subject-matter expert in your area. Your organization may work on many subfields, so pick one you enjoy and become its expert for your organization. That secures your spot, makes you one of the best people to review others' work, and lets you help newcomers get started in open source. That is how you become a very strong candidate for Google Summer of Code."
+      ],
+      "label": "Own one subfield",
+      "question": "How do I become a strong GSoC candidate in my organization?",
+      "published": "2026-12-04T18:30:15-08:00",
+      "seconds": 41,
+      "thumbnail": "become-the-expert-in-one-area.webp",
+      "phase": "iterate",
+      "transcript": [
+        "The most important thing is to try to become the subject matter expert in your field. And there could be many subfields your organization could be contributing to.",
+        "Try to pick up one subfield that you enjoy working on, and now become the subject matter expert in that category for your organization, so that you have secured your spot, but also you have become one of the best persons to review other people's work, and also to help other people as well get onboarded to open source, and in this way be a very strong candidate for Google Summer of Code."
+      ],
+      "from": {
+        "video": "choose-gsoc-organization",
+        "at": "14:07"
+      }
+    },
+    {
+      "slug": "not-sure-what-area-to-pick",
+      "id": "wrFQT2y1EB0",
+      "kind": "short",
+      "title": "Confused about GSoC 2027?",
+      "description": "It's okay not to know your area yet. Try one, like app development: watch a few tutorials, build a mini project or two, and see if you'd enjoy it.",
+      "summary": [
+        "It's completely okay if you don't know your category yet, but explore before you look for an organization. Say you think you'd like app development: watch a couple of YouTube tutorials to learn what it is, then build a small project or two. That shows whether you'd like to work on it long term. If not, explore another category. Once you've found the right one, start exploring organizations."
+      ],
+      "label": "Not sure of your area yet?",
+      "question": "What if I don't know what area I want to work in?",
+      "published": "2026-12-05T18:30:15-08:00",
+      "seconds": 53,
+      "thumbnail": "not-sure-what-area-to-pick.webp",
+      "phase": "discover",
+      "transcript": [
+        "It is completely okay if you don't know that category right now, but before you get into finding the right organization, I think it is important to explore and find out what that category could be. For example, let's say you think you are interested in app development and you'd like to explore that. At first, maybe go over YouTube, watch a couple of tutorials to get familiar with what app development is, and maybe make a small mini project or two to get some more experience.",
+        "And I think getting into this space and trying out a project maybe would give you a better sense of: is it something that I would like to work on long term, or is it something that I don't think I'll be able to fit in, and I should find something else? Then you can explore some other categories. And once you have found out the right category for you, I think the next step is then to start exploring organizations."
+      ],
+      "from": {
+        "video": "choose-gsoc-organization",
+        "at": "3:44"
+      }
+    },
+    {
+      "slug": "move-beyond-good-first-issues",
+      "id": "u3uUR6GtVQE",
+      "kind": "short",
+      "title": "Good First Issues Won't Make You Stand Out in GSoC",
+      "description": "Start with an easy issue to learn the codebase and how the project works. Once you're confident, take harder issues: that's how you stand out.",
+      "summary": [
+        "For your first contribution to a repository, pick a task that is easy to start and easy to solve. It may not bring much recognition at first, but the goal then is to get onboarded and familiar with the codebase.",
+        "Once you understand it and feel confident with good first issues, take on heavier, more challenging issues. Stepping out of your comfort zone is how you make a good impression on maintainers and stand out."
+      ],
+      "label": "Step past good first issues",
+      "question": "Are good first issues enough to stand out in GSoC?",
+      "published": "2026-12-06T18:30:36-08:00",
+      "seconds": 57,
+      "thumbnail": "move-beyond-good-first-issues.webp",
+      "phase": "iterate",
+      "transcript": [
+        "It is very important to step out of the good first issues once you feel very confident doing those. But I think if you're making first contribution to a repository, it's always good to pick up a contribution or a task that is easy to onboard onto and also easy to solve.",
+        "Of course, it could happen that it would not give you much recognition in the repository at the start, but at the start, I think what's important for us is to first start getting onboarded onto all of these different things in the repository that are going on, of course, getting familiar with the codebase. And once we have developed sort of that understanding, we can pick up heavier tasks and more challenging issues to solve, because you always have to step out of your comfort zone in order to form a really good impression on the maintainer side. And that is how you will be able to stand out in the repository that you're contributing to."
+      ],
+      "from": {
+        "video": "first-open-source-contribution",
+        "at": "47:05"
+      }
+    },
+    {
+      "slug": "is-the-repository-still-active",
+      "id": "8cZLCI1pwSo",
+      "kind": "short",
+      "title": "Is your GSoC 2027 org still alive?",
+      "description": "Three quick checks on a repository: how recently issues were opened, how recently PRs were opened, and whether PRs are actually getting merged.",
+      "summary": [
+        "I check three things on a repository, here Gemini CLI. First, the issues: some were opened an hour ago. Second, the pull requests (PRs): some were opened 52 minutes ago, 20 hours ago, yesterday. Third, the closed PRs that were merged: some were merged yesterday and two days ago. That tells me the repository is active, so a good contribution can get merged and reviewed by the maintainers."
+      ],
+      "label": "Is the repo still active?",
+      "question": "How do I check if a GSoC organization's repository is active?",
+      "published": "2026-12-07T06:30:06-08:00",
+      "seconds": 41,
+      "thumbnail": "is-the-repository-still-active.webp",
+      "phase": "evaluate",
+      "transcript": [
+        "I'd look into the issues and how active they are. So you would see that there are issues over here that were literally created an hour ago. I'd also look at the pull requests. You can see pull requests which are pretty active over here: 52 minutes ago, 20 hours ago. Some of the pull requests were opened yesterday.",
+        "I'd also look at the closed PRs which have been merged, and you can see the same pattern over here. There are some PRs which were merged yesterday and two days ago. So that gives me an indication that the repository is active and I can start contributing to it. And maybe if I make a good contribution, my code will get merged, and I'll also get reviews from the maintainers."
+      ],
+      "from": {
+        "video": "choose-gsoc-organization",
+        "at": "7:46"
+      }
+    },
+    {
+      "slug": "find-your-org-in-three-prompts",
+      "id": "I8m6aRYdyVE",
+      "kind": "short",
+      "title": "Find Your GSoC 2027 Organization in Just 3 Prompts",
+      "description": "A real Claude Code session with git-into-gsoc: three prompts find three organizations for a Python beginner, compare them, and suggest a first issue.",
+      "summary": [
+        "I try git-into-gsoc with an example persona: preparing for GSoC 2027, knows Python, basic Git and some data analysis, interested in AI/ML, and new to open source. The first prompt gives three organizations with reasons. The second compares them side by side, including how many outside pull requests were merged and the first human replies. The third suggests a good first issue to read. The usual strategies for choosing still apply."
+      ],
+      "label": "Find orgs in 3 prompts",
+      "question": "Can an AI assistant help me find a GSoC organization?",
+      "published": "2026-12-07T11:00:05-08:00",
+      "seconds": 61,
+      "thumbnail": "find-your-org-in-three-prompts.webp",
+      "phase": "discover",
+      "transcript": [
+        "Let's consider a persona where I am preparing for GSoC 2027. I know Python, basic Git and some data analysis. So I am interested in the AI/ML space, and I'm new to open source. We want to use git-into-gsoc to help us find the three suitable organizations.",
+        "We have been given these three organizations, and also a couple of reasons on why it fits. Let's send our next prompt, where we would compare these organizations more deeply. Okay, so we have a side-by-side comparison as well. We have insights on how many outside PRs were merged and the first human replies on those PRs.",
+        "You can look into what are the good first issues I can contribute to, and it seems to give us this issue over here, and you can just go to this issue, read over the specs. So feel free to check this out. This is a completely free, open source tool, and I would say all the strategies that we have discussed in this video to find the right organization are still applicable."
+      ],
+      "from": {
+        "video": "choose-gsoc-organization",
+        "at": "17:14"
+      }
+    },
+    {
+      "slug": "check-ai-suggested-code",
+      "id": "9k5j7L64gu0",
+      "kind": "short",
+      "title": "Never Blindly Trust AI-Generated Code for GSoC 2027",
+      "description": "Claude suggested pytest.approx in my first MDAnalysis PR. I checked the codebase and NumPy's docs before using it. Be able to explain every change.",
+      "summary": [
+        "In my first MDAnalysis contribution, Claude suggested using pytest.approx, and I was skeptical. So I searched the codebase in VS Code and found it was already used there, which made the change look reasonable. I kept questioning it, and the official NumPy documentation confirmed the tolerance value. Even if an AI gives you the exact change, you should be able to explain why you made it."
+      ],
+      "label": "Check what AI suggests",
+      "question": "Can I trust code that an AI assistant suggests?",
+      "published": "2026-12-07T18:30:07-08:00",
+      "seconds": 46,
+      "thumbnail": "check-ai-suggested-code.webp",
+      "phase": "contribute",
+      "transcript": [
+        "It gave me a suggestion that I should use pytest.approx, and I was a bit skeptical on why do we use this. So I opened VS Code, and what I did was I first searched up if they were actually using approx. And I did find out some references here, which gave me an understanding on: okay, maybe that seems like a good change here.",
+        "I was questioning it, and then I went back and forth, and it guided me that NumPy, this is from the official documentation, suggests that if your decimal is equal to this, your threshold value, if you're using absolute tolerance value exact, it should be this. Okay, which gave me a confirmation: okay, we can make this change. But again, if it gives you the exact changes, you should be able to reason well on why you made this change."
+      ],
+      "from": {
+        "video": "first-open-source-contribution",
+        "at": "34:46"
+      }
+    },
+    {
+      "slug": "read-the-contributing-guide-first",
+      "id": "HFaE_lSZ7Y4",
+      "kind": "short",
+      "title": "First Open Source Contribution? Check These 3 Things",
+      "description": "Before you touch code, read the repository's install steps, its contributing guide and its development setup. Gemini CLI is the example here.",
+      "summary": [
+        "Before you start, read the repository's contributing guide and development environment setup. Well-established projects, like Gemini CLI with its many stars, are usually organized to guide your first contribution. Gemini CLI has instructions to install it and set up the repository for local development, plus a contributing guide for first-time contributors. Explore that side of a project and see how you can start contributing."
+      ],
+      "label": "Read the setup and guide first",
+      "question": "What should I read before my first open source contribution?",
+      "published": "2026-12-07T23:00:16-08:00",
+      "seconds": 45,
+      "thumbnail": "read-the-contributing-guide-first.webp",
+      "phase": "orient",
+      "transcript": [
+        "Definitely go over their contributing guides, definitely go over their development environment setup. The organizations which are well established, like Gemini CLI, with a very high number of stars, they would be pretty organized in a way to guide you on how you can make your first contribution.",
+        "You can notice that they have instructions on how to install it and properly set up the repository, so you can start your local development on it, and they would also have a contributing guide for people who want to start their first contribution for the repository. Try to explore that aspect and try to see how you can start contributing to those."
+      ],
+      "from": {
+        "video": "choose-gsoc-organization",
+        "at": "7:46"
+      }
+    },
+    {
+      "slug": "using-ai-for-open-source-contributions",
+      "id": "am85AOwIDpQ",
+      "kind": "short",
+      "title": "Using AI for GSoC 2027? Watch This First",
+      "description": "How much AI is OK depends on the organization's AI policy. Claude helped with my MDAnalysis PR but refused to write the code. Understand every change.",
+      "summary": [
+        "Before using AI, ask how comfortable the maintainers are with AI contributions. In my MDAnalysis contribution, I knew which three lines had to change and asked Claude for a one-line reference change with a different example, because the project's AI policy at the time didn't allow copy-pasting AI-generated code. Claude refused to make the changes. Use AI to assist you, but understand what was done and be ready to defend your decisions to a reviewer."
+      ],
+      "label": "Can I use AI to contribute?",
+      "question": "Can I use AI for my GSoC contributions?",
+      "published": "2026-12-08T06:30:12-08:00",
+      "seconds": 61,
+      "thumbnail": "using-ai-for-open-source-contributions.webp",
+      "phase": "contribute",
+      "transcript": [
+        "Okay, I know I would probably use AI to make contributions, but how are the maintainers, how much are the maintainers comfortable with AI contributions?",
+        "And then I went back and forth on: I know these are the three lines that need to be changed. How should they be changed? If I can get a one-line reference change, maybe with a different example, because again, based on their AI policy, you cannot straight away copy-paste code or have AI generate all of the code. And that's why my Claude also denied making those changes.",
+        "So the main important point is, according to me, you can use AI to assist you through all the contributions, but you at least should have a really good understanding of what was done there, and you should be able to back up your decisions, or your collective decisions with AI, when a reviewer reviews your changes or requests feedback on your changes."
+      ],
+      "from": {
+        "video": "first-open-source-contribution",
+        "at": "34:46"
+      }
+    },
+    {
+      "slug": "dont-wait-for-the-org-list",
+      "id": "RKssaqLuLp8",
+      "kind": "short",
+      "title": "Don't Wait for the GSoC 2027 Organization List. Do This Instead.",
+      "description": "The 2027 list isn't out. Start with organizations selected in 2026, or every year since 2024, and ask maintainers if they plan to apply for 2027.",
+      "summary": [
+        "The 2027 organization list isn't out yet, so don't wait for it. Start with organizations selected in 2026, or, to improve your odds, ones selected consistently for the last three years. No organization selected this year is guaranteed to be selected again, so ask the maintainers whether they plan to take part in GSoC 2027.",
+        "Of the 183 organizations on the 2026 list, 145 were also on the 2025 list."
+      ],
+      "label": "Don't wait for the org list",
+      "question": "Should I wait for the GSoC 2027 organization list?",
+      "published": "2026-12-08T18:30:04-08:00",
+      "seconds": 40,
+      "thumbnail": "dont-wait-for-the-org-list.webp",
+      "phase": "discover",
+      "transcript": [
+        "The 2027 organization list is not released yet. So if you're in this spot, I think the best strategy is just to look at organizations which were probably selected in 2026, or if you want to increase your chance, you can look for multiple years. You can look for organizations which have been consistently selected for the last three years.",
+        "Of course, there could be higher chances for some organizations over the other, but there is no guarantee of an organization which is selected this year to be selected again next year. And you can, of course, go to those organizations and ask the maintainers as well if they're looking for participating in Google Summer of Code 2027."
+      ],
+      "from": {
+        "video": "choose-gsoc-organization",
+        "at": "5:19"
+      },
+      "same_as": "look-at-returning-organizations",
+      "expires": {
+        "on": "2027-02-18",
+        "note": "Recorded before Google published the GSoC 2027 organizations on 18 February 2027. The new list is on the organizations page.",
+        "href": "orgs/"
+      }
+    },
+    {
+      "slug": "issue-already-has-a-pull-request",
+      "id": "vRg1Y8Xwk_0",
+      "kind": "short",
+      "title": "Can't Find an Issue for GSoC 2027? Watch This.",
+      "description": "The issue I picked already had a PR from a maintainer. Unless you find real problems in an existing PR, don't open a competing one: find a newer issue.",
+      "summary": [
+        "While picking my first issue, I found that a maintainer had already opened a pull request (PR) for it. In that case, don't override someone's PR unless you can find problems in it or spots where it isn't well made. I was confident the maintainer had done a better job than I could as a first-time contributor, so I didn't open my own PR on top of theirs. I looked for newer issues instead."
+      ],
+      "label": "Issue already has a PR?",
+      "question": "What should I do if someone already opened a PR for my issue?",
+      "published": "2026-12-09T06:30:09-08:00",
+      "seconds": 39,
+      "thumbnail": "issue-already-has-a-pull-request.webp",
+      "phase": "find_issues",
+      "transcript": [
+        "It seems like now the maintainer already has a pull request for it. So again, if this is the case, it's good not to override someone's pull request, unless you can go into the pull request and find issues into that, or maybe find spots where the pull request is not well made.",
+        "I would not override this PR and create my own PR on top of it, because I have good confidence that this maintainer has done a really good job, and even a better job than what I could do as a first-time contributor here. So which means we need to look for issues which are new."
+      ],
+      "from": {
+        "video": "first-open-source-contribution",
+        "at": "26:08"
+      }
+    },
+    {
+      "slug": "learn-from-a-merged-pull-request",
+      "id": "PAYRcWekYLA",
+      "kind": "short",
+      "title": "Before Your First GSoC 2027 PR, Do This!",
+      "description": "Before my first MDAnalysis PR, I studied a merged PR from another first-time contributor: its commit message, description and changes. Then I adapted mine.",
+      "summary": [
+        "A lot of open source contribution is finding a reference and adapting it to your own work. Before my first pull request (PR), I read a merged PR to see what was expected in the commit message, the PR description and the changes. It was also that author's first contribution, and they had added their name to the project's authors list, which I needed to do too. I took the similar parts and adapted my PR description to them."
+      ],
+      "label": "Study a merged first PR",
+      "question": "How do I know what to put in my first pull request?",
+      "published": "2026-12-10T06:30:35-08:00",
+      "seconds": 43,
+      "thumbnail": "learn-from-a-merged-pull-request.webp",
+      "phase": "contribute",
+      "transcript": [
+        "A lot of the contribution in open source is just to find the reference that you can use and then adapt it to your own contribution. I went over a previous reference PR that was merged, so I can get a good understanding on what is expected for the commit message that would be on the PR, what is expected for the PR description, and also looking at the changes.",
+        "What do I need to do? Seems like this was also the first-time contribution from this author here. So they added their name over here, which is what I need to do as well. And that's what I did. I picked up the things that were similar to the PR over here, and then I adapted my PR description to that."
+      ],
+      "from": {
+        "video": "first-open-source-contribution",
+        "at": "38:35"
+      }
+    },
+    {
+      "slug": "why-google-changed-gsoc-2027",
+      "id": "RPBv7TjfC1U",
+      "kind": "short",
+      "title": "GSoC 2027 Is Official! Google Changed the Rules",
+      "description": "GSoC 2027 is official, with significant changes. My reading of why: people gamed the system with AI instead of taking part in the community.",
+      "summary": [
+        "GSoC 2027 is officially here, and Google has made some significant changes. As I understand it, Google was seeing a lot of people trying to game the system: using AI to make open source contributions and relying heavily on it without being involved in the community, which is the whole purpose of Google Summer of Code. Google made some important changes for this year, and the full video goes through each one."
+      ],
+      "label": "Why GSoC 2027 changed",
+      "question": "What changed in GSoC 2027, and why?",
+      "published": "2026-12-10T09:02:20-08:00",
+      "seconds": 23,
+      "thumbnail": "why-google-changed-gsoc-2027.webp",
+      "phase": "learn",
+      "transcript": [
+        "GSoC 2027 is officially here, and Google has made some significant changes this year. They were seeing a lot of people trying to game the system and use AI to make open source contributions, and heavily rely on AI without being involved in the community, which is the whole purpose of Google Summer of Code. That is why they have made some important changes this season. So I'll go over those changes."
+      ],
+      "from": {
+        "video": "gsoc-2027-changes",
+        "at": "0:00"
+      },
+      "expires": {
+        "on": "2027-11-10",
+        "note": "This is about GSoC 2027, which has ended. Rules and dates change each year, so check Google's current program pages.",
+        "href": "https://summerofcode.withgoogle.com/rules"
+      }
+    },
+    {
+      "slug": "gsoc-2027-timeline-dates",
+      "id": "tpPcN1NpLAY",
+      "kind": "short",
+      "title": "GSoC 2027 Timeline: All the Important Dates You Need to Know",
+      "description": "Google's GSoC 2027 dates: organizations announced Feb 18, idea talks to Mar 14, applications Mar 15 to 30, accepted projects announced Apr 29.",
+      "summary": [
+        "Google has published the official GSoC 2027 timeline. Accepted organizations are announced on February 18. From February 18 to March 14, you can discuss project ideas with the organizations. Contributor applications run from March 15 to March 30. Accepted contributor projects are announced on April 29. These are Google's dates, so check the official timeline for exact times."
+      ],
+      "label": "GSoC 2027 key dates",
+      "question": "What are the GSoC 2027 dates?",
+      "published": "2026-12-10T18:30:20-08:00",
+      "seconds": 29,
+      "thumbnail": "gsoc-2027-timeline-dates.webp",
+      "phase": "learn",
+      "transcript": [
+        "The GSoC 2027 official timeline is also released. You as a contributor would know on February 18th when the list of accepted organizations would be published. And then from February 18th to March 14th, you can discuss those application ideas with the organizations.",
+        "The application period would begin on March 15th, and it would go until March 30th. And at the end, April 29th would be the date when the accepted GSoC contributor projects would be announced."
+      ],
+      "from": {
+        "video": "gsoc-2027-changes",
+        "at": "5:00"
+      },
+      "official": {
+        "href": "https://developers.google.com/open-source/gsoc/timeline",
+        "text": "Official GSoC timeline"
+      },
+      "expires": {
+        "on": "2027-11-10",
+        "note": "This is about GSoC 2027, which has ended. Rules and dates change each year, so check Google's current program pages.",
+        "href": "https://summerofcode.withgoogle.com/rules"
+      }
+    },
+    {
+      "slug": "dont-just-comment-assign-me",
+      "id": "wmaORs0-Yko",
+      "kind": "short",
+      "title": "Stop Commenting \"Assign Me\" on GitHub. Do This Instead.",
+      "description": "Before asking to be assigned, understand the issue, reproduce the bug, find a fix and test it locally. Then comment with what you found and ask.",
+      "summary": [
+        "I'd recommend not just commenting to ask if you can be assigned an issue. That can work, but first understand what the issue is about. Once you do, go back and comment with what you've done: you identified the bug, you could reproduce it, you think you have the fix, and you tested it locally. Then, before you open a pull request (PR), ask to be assigned."
+      ],
+      "label": "Don't just say \"assign me\"",
+      "question": "How should I ask to be assigned an issue?",
+      "published": "2026-12-11T06:30:09-08:00",
+      "seconds": 35,
+      "thumbnail": "dont-just-comment-assign-me.webp",
+      "phase": "find_issues",
+      "transcript": [
+        "I would highly recommend you not to just leave a comment on if you can assign me this issue. That could work, but I think what is really important is to first have a background and a good understanding of what the issue is about.",
+        "Once you have that understanding, then only I'll go back to the issue and I'll comment as in: oh, I identified the bug, I could reproduce it. I think this is the fix, and I have tested it on my local end. I think everything works, but before I open a PR, could you please assign me this issue?"
+      ],
+      "from": {
+        "video": "first-open-source-contribution",
+        "at": "26:08"
+      }
+    },
+    {
+      "slug": "is-ai-allowed-in-gsoc-2027",
+      "id": "2Uf6g5_-tN4",
+      "kind": "short",
+      "title": "Is AI Banned in GSoC 2027?",
+      "description": "Google now requires every organization applying to GSoC 2027 to define its own AI usage policy, so what is allowed depends on the organization.",
+      "summary": [
+        "The biggest changes for GSoC 2027 are about AI. Google is asking organizations to think about AI contributions and to find people who have technical skills and also care about the open source community. So Google now requires every organization applying to GSoC to clearly define its AI usage policy: what is acceptable for any contributor who comes to it. What you may do depends on that organization's policy."
+      ],
+      "label": "Is AI banned in GSoC 2027?",
+      "question": "Is AI allowed in GSoC 2027?",
+      "published": "2026-12-11T18:30:31-08:00",
+      "seconds": 30,
+      "thumbnail": "is-ai-allowed-in-gsoc-2027.webp",
+      "phase": "learn",
+      "transcript": [
+        "The big major changes are based on the AI policies, and Google really insisting organizations to think about AI contributions and finding the right people who not only have good technical skills or coding background, but also are really interested in the open source community.",
+        "So that is why now Google requires every organization who is applying to GSoC to clearly define what their AI usage policy is, and what is acceptable for any contributor which is coming to their organization to contribute."
+      ],
+      "from": {
+        "video": "gsoc-2027-changes",
+        "at": "1:05"
+      },
+      "official": {
+        "href": "https://developers.google.com/open-source/gsoc/resources/ai_guidance",
+        "text": "Google's GSoC AI guidance"
+      },
+      "expires": {
+        "on": "2027-11-10",
+        "note": "This is about GSoC 2027, which has ended. Rules and dates change each year, so check Google's current program pages.",
+        "href": "https://summerofcode.withgoogle.com/rules"
+      }
+    },
+    {
+      "slug": "gsoc-2027-proposal-limit",
+      "id": "SSZKGLyc1XY",
+      "kind": "short",
+      "title": "GSoC 2027: Google Reduced the Proposal Limit from 3 to 2!",
+      "description": "Google cut the GSoC 2027 proposal limit from three to two. My take: two is still enough for one main proposal and one backup.",
+      "summary": [
+        "Google's rule used to let you submit three proposals at a time, across different organizations and projects. For GSoC 2027, the limit is two. I don't think that's a big change. Two is still a decent number: you can submit your main proposal and keep a backup in case you think the main one won't be selected."
+      ],
+      "label": "Proposal limit: 3 to 2",
+      "question": "How many proposals can I submit in GSoC 2027?",
+      "published": "2026-12-12T18:30:22-08:00",
+      "seconds": 22,
+      "thumbnail": "gsoc-2027-proposal-limit.webp",
+      "phase": "proposal",
+      "transcript": [
+        "You were allowed to submit three proposals at a given time across different organizations and different projects, but now the number has been reduced from three to two, which I don't think is a big significant change. Two is also a decent number, where you can submit your proposal, your main proposal, and have a backup proposal as well, in case you think your main proposal won't be selected."
+      ],
+      "from": {
+        "video": "gsoc-2027-changes",
+        "at": "0:38"
+      },
+      "official": {
+        "href": "https://developers.google.com/open-source/gsoc/faq",
+        "text": "Official GSoC FAQ"
+      },
+      "expires": {
+        "on": "2027-11-10",
+        "note": "This is about GSoC 2027, which has ended. Rules and dates change each year, so check Google's current program pages.",
+        "href": "https://summerofcode.withgoogle.com/rules"
+      }
+    },
+    {
+      "slug": "talk-to-the-community-first",
+      "id": "bhpAuYX1Ws4",
+      "kind": "short",
+      "title": "GSoC 2027: Do This Before Your First PR",
+      "description": "Google asks contributors to join an organization's community first: settle in, introduce yourself and join discussions before you open pull requests.",
+      "summary": [
+        "Google is asking contributors to approach the community first. Join the community channels of the organization you want to contribute to, settle in, introduce yourself, and take part in discussions before you start making pull requests (PRs). It's important to find the right organization for you first, rather than mass-creating PRs, which AI agents can do easily today."
+      ],
+      "label": "Join the community first",
+      "question": "Should I talk to the community before opening my first PR?",
+      "published": "2026-12-13T06:30:07-08:00",
+      "seconds": 27,
+      "thumbnail": "talk-to-the-community-first.webp",
+      "phase": "community",
+      "transcript": [
+        "Google is insisting all the contributors to first approach the community, first join their community channels for the organization that you want to contribute to. Settle in the community, introduce yourself, make more involved in those discussions before you start contributing and making PRs for that organization.",
+        "Because it's important to first find the right organization for you, rather than mass-creating PRs, which can be done easily by AI agents today."
+      ],
+      "from": {
+        "video": "gsoc-2027-changes",
+        "at": "1:43"
+      },
+      "official": {
+        "href": "https://developers.google.com/open-source/gsoc/faq",
+        "text": "Official GSoC FAQ"
+      }
+    }
+  ]
+}

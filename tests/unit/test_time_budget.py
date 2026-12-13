@@ -110,3 +110,21 @@ def test_ideas_too_big_for_the_saved_hours_are_marked_and_listed_last() -> None:
     assert note is not None and "about 110 hours" in note and "2 idea(s)" in note
     assert _mark_ideas_too_big([{"hours": 350}], 20) is None
     assert _mark_ideas_too_big([{"hours": 350}], None) is None
+
+
+def test_the_proposal_share_starts_once_organizations_are_announced() -> None:
+    """A fresh profile, 70 days before organizations were announced, was told to spend
+    120 hours on "Proposal: draft from the template, get mentor feedback, revise": the
+    split followed the deadline, whatever the phase (audit, 2026-12-09)."""
+    state = ProgressState(profile={"hours_per_week": 15})
+    milestones = (
+        ("orgs_announced", "Organizations announced", 70, False),
+        ("proposal_deadline", "Proposal deadline", 110, False),
+    )
+    early = time_budget(state, _program(*milestones, phase="before_announcement"))
+    assert early is not None and early["until"] == "Proposal deadline"
+    assert not any(part["what"].startswith("Proposal") for part in early["suggested_split"])
+    assert early["suggested_split"][1]["what"].startswith("Set the project up")
+    for phase in ("org_exploration", "proposal_window"):
+        later = time_budget(state, _program(*milestones, phase=phase))
+        assert later is not None and later["suggested_split"][0]["what"].startswith("Proposal")

@@ -72,6 +72,16 @@ def rate_limited() -> httpx.Response:
     )
 
 
+@pytest.fixture
+def dates_before_2027_were_published(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The embedded dates as they were until Google published 2027 on 2026-12-09, for
+    tests of a year the package has no official dates for."""
+    from git_into_gsoc.gsoc import timeline
+
+    older = {year: program for year, program in timeline.load_history().items() if year < 2027}
+    monkeypatch.setattr(timeline, "load_history", lambda: older)
+
+
 @pytest.fixture(autouse=True)
 def hermetic_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     """Isolate every test from the user's tokens, cache, data, and the network."""

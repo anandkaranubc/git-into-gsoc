@@ -129,7 +129,8 @@ def test_no_filler_words_in_docs() -> None:
     pattern = re.compile(r"\b(" + "|".join(re.escape(w) for w in AVOID) + r")\b", re.IGNORECASE)
     offenders = []
     for path in _markdown_files():
-        if path.name == "CHANGELOG.md":
+        # A transcript is what was said, word for word (site/videos/transcripts/).
+        if path.name == "CHANGELOG.md" or path.parent.name == "transcripts":
             continue
         for number, line in _prose_lines(path):
             match = pattern.search(line)
@@ -150,6 +151,9 @@ def test_relative_links_and_anchors_resolve() -> None:
             where = f"{path.relative_to(ROOT)}:{number}"
             if not dest.exists():
                 offenders.append(f"{where}: {target} does not exist")
+            # A video's notes write a moment as [2:40](#t-160); build_videos.py makes it a time link.
+            elif re.fullmatch(r"t-\d+", fragment) and path.parent.name == "notes":
+                continue
             elif fragment and dest.suffix == ".md" and fragment not in _anchors(dest):
                 offenders.append(f"{where}: no heading for #{fragment} in {dest.relative_to(ROOT)}")
     assert not offenders, "Broken links:\n  " + "\n  ".join(offenders)

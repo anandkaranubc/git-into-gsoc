@@ -109,11 +109,13 @@ def test_recommend_without_anything_explains(api: respx.MockRouter) -> None:
 
 
 def test_issues_without_a_language_use_the_saved_profile(api: respx.MockRouter) -> None:
-    ProgressStore().set_profile(technologies=["JS", "React"])
+    # Ruby, which an organization in the test list uses on GitHub: a language none lists
+    # is no longer searched on all of GitHub.
+    ProgressStore().set_profile(technologies=["Ruby", "React"])
     data = GSoCToolkit().find_issues(max_results=3)
     query = api.calls.last.request.url.params["q"]
     assert "language:" in query
-    assert data["language_used"] == "JS"
+    assert data["language_used"] == "Ruby"
     assert "saved profile" in data["note"]
     explicit = GSoCToolkit().find_issues(language="python", max_results=3)
     assert explicit["language_used"] == "python"

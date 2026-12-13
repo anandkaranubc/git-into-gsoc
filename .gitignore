@@ -65,4 +65,9 @@ site/start/
 site/docs/
 site/videos/index.html
 site/videos/*/
+!site/videos/notes/
+!site/videos/transcripts/
 site/sitemap.xml
+
+# Written by scripts/build_site.py (the year page), like the folders above
+site/gsoc-*/

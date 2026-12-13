@@ -1,7 +1,8 @@
 name: Refresh organization snapshot
 
 # The package embeds a compact copy of the official organization list and every
-# organization's history so `orgs` works offline. Keep it fresh without a human
+# organization's history so `orgs` works offline, and each published year's official
+# dates, which the site's dates page reads. Keep them fresh without a human
 # remembering to run the refresher before each release.
 
 on:
@@ -123,4 +124,4 @@ jobs:
           fi
           gh pr create --base main --head "$branch" \
             --title "chore(data): refresh the organization snapshot and evidence" \
-            --body "Weekly refresh of the embedded organization list and history from the official site and the community archive, and (on the first Monday of each month) the ideas-page and repository evidence used to rank matches. Close and reopen this pull request to run CI (bot-created pull requests do not trigger workflows); CI also runs the ranking benchmark (tests/unit/test_match_benchmark.py), so a red benchmark means the new data made recommendations worse. Then squash-merge."
+            --body "Weekly refresh of the embedded organization list and history from the official site and the community archive, the official program dates, and (on the first Monday of each month) the ideas-page and repository evidence used to rank matches. Close and reopen this pull request to run CI (bot-created pull requests do not trigger workflows); CI also runs the ranking benchmark (tests/unit/test_match_benchmark.py), so a red benchmark means the new data made recommendations worse. Then squash-merge."

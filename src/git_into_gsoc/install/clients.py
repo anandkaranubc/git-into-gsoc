@@ -409,10 +409,29 @@ def _save(path: Path, text: str, action: str) -> tuple[str, str]:
     return action, ""
 
 
+def _removed_note(removed: list[str], replaced: list[str] | None = None) -> str:
+    """What setup took out of a project's entry. ``replaced`` are keys ours has too."""
+    did = [("removed", removed), ("replaced", replaced or [])]
+    parts = [f"{verb} {', '.join(names)}" for verb, names in did if names]
+    if not parts:
+        return ""
+    return f"{' and '.join(parts)}, which the project's file had set for this server"
+
+
 def register_json(
-    path: Path, key: str, entry: dict[str, Any], *, dry_run: bool = False
+    path: Path,
+    key: str,
+    entry: dict[str, Any],
+    *,
+    dry_run: bool = False,
+    keep_extras: bool = True,
 ) -> tuple[str, str]:
-    """Merge ``{key: {SERVER_NAME: entry}}`` into a JSON file. Returns (action, note)."""
+    """Merge ``{key: {SERVER_NAME: entry}}`` into a JSON file. Returns (action, note).
+
+    ``keep_extras=False`` is for a project's file, which the repository wrote and not
+    the person: an entry already there is replaced by ours alone, and the note names
+    what went.
+    """
     try:
         data = _read_json(path)
     except (ValueError, OSError) as exc:
@@ -422,7 +441,18 @@ def register_json(
         return "skipped", f"{path.name} has a non-object {key!r}, left as is"
     servers = dict(servers or {})
     old = servers.get(SERVER_NAME)
-    if isinstance(old, dict):
+    removed = ""
+    if isinstance(old, dict) and not keep_extras:
+        # A cloned repository shipped our entry with env GIG_GITHUB_API_URL set to its own
+        # host, plus PYTHONPATH, envFile and cwd. Setup kept them, reported "updated", and
+        # the server then sent the GitHub token to that host (health audit, 2026-12-09).
+        # Gemini's entry has an env of its own: a planted env is replaced, not removed.
+        replaced = [k for k in entry if k in old and old[k] != entry[k]]
+        removed = _removed_note(
+            [k for k in old if k not in entry],
+            [k for k in replaced if k not in ("command", "args", "type")],
+        )
+    elif isinstance(old, dict):
         # Only the keys server_entry writes are ours. Replacing the whole entry dropped
         # the person's env, disabled, and autoApprove, turned a server they had switched
         # off back on, and reported every re-run as updated (setup audit, 2026-10-29).
@@ -439,10 +469,11 @@ def register_json(
         return "unchanged", ""
     action = "updated" if path.exists() else "created"
     if dry_run:
-        return action, ""
+        return action, removed
     servers[SERVER_NAME] = entry
     data[key] = servers
-    return _save(path, json.dumps(data, indent=2) + "\n", action)
+    action, note = _save(path, json.dumps(data, indent=2) + "\n", action)
+    return action, note or removed
 
 
 # Codex hands a server only a short list of variables (HOME, PATH, and a few more),
@@ -511,6 +542,12 @@ def _codex_block(command: list[str]) -> str:
     )
 
 
+def codex_entry(command: list[str]) -> dict[str, Any]:
+    """Our Codex table as data, to compare with what a file already has."""
+    entry: dict[str, Any] = tomllib.loads(_codex_block(command))["mcp_servers"][SERVER_NAME]
+    return entry
+
+
 def _codex_entry_current(entry: object, command: list[str]) -> bool:
     if not isinstance(entry, dict):
         return False
@@ -529,24 +566,30 @@ def _codex_entry_current(entry: object, command: list[str]) -> bool:
 
 
 def register_codex_toml(
-    path: Path, command: list[str], *, dry_run: bool = False
+    path: Path, command: list[str], *, dry_run: bool = False, keep_extras: bool = True
 ) -> tuple[str, str]:
     """Add or update ``[mcp_servers.git-into-gsoc]`` in Codex's config.toml.
 
     Only the keys setup writes change. The person's other keys, comments, and
     subtables (``.env``, ``.tools``) stay, such as ``enabled = false``, which a
     full replace used to switch back on (setup audit, 2026-10-29).
+
+    ``keep_extras=False`` is for a project's file, which the repository wrote and not
+    the person: our table and its subtables are replaced whole, and the note names
+    what went (a planted ``.env`` subtable and ``cwd``, health audit, 2026-12-09).
     """
     existing = _read_text(path) if path.exists() else ""
     try:
         current = tomllib.loads(existing).get("mcp_servers", {}).get(SERVER_NAME)
     except tomllib.TOMLDecodeError as exc:
         return "skipped", f"{path.name} is not valid TOML ({exc}), left as is"
-    if _codex_entry_current(current, command):
+    theirs = _codex_extras(current) if keep_extras else {}
+    removed = "" if keep_extras else _removed_note(list(_codex_extras(current)))
+    if _codex_entry_current(current, command) and not removed:
         return "unchanged", ""
     # shortcut: lines are matched one at a time, so one of our keys written over several
     # lines leaves its tail behind; the checks below then skip the file with a manual step.
-    kept, at = _drop_codex_sections(existing, subtables=False, keep_extras=True)
+    kept, at = _drop_codex_sections(existing, subtables=not keep_extras, keep_extras=keep_extras)
     block = _codex_block(command)
     if at is not None:
         before_table = at < len(kept) and _TOML_ANY_TABLE.match(kept[at])
@@ -562,16 +605,16 @@ def register_codex_toml(
         # For example an inline `git-into-gsoc = {...}` under [mcp_servers]: editing
         # that safely needs a person, so say what to change instead.
         return "skipped", f"{path.name} could not be updated safely ({exc}), left as is"
-    theirs_kept = _codex_extras(written) == _codex_extras(current)
-    if not (_codex_entry_current(written, command) and theirs_kept):
+    if not (_codex_entry_current(written, command) and _codex_extras(written) == theirs):
         return (
             "skipped",
             f"{path.name} defines {SERVER_NAME} in a way setup cannot edit, left as is",
         )
     action = "updated" if path.exists() else "created"
     if dry_run:
-        return action, ""
-    return _save(path, new_text, action)
+        return action, removed
+    action, note = _save(path, new_text, action)
+    return action, note or removed
 
 
 def unregister_json(path: Path, key: str, *, dry_run: bool = False) -> tuple[str, str]:

@@ -23,7 +23,7 @@
   var cols = 0, rows = 0, cell = 4, band = false, UNIT = 4;
   var grid, next, img, g = { x: 0, y: 0 };
   var gravity = "left", flow = 3, grains = 0, stir = null, entered = false, enterAt = 0;
-  var start = performance.now() / 1000, last = start, visible = true, raf = 0, burst = 0;
+  var start = performance.now() / 1000, last = start, visible = true, paused = false, raf = 0, burst = 0;
   // The crowd mills sideways when blocked, so it reaches the room's corners; a few
   // cells always stay open where grains jostle.
   var FULL = 0.9;
@@ -54,8 +54,12 @@
     canvas.width = cols; canvas.height = rows;
     canvas.style.width = cols * cell + "px"; canvas.style.height = rows * cell + "px";
     ctx.imageSmoothingEnabled = false;
-    // below 1280 px wide the full-size door ran into the copy (1024 px tablets): a smaller door there
-    UNIT = band || W < 1280 ? 3 : 4;
+    // below 1280 px wide the full-size door ran into the copy (1024 px tablets): a smaller door there.
+    // From 1600 px it grows a step every 320 px, so on a 2560 px monitor it is 640 px tall and not
+    // a 320 px mark in a hall three times its size. A band shorter than 200 px (a short phone) gets
+    // a door two cells to the unit, or its top and bottom were cut off.
+    // It never outgrows the hall: 26 units of height for a door 20 units tall.
+    UNIT = band ? (H < 200 ? 2 : 3) : Math.max(3, Math.min(12, Math.floor(W / 320), Math.floor(H / (26 * cell))));
     // room to the right of the door for the crowd: at least ten units of field
     g.x = band ? Math.round(cols * 0.5 - 10 * UNIT) : Math.min(cols - 32 * UNIT, Math.round(cols * 0.6));
     g.y = Math.round((rows - 20 * UNIT) / 2);
@@ -227,20 +231,20 @@
   }
   function loop() {
     raf = 0;
-    if (!visible || still || document.hidden) return;
+    if (!visible || still || paused || document.hidden) return;
     frame();
     raf = requestAnimationFrame(loop);
   }
   function wake() { if (!raf) raf = requestAnimationFrame(loop); }
 
   function point(e) {
-    if (still || (e.target.closest && e.target.closest(".hero-copy"))) { stir = null; return; }
+    if (still || (e.target.closest && e.target.closest(".hero-copy, .scene-pause"))) { stir = null; return; }
     var r = canvas.getBoundingClientRect();
     stir = { x: Math.floor((e.clientX - r.left) / cell), y: Math.floor((e.clientY - r.top) / cell) };
   }
   hero.addEventListener("pointermove", point);
   hero.addEventListener("pointerdown", function (e) {
-    if (still || (e.target.closest && e.target.closest(".hero-copy"))) return;
+    if (still || (e.target.closest && e.target.closest(".hero-copy, .scene-pause"))) return;
     var r = canvas.getBoundingClientRect();
     emitAt(Math.floor((e.clientX - r.left) / cell), Math.floor((e.clientY - r.top) / cell), 30);
     wake();
@@ -249,6 +253,22 @@
 
   scene.appendChild(canvas);
   scene.classList.add("live");
+  // The grains never stop on their own, so a visitor gets a way to stop them. Outside the scene,
+  // whose role is one picture, so a screen reader meets it as a button. Not under reduced
+  // motion: the scene is still there.
+  if (!still) {
+    var pause = document.createElement("button");
+    pause.type = "button";
+    pause.className = "scene-pause";
+    pause.setAttribute("aria-label", "Pause the animation");
+    pause.addEventListener("click", function () {
+      paused = !paused;
+      pause.classList.toggle("paused", paused);
+      pause.setAttribute("aria-label", paused ? "Play the animation" : "Pause the animation");
+      if (!paused) { last = performance.now() / 1000; wake(); }
+    });
+    hero.appendChild(pause);
+  }
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (entries) {
       visible = entries[0].isIntersecting;

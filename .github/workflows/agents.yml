@@ -60,7 +60,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      CLAUDE_CODE: "2.1.306"
+      CLAUDE_CODE: "2.1.337"
       CODEX: "0.163.0"
       GEMINI_CLI: "0.65.0"
       COPILOT_CLI: "1.0.101"

@@ -282,6 +282,9 @@ def find_paths(tree: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+_DOTTED = r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*"
+
+
 def entry_points(
     tree: list[dict[str, Any]],
     *,
@@ -296,7 +299,11 @@ def entry_points(
         section = re.search(r"\[project\.scripts\]\s*\n((?:[^\[\n][^\n]*\n?)*)", pyproject)
         if section:
             for line in section.group(1).splitlines():
-                match = re.match(r'\s*([\w.-]+)\s*=\s*"([^"]+)"', line)
+                # Only a dotted name is read, never the rest of the value: the reason
+                # below goes into a CodeTour step, where VS Code runs command links, so
+                # `"pkg.cli:main [Open the docs](command:...)"` put a link that types
+                # into the terminal in the tour (audit, 2026-12-09).
+                match = re.match(rf'\s*([\w.-]+)\s*=\s*"({_DOTTED}(?::{_DOTTED})?)', line)
                 if match:
                     module = match.group(2).split(":")[0].replace(".", "/")
                     # The module's real file, under src/, lib/ or wherever it is: the
@@ -316,7 +323,9 @@ def entry_points(
                         )
     if package_json:
         for key in ("main", "bin"):
-            match = re.search(rf'"{key}"\s*:\s*"([^"]+)"', package_json)
+            # A file path and nothing else: the path of a reading step that starts with
+            # "http" becomes a link in the CodeTour file.
+            match = re.search(rf'"{key}"\s*:\s*"([\w@./-]+)"', package_json)
             if match:
                 points.append({"path": match.group(1), "reason": f'package.json "{key}"'})
     candidates = sorted(
@@ -721,10 +730,14 @@ def conventions(
 
 
 _ITEM_START = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
-_MD_LINK = re.compile(r"!?\[([^\]]*)\](?:\([^)]*\)|\[[^\]]*\])")
-_MD_EMPHASIS = re.compile(r"(\*\*|__)(.+?)\1")
+# No part of a link reads past the next "[", and emphasis ends within 300 characters
+# (a quoted sentence is no longer than that). Without those limits each pattern read to
+# the end of the line from every opener: a CONTRIBUTING.md of 65,536 "[" or of " *a"
+# repeated took `orient` 7 seconds, and 200,000 characters over 45 (audit, 2026-12-09).
+_MD_LINK = re.compile(r"!?\[([^\[\]]*)\](?:\([^)\[]*\)|\[[^\[\]]*\])")
+_MD_EMPHASIS = re.compile(r"(\*\*|__)(.{1,300}?)\1")
 _MD_ESCAPE = re.compile(r"\\([\\`*_{}\[\]()#+\-.!>|])")
-_MD_SINGLE_EMPHASIS = re.compile(r"(?<![\w*])([*_])(?=\S)(.+?)(?<=\S)\1(?![\w*])")
+_MD_SINGLE_EMPHASIS = re.compile(r"(?<![\w*])([*_])(?=\S)(.{1,300}?)(?<=\S)\1(?![\w*])")
 
 
 def _logical_lines(text: str) -> list[str]:
@@ -870,11 +883,108 @@ _ISSUE_GATE_RE = re.compile(
     r"require[sd]?[_ -]linked|must (?:reference|link) an issue",
     re.I,
 )
-_TITLE_GATE_RE = re.compile(
-    r"action-semantic-pull-request|semantic[-_ ]pull[-_ ]request|pr[-_ ]title|"
-    r"conventional[-_ ]pr|commitlint.*title",
+# A title check is one step: an action that lints the title, named in `uses:`, or a step
+# that reads the title and tests it. "pr_title" anywhere was not enough: a monthly cron
+# workflow that opens a pull request with the input `pr_title_on_protected:` made
+# `orient`, `draft pr` and `pr-check` say the title is checked (audit, 2026-12-09).
+# Reading in one job and testing in another is not one either: a chat notice that quotes
+# the title, beside `make test || exit 1` in the next job, read as a gate (review,
+# 2026-12-10).
+_USES_LINE_RE = re.compile(r"(?:-\s+)?[\"']?uses[\"']?\s*:")
+_TITLE_ACTION_RE = re.compile(
+    r"semantic[-_]pull[-_]request|semantic[-_]pr\b|pr[-_]lint|"
+    r"conventional[-_]pr|conventional[-_]commits[-_]pr|pr[-_]?conventional[-_]?commits|"
+    r"(?:check|lint|valid\w{0,8}|verify|enforce)[-_](?:pr[-_])?title|"
+    r"title[-_](?:check|lint|valid)|(?<!set-)(?<!update-)(?<!create-)(?<!generate-)pr[-_]title",
     re.I,
 )
+_TITLE_READ_RE = re.compile(
+    r"(?:github\.event|context\.payload)\.pull_request\.title|\bpr view\b.{0,80}\btitle\b", re.I
+)
+# A test of the title is not a check unless a failed test fails the step: a script that
+# ran `.test(title)` only to add a label, a `grep` of the title before `&& gh pr edit
+# --add-label`, and `curl -d "PR: <title>" $HOOK || exit 1` each read as a gate (review,
+# 2026-12-10). These fail the step that reads the title, whatever the line.
+_TITLE_FAILS_RE = re.compile(
+    r"setFailed|commitlint|"
+    r"(?:(?:check|lint|valid\w{0,8}|verify|enforce)[\w-]{0,20}title|title[-_](?:check|lint|valid))"
+    r"[\w-]{0,20}\.(?:py|js|mjs|cjs|ts|sh|rb)\b|"
+    r"^(?:-\s+)?name\s*:.{0,40}\b(?:(?:check|lint|valid\w{0,8}|verify|enforce)\b.{0,20}\btitle|"
+    r"title\b.{0,20}\b(?:check|lint|valid))",
+    re.I,
+)
+_TITLE_VAR_RE = re.compile(r"(\w+)\s*[:=]\s*[\"']?\$\{\{\s*github\.event\.pull_request\.title")
+_SHELL_TEST_RE = re.compile(r"=~|\bgrep\b|\[\[?\s|\.match\(|\.test\(")
+_EXIT_RE = re.compile(r"\bexit\s+(?:1|\"?\$\?\"?)(?![\w$])")
+# A lone `grep -q` fails the step under the runner's `bash -e`; one in a condition does not.
+_QUIET_GREP_RE = re.compile(r"\bgrep\s+(?:-\w*q|--quiet)")
+_CONDITION_RE = re.compile(r"&&|\|\||\b(?:if|then|while|until)\b|\$\(")
+_STEP_START_RE = re.compile(r"\s*-\s+(?:name|uses|run|id|env|if|with|shell|working-directory)\s*:")
+_IF_LINE_RE = re.compile(r"(?:-\s+)?if\s*:")
+
+
+def _workflow_steps(workflow: str) -> list[tuple[list[str], list[str]]]:
+    """Each step of a workflow as (the lines of its job above its steps, its own lines),
+    without comments. Read by indentation, since the tool has no YAML parser: a step is a
+    list item that opens with a step's key, and the deeper lines under it."""
+    steps: list[tuple[list[str], list[str]]] = []
+    above: list[str] = []
+    step: list[str] | None = None
+    indent = 0
+    for line in workflow.splitlines()[:5000]:
+        text = line.strip()[:1000]
+        if not text or text.startswith("#"):
+            continue
+        depth = len(line) - len(line.lstrip())
+        if step is not None and depth > indent:
+            step.append(text)
+        elif _STEP_START_RE.match(line[:200]):
+            step, indent = [text], depth
+            steps.append((above, step))
+        else:
+            if step is not None:  # the first line after a job's steps starts the next job
+                above = []
+            step = None
+            above.append(text)
+    return steps
+
+
+def _lints_title(workflow: str) -> bool:
+    # A `uses:` line of a step, or of a job that calls a shared workflow. Line by line
+    # and cut short: tried from each of 200,000 "uses:" on one line, it took 6 seconds.
+    for line in workflow.splitlines()[:5000]:
+        text = line.strip()[:300]
+        if _USES_LINE_RE.match(text) and _TITLE_ACTION_RE.search(text):
+            return True
+    for above, step in _workflow_steps(workflow):
+        # `if: contains(github.event.pull_request.title, 'WIP')` picks when to run; it
+        # checks nothing. A title passed in the job's `env:` reaches every step.
+        own = [line for line in step if not _IF_LINE_RE.match(line)]
+        passed = [line for line in above if not _IF_LINE_RE.match(line)]
+        if _TITLE_READ_RE.search("\n".join([*passed, *own])) and _fails_on_title(passed, own):
+            return True
+    return False
+
+
+def _fails_on_title(passed: list[str], own: list[str]) -> bool:
+    names = {m.group(1) for line in [*passed, *own] if (m := _TITLE_VAR_RE.search(line))}
+    title_ref = re.compile(
+        "|".join(
+            [r"(?i:title)", *(rf"\$\{{?{re.escape(n)}\b|env\.{re.escape(n)}\b" for n in names)]
+        )
+    )
+    tested = False
+    for line in own:
+        if _TITLE_FAILS_RE.search(line):
+            return True
+        test = bool(_SHELL_TEST_RE.search(line) and title_ref.search(line))
+        if test and _QUIET_GREP_RE.search(line) and not _CONDITION_RE.search(line):
+            return True
+        # `exit 1` after a test of the title, not after a network call that quotes it.
+        tested = tested or test
+        if tested and _EXIT_RE.search(line) and not re.search(r"\b(?:curl|wget)\b", line):
+            return True
+    return False
 
 
 def workflow_gates(workflows: dict[str, str]) -> list[dict[str, str]]:
@@ -892,7 +1002,7 @@ def workflow_gates(workflows: dict[str, str]) -> list[dict[str, str]]:
             if closes:
                 gate += "; pull requests that do not are closed automatically"
             gates.append({"gate": gate, "source": path})
-        if _TITLE_GATE_RE.search(text):
+        if _lints_title(text):
             gates.append(
                 {"gate": "The pull request title is checked against a format", "source": path}
             )
@@ -1025,21 +1135,37 @@ def since_iso(days: int, now: datetime | None = None) -> str:
     return (now - timedelta(days=days)).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
+_TOUR_MARKUP_RE = re.compile(r"[\[\]()`<>]")
+_TOUR_LINK_RE = re.compile(r"https?://[^\s\[\]()`<>\"']+")
+
+
+def _tour_text(text: object) -> str:
+    """Text from a repository, for a CodeTour description: one line, with the characters
+    that write a markdown link escaped.
+
+    VS Code runs `command:` links in a tour. A directory named
+    `http](command:workbench.action.terminal.sendSequence)` and a workflow file named
+    `[Run tests](command:...).yml` each put such a link in a step (review, 2026-12-10).
+    """
+    return _TOUR_MARKUP_RE.sub(lambda m: "\\" + m.group(0), " ".join(str(text).split()))
+
+
 def codetour_from_orientation(data: dict[str, Any]) -> dict[str, Any]:
     """A CodeTour file (VS Code) that walks the reading plan, pinned to the inspected commit."""
     steps: list[dict[str, Any]] = [
         {
             "description": (
-                f"Welcome to {data.get('repo')}. This tour follows the reading plan from "
-                "git-into-gsoc orient: what the project is, how it wants changes made, where the "
-                "code and tests live, and how CI runs the tests. Read; do not skim."
+                f"Welcome to {_tour_text(data.get('repo'))}. This tour follows the reading "
+                "plan from git-into-gsoc orient: what the project is, how it wants changes "
+                "made, where the code and tests live, and how CI runs the tests. Read; do not "
+                "skim."
             )
         }
     ]
     for step in data.get("reading_plan") or []:
         path = str(step.get("path") or "")
-        why = str(step.get("why") or "")
-        if path.startswith("http"):
+        why = _tour_text(step.get("why") or "")
+        if _TOUR_LINK_RE.fullmatch(path):
             steps.append({"description": f"{why}\n\n[{path}]({path})"})
         elif path in set(data.get("docs", {}).get("test_dirs") or []) or path in {
             row["path"] for row in data.get("code_map") or []
@@ -1051,18 +1177,25 @@ def codetour_from_orientation(data: dict[str, Any]) -> dict[str, Any]:
         if row.get("path") in {".", ""}:
             continue
         guess = " (a guess from the name)" if row.get("purpose_is_guess") else ""
+        purpose = _tour_text(row["purpose"])
         steps.append(
             {
                 "directory": row["path"],
-                "description": f"{row['files']} files; purpose: {row['purpose']}{guess}.",
+                "description": f"{_tour_text(row['files'])} files; purpose: {purpose}{guess}.",
             }
         )
     for command in (data.get("test_commands") or [])[:1]:
+        # ">> text" is CodeTour's own link that types the text into the terminal, so the
+        # command must stay as written. One with link characters, or a second line that
+        # would start another such link, is shown as a code block, which links nothing.
+        shown = str(command.get("command") or "").strip()
+        plain = shown == _tour_text(shown)
+        first = (shown.splitlines() or [""])[0]
         steps.append(
             {
                 "description": (
-                    f"Run the tests the way CI does ({command.get('source')}):\n\n"
-                    f">> {command.get('command')}"
+                    f"Run the tests the way CI does ({_tour_text(command.get('source'))}):\n\n"
+                    + (f">> {shown}" if plain else f"    {first}")
                 )
             }
         )

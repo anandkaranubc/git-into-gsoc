@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Start with the symptom below. If you installed from a clone, run these commands from that folder; with the one-line installer you can run them from anywhere. If you are still stuck, the last section explains how to ask for help.
+Find your symptom below; each section says what to try. Still stuck? [Ask for help](#ask-for-help).
 
 ## `git-into-gsoc: command not found`
 
@@ -63,7 +63,14 @@ Check your internet connection and the first error from pip. If a network proxy 
 
 ## `error: GitHub API rate limit exceeded`
 
-The message says when the limit resets and which limit it was. A **search rate limit** is separate from the hourly allowance: GitHub permits 10 searches a minute without a token and 30 with one, and `issues` and `repos` each use at least one search, so wait a minute or narrow the search with `--repo` or `--org`. Cached results keep working meanwhile. If the hint says to run `gh auth login` or set `GITHUB_TOKEN`, you are unauthenticated and limited to 60 requests per hour; see [configuration](configuration.md). A **secondary rate limit** means too many searches in a short time; a token does not remove it, so wait a few minutes. Narrow searches with `--repo` and a small `-n` to use fewer requests. `doctor` shows the main allowance. When the error names another site instead, such as a GitLab server, that site's own limit was reached: wait a few minutes, because a GitHub token does not change it.
+The message says which limit was reached and when it resets. Cached results keep working meanwhile.
+
+- **Hourly limit without a token** (the hint says to run `gh auth login` or set `GITHUB_TOKEN`): 60 requests an hour. Run `gh auth login` once for 5,000; see [configuration](configuration.md). `doctor` shows how many are left.
+- **Search limit:** GitHub allows 10 searches a minute without a token and 30 with one, and `issues` and `repos` each use at least one. Wait a minute.
+- **Secondary limit:** too many searches in a short time. A token does not remove it; wait a few minutes.
+- **Another site** named in the error, such as a GitLab server: that site's own limit. Wait a few minutes; a GitHub token does not change it.
+
+To use fewer requests, narrow searches with `--repo` or `--org` and a small `-n`.
 
 ## Issues marked `unknown` in a list
 
@@ -83,7 +90,7 @@ Also remove a token stored in `.env` if you want to stop using it. Restart the a
 
 Check spelling. A repository argument looks like `sympy/sympy` or a GitHub URL. `issues --org` takes a GitHub login; `repos` and `org` take the GSoC organization name or a GitHub login. Private or deleted repositories also return 404. `issue` refuses pull-request numbers and tells you so.
 
-Run `git-into-gsoc doctor` first: it reports whether the official site, the organization archive, and the commit statistics service answer, so you know which source is down. For organization searches, try a broader `--query` or fewer technologies. The tool cannot discover future participants before Google announces them; until then it shows the latest official list and says so. If the official site and the archive are both unavailable, the error names the source; open the organization list on [summerofcode.withgoogle.com](https://summerofcode.withgoogle.com) in your browser and try again later.
+Run `git-into-gsoc doctor` first: it reports whether the official site, the organization archive, and the commit statistics service answer, so you know which source is down. For organization searches, try a broader `--query` or fewer technologies. If the official site and the archive are both unavailable, the error names the source; open the organization list on [summerofcode.withgoogle.com](https://summerofcode.withgoogle.com) in your browser and try again later.
 
 An empty issue search does not mean the project has no useful work. Try `--label` with the repository's own beginner label (shown by `repo`), `--scope all`, or browse the issue tracker and contribution guide. See [how to choose an issue](guide/05-choose-an-issue.md).
 
@@ -99,13 +106,16 @@ Some organizations host ideas on wikis that block automated readers. `repos` the
 
 `git-into-gsoc mcp` waits for protocol input. It is not an interactive chat command. Press Ctrl+C if you started it manually, then let your assistant launch it.
 
-Run `git-into-gsoc doctor`: it lists which assistants have the skill and which config files register the MCP server. If yours is missing, run `git-into-gsoc setup --assistant NAME` and restart the assistant. If you moved or reinstalled the tool, re-run setup so the registered path is updated; it reports `updated` for the files it changed. A `setup` row that ends in `left as is` means setup did not change that config file. Usually the file has comments or trailing commas, which VS Code and Cursor allow but which setup will not rewrite, because rewriting would drop your comments. Sometimes setup was not allowed to write the file, for example in a read-only folder; the row then says `could not be written`. Setup then prints a manual step with the exact entry to paste, and `doctor` finds the entry once you add it. Before every write setup saves a `.bak` copy next to the file, and it keeps the file's permissions and any symlink. [Set up by hand](assistants.md#set-up-by-hand) has the manual equivalents.
+Run `git-into-gsoc doctor`: it lists which assistants have the skill and which config files register the server. If yours is missing, or you moved or reinstalled the tool, run `git-into-gsoc setup --assistant NAME` and restart the assistant.
+
+A `setup` row that ends in `left as is` means setup would not rewrite that file, usually because it has comments or trailing commas (VS Code and Cursor allow them, and rewriting would drop your comments). `could not be written` means it was not allowed to, for example in a read-only folder. Either way setup prints the exact entry to paste, and `doctor` finds it once you add it. [Set up by hand](assistants.md#set-up-by-hand) has the manual equivalents.
 
 ## A plugin or one-click button installed, but the tools never appear
 
 - `uvx: command not found`, or the server shows as failed: plugins and buttons start the server with [uv](https://docs.astral.sh/uv/). Install it (see [before you start](assistants.md#before-you-start-install-uv)), open a new terminal, and restart the assistant.
 - The first start downloads what the server needs and can take up to a minute. An assistant may report it as disconnected or timed out the first time. Restart the assistant once the download is done.
 - Gemini CLI shows the server as disabled: it starts MCP servers only in folders you trust. Run `/permissions` in the folder, or answer yes when it asks.
+- `claude mcp list` says "Not checked (folder not trusted)": since version 2.1.337, Claude Code checks servers only in folders you trust. Run `claude` in the folder once and answer yes when it asks. The server is still registered.
 - Gemini CLI stops at sign-in with "This client is no longer supported for Gemini Code Assist for individuals": Gemini CLI now needs a paid plan. Use Antigravity instead; see [Gemini CLI](assistants.md#gemini-cli) and [Antigravity](assistants.md#antigravity).
 - Codex says the server took too long to start: the plugin allows 120 seconds. A config you wrote yourself may have only Codex's default of 10. Add `startup_timeout_sec = 60` under `[mcp_servers."git-into-gsoc"]` in `~/.codex/config.toml`, or run `git-into-gsoc setup --assistant codex`, which writes it for you.
 - A one-click button's server asks PyPI for the newest release each time it starts, so it needs network access. Behind a proxy, set `HTTPS_PROXY` where the assistant can see it, or use `git-into-gsoc setup`, which registers the installed command and starts offline.
@@ -113,7 +123,7 @@ Run `git-into-gsoc doctor`: it lists which assistants have the skill and which c
 
 ## Progress will not load
 
-If `progress.json` is damaged (for example by a manual edit), the tool keeps it as `progress.damaged-<date>.json` next to the original, prints a one-line warning, and starts a fresh file, so every command keeps working. Copy any entries you need back from the kept file. A file that cannot be read at all, because of its permissions or another program holding it, is different: the command stops with `Cannot read` and leaves the file where it is. `doctor` shows the data directory. Saves are atomic and locked, so a crash or an assistant and the CLI saving at the same moment cannot damage the file; if a save reports that another process is saving and none is running, delete the `progress.json.lock` file it names. See [local data](configuration.md).
+If `progress.json` is damaged (for example by a manual edit), the tool keeps it as `progress.damaged-<date>.json` next to the original, prints a one-line warning, and starts a fresh file, so every command keeps working. Copy any entries you need back from the kept file. A file that cannot be read at all, because of its permissions or another program holding it, is different: the command stops with `Cannot read` and leaves the file where it is. `doctor` shows the data directory. If a save reports that another process is saving and none is running, delete the `progress.json.lock` file it names. See [local data](configuration.md).
 
 ## Ask for help
 

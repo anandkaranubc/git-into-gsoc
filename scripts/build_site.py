@@ -23,9 +23,15 @@ from html import escape
 from pathlib import Path
 from typing import Any
 
+from git_into_gsoc import videos
 from git_into_gsoc.gsoc.names import core_key
 from git_into_gsoc.gsoc.timeline import build_timeline, estimate_program, load_history
 from git_into_gsoc.install.distribution import REPO_URL, SITE_URL
+
+try:  # imported as scripts.build_site by the tests, run as a plain script by the deploy
+    from scripts.start_page import shell_quote
+except ImportError:
+    from start_page import shell_quote
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "src" / "git_into_gsoc" / "data"
@@ -113,7 +119,7 @@ def ideas_line(ideas: dict[str, Any], year: int | None) -> str:
     return line + "."
 
 
-NAV = (("start/", "git in"), ("orgs/", "organizations"), ("docs/", "guide"))
+NAV = (("start/", "git in"), ("orgs/", "organizations"), ("docs/", "guide"), ("videos/", "videos"))
 
 
 def _nav(root: str, path: str) -> str:
@@ -121,7 +127,7 @@ def _nav(root: str, path: str) -> str:
     items = []
     for href, label in NAV:
         current = ' aria-current="page"' if path == href or path.startswith(href) else ""
-        cls = ' class="cta"' if href == "start/" else ' class="optional"' if href == "docs/" else ""
+        cls = ' class="cta"' if href == "start/" else ""
         # The name must begin with the visible words, or voice control cannot say "click git in".
         name = (
             ' aria-label="git in: answer four questions in your browser"'
@@ -129,9 +135,10 @@ def _nav(root: str, path: str) -> str:
             else ""
         )
         items.append(f'<li{cls}><a href="{root}{href}"{current}{name}>{label}</a></li>')
-    items.append(f'<li><a href="{REPO_URL}">github</a></li>')
+    # On a phone the videos stay in reach and github folds away: newcomers need the first more.
+    items.append(f'<li class="optional"><a href="{REPO_URL}">github</a></li>')
     items.append(
-        '<li><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">dark</button></li>'
+        '<li class="tools"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">dark</button></li>'
     )
     # the call to action sits last, as on the home page
     items.append(items.pop(0))
@@ -146,6 +153,7 @@ def _head(
     *,
     image: str = f"{SITE_URL}brand/social/social-preview.png",
     kind: str = "website",
+    before_counter: str = "",
 ) -> str:
     return f"""<!doctype html>
 <html lang="en">
@@ -179,7 +187,7 @@ def _head(
     if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
   }})();
 </script>
-{ANALYTICS}
+{before_counter}{ANALYTICS}
 <script src="{root}track.js" defer></script>
 </head>
 <body>
@@ -199,6 +207,103 @@ def _head(
 """
 
 
+PLAY_ICON = '<svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0H3V1H4V2H5V3H6V5H5V6H4V7H3V8H1Z"/></svg>'
+
+
+def short_link(slug: str, root: str, where: str) -> str:
+    """A link to one Short from src/git_into_gsoc/data/videos.json.
+
+    site/short.js plays it over the page, so the visitor keeps their place. Without the
+    script the link opens the Short's own page. ``where`` names the page in the click count
+    (CONTRIBUTING.md, "Measuring the site").
+    """
+    video = next((v for v in videos.registry()["videos"] if v["slug"] == slug), None)
+    if video is None or video["kind"] != "short":
+        raise ValueError(f"no Short with slug {slug!r} in videos.json")
+    origin = video.get("from")
+    deeper = (
+        f"{root}videos/{origin['video']}/?t={videos.seconds(origin['at'])}"
+        if origin
+        else f"{root}videos/{slug}/"
+    )
+    return (
+        f'<a class="lesson" href="{root}videos/{slug}/" aria-haspopup="dialog" '
+        f'data-short="{video["id"]}" data-title="{escape(video["title"])}" '
+        f'data-full="{deeper}" data-out="short/{where}">{PLAY_ICON}'
+        f'<span class="visually-hidden">Watch: </span>{escape(video["label"])} '
+        f"<small>{videos.clock(video['seconds'])}</small></a>"
+    )
+
+
+def _label(moment: videos.Moment) -> str:
+    # "Step 3: Check if the project is alive" reads as an action once its number is gone.
+    if moment.chapter is None:
+        # A whole video goes by its short site label, not its YouTube title.
+        video = next(v for v in videos.registry()["videos"] if v["slug"] == moment.slug)
+        return str(video.get("label") or moment.video)
+    return re.sub(r"^(?:Step|Lesson) \d+: ", "", moment.chapter)
+
+
+def org_watch_link(slug: str, root: str) -> str:
+    """For an organization a video shows (videos.json "orgs"), the link to that moment."""
+    found = videos.for_org(slug)
+    if not found:
+        return ""
+    moment, label = found
+    href = f"{root}videos/{moment.slug}/" + (f"?t={moment.at}" if moment.at else "")
+    return (
+        f'<a class="lesson" href="{href}" aria-haspopup="dialog" data-clip="{moment.video_id}" '
+        f'data-start="{moment.at}" data-title="{escape(moment.video)}" data-full="{href}" '
+        f'data-out="watch/org-shown">{PLAY_ICON}<span class="visually-hidden">Watch: </span>'
+        f"{escape(label)} <small>{moment.minutes()}</small></a>"
+    )
+
+
+def org_video_card(slug: str) -> str:
+    """For an organization a video shows, that video as a card under the description: the
+    strongest match the site has, so it gets a picture, not a line in the sidebar."""
+    found = videos.for_org(slug)
+    if not found:
+        return ""
+    moment, label = found
+    video = next(v for v in videos.registry()["videos"] if v["slug"] == moment.slug)
+    href = f"../../videos/{moment.slug}/" + (f"?t={moment.at}" if moment.at else "")
+    small = escape(video["thumbnail"].replace(".webp", "-640.webp"))
+    return (
+        f'<a class="org-video" href="{href}" aria-haspopup="dialog" data-clip="{moment.video_id}" '
+        f'data-start="{moment.at}" data-title="{escape(moment.video)}" data-full="{href}" data-out="watch/org-card">'
+        f'<img src="../../videos/{small}" width="640" height="360" alt="" loading="lazy">'
+        f"<span><strong>{escape(label)}</strong><small>{escape(moment.video)}, "
+        f"{'from ' + videos.clock(moment.at) + ', ' if moment.at else ''}{moment.minutes()}</small></span></a>"
+    )
+
+
+def watch_link(context: str, root: str, where: str) -> str:
+    """The one video moment chosen for ``context`` (a journey phase or a page; videos.json
+    "placements"), as a link that starts the video there. Empty when nothing is chosen.
+
+    The home page carries copies of these links; build_videos.py rewrites them from here at
+    every build, so a pick that expires or changes never leaves a stale link there.
+    """
+    moment = videos.for_context(context)
+    if moment is None:
+        return ""
+    if moment.kind == "short":
+        return short_link(moment.slug, root, where).replace(
+            '<a class="lesson"', f'<a class="lesson" data-for="{context}"', 1
+        )
+    href = f"{root}videos/{moment.slug}/" + (f"?t={moment.at}" if moment.at else "")
+    # site/short.js plays it over the page from that second; the link is the page without JS.
+    # data-for lets build_videos.py refresh a hand-written copy when the pick changes.
+    return (
+        f'<a class="lesson" data-for="{context}" href="{href}" aria-haspopup="dialog" data-clip="{moment.video_id}" '
+        f'data-start="{moment.at}" data-title="{escape(moment.video)}" data-full="{href}" '
+        f'data-out="watch/{where}">{PLAY_ICON}'
+        f'<span class="visually-hidden">Watch: </span>{escape(_label(moment))} '
+        f"<small>{moment.minutes()}</small></a>"
+    )
+
+
 FOOT = (
     """</main>
 
@@ -206,7 +311,7 @@ FOOT = (
   <div class="wrap cols">
     <div>
       <p class="tagline pixel">git in.<span class="cursor" aria-hidden="true"></span></p>
-      <p>git into gsoc is an independent, MIT-licensed project. It is not affiliated with or endorsed by Google. Google Summer of Code and GSoC are trademarks of Google LLC. Verify dates, organizations, and rules on the <a href="https://summerofcode.withgoogle.com">official program site</a> and follow each organization's <a href="https://developers.google.com/open-source/gsoc/resources/ai_guidance">AI policy</a>.</p>
+      <p>git into gsoc is an independent, MIT-licensed project, not affiliated with or endorsed by Google. Google Summer of Code and GSoC are trademarks of Google LLC. Verify dates, organizations, and rules on the <a href="https://summerofcode.withgoogle.com">official program site</a> and follow each organization's <a href="https://developers.google.com/open-source/gsoc/resources/ai_guidance">AI policy</a>.</p>
     </div>
     <ul>
       <li><a href="SITE/start/">Four questions</a></li>
@@ -247,6 +352,19 @@ FOOT = (
       paint();
     });
     paint();
+    // On a phone the theme switch and "git in" stand in the row above the page links. They are
+    // moved there in the page too, so the Tab key goes along each row in the order shown.
+    var links = document.querySelector(".nav-links");
+    var narrow = window.matchMedia("(max-width: 40em)");
+    function order() {
+      var ends = [links.querySelector(".tools"), links.querySelector(".cta")];
+      if (narrow.matches) links.prepend(ends[0], ends[1]);
+      else links.append(ends[0], ends[1]);
+    }
+    if (links && links.prepend) {
+      order();
+      if (narrow.addEventListener) narrow.addEventListener("change", order);
+    }
   })();
 </script>
 """.replace("REPO", REPO_URL)
@@ -338,6 +456,14 @@ def _link(url: str, text: str | None = None, out: str | None = None) -> str:
     return escape(text or url)
 
 
+def _labelled(value: str, label: str, out: str) -> str:
+    """A web address as a link named by its label; anything else (an email address, an IRC
+    channel) as "Label: value", so nothing a visitor needs to copy is hidden."""
+    if value.startswith(("https://", "http://")):
+        return _link(value, label, out)
+    return f"{escape(label)}: {escape(value)}"
+
+
 def _tags(values: list[str], label: str) -> str:
     if not values:
         return ""
@@ -416,6 +542,39 @@ def related_orgs(
     return out
 
 
+# Google stopped indexing the guide pages in November 2026 while each had only 4 to 7
+# links from the rest of the site; on every org page they get about 180 more.
+def description_html(name: str, description: str, keep: int = 320) -> str:
+    """An organization's description; past about two sentences the rest folds away, so a
+    1,000-character description no longer pushes its ideas below the first screen."""
+    if len(description) <= keep:
+        return f"<p>{escape(description)}</p>"
+    ends = [m.end() for m in re.finditer(r"[.!?](?=\s)", description)]
+    cut = next((e for e in ends[1:] if e >= 120), None) if len(ends) > 1 else None
+    if cut is None or cut >= len(description) - 40:
+        return f"<p>{escape(description)}</p>"
+    rest = description[cut:].strip()
+    return (
+        f"<p>{escape(description[:cut])}</p>"
+        f'<details class="more-about"><summary>More about {escape(name)}</summary><p>{escape(rest)}</p></details>'
+    )
+
+
+def next_steps(slug: str) -> str:
+    """An organization page's next steps. The first is a video: the moment that shows this
+    organization when there is one, otherwise how to check any organization is active."""
+    shown = org_watch_link(slug, "../../")
+    # An organization with its own video has the card under its description instead.
+    first = "" if shown else f"Before you pick it: {watch_link('org_page', '../../', 'org')}"
+    return f"""<h2>Your next steps</h2>
+          <ul class="links">
+            {f"<li>{first}</li>" if first else ""}
+            <li><a href="../../docs/guide/05-choose-an-issue/">Pick a free beginner issue</a></li>
+            <li><a href="../../docs/guide/06-first-contribution/">Make your first contribution</a></li>
+            <li><a href="../../docs/guide/07-prepare-a-proposal/">Write your proposal</a></li>
+          </ul>"""
+
+
 def org_page(
     org: dict[str, Any],
     signal: dict[str, Any],
@@ -428,24 +587,25 @@ def org_page(
     description = str(org.get("description") or "")
     ideas = signal.get("ideas") or {}
     github = signal.get("github") or {}
-    quoted = name.replace('"', '\\"')
+    quoted = escape(shell_quote(name), quote=False)
 
     links = []
     for label, kind, url in (
         ("Website", "website", org.get("website_url")),
-        ("Ideas page", "ideas", org.get("ideas_link")),
+        # The ideas block below already ends with a link to the same page.
+        ("Ideas page", "ideas", None if ideas.get("url") else org.get("ideas_link")),
         ("Contributor guide", "guide", org.get("contributor_guidance_url")),
         ("Source code", "source", org.get("source_code")),
     ):
         if url:
-            links.append(f"<li>{label}: {_link(str(url), out=f'org-link/{kind}')}</li>")
+            links.append(f"<li>{_labelled(str(url), label, f'org-link/{kind}')}</li>")
     for method in org.get("direct_comm_methods") or []:
         kind = str(method.get("name") or "")
         value = str(method.get("value") or "")
         if not value:
             continue
         label = CHANNEL_LABELS.get(kind, kind.capitalize() or "Contact")
-        links.append(f"<li>{escape(label)}: {_link(value, out='org-link/contact')}</li>")
+        links.append(f"<li>{_labelled(value, label, 'org-link/contact')}</li>")
 
     def idea_item(idea: dict[str, Any]) -> str:
         tags = ""
@@ -453,7 +613,8 @@ def org_page(
             tags += f' <span class="tag">{escape(str(idea["s"]))} project</span>'
         if idea.get("d"):
             tags += f' <span class="tag d">{escape(str(idea["d"]))}</span>'
-        return "<li>" + escape(str(idea.get("t") or "Untitled idea")) + tags + "</li>"
+        title = re.sub(r"^(?:Project|Idea)\s*\d+\s*[:.\-]\s*", "", str(idea.get("t") or ""))
+        return "<li>" + escape(title or "Untitled idea") + tags + "</li>"
 
     all_ideas = list(ideas.get("ideas") or [])
     # the first ten, the rest folded: a 38-idea list was a wall of text beside an empty column
@@ -463,13 +624,13 @@ def org_page(
         ideas_block += f'<ol class="ideas">{"".join(idea_item(i) for i in shown)}</ol>'
     if more:
         ideas_block += (
-            f'<details class="more-ideas"><summary>All {len(all_ideas)} ideas</summary>'
+            f'<details class="more-ideas"><summary>{len(more)} more ideas</summary>'
             f'<ol class="ideas" start="11">{"".join(idea_item(i) for i in more)}</ol></details>'
         )
     if ideas.get("url"):
         ideas_block += (
             f"<p>{_link(str(ideas['url']), 'Read the ideas page', 'org-link/ideas')}. "
-            "Ideas are for scope reference; never copy one into a proposal.</p>"
+            "Use ideas to judge scope; never copy one into a proposal.</p>"
         )
     rules = [str(s) for s in ideas.get("ai") or []]
     if rules:
@@ -496,7 +657,7 @@ def org_page(
         )
         gh_block = (
             f"<h2>On GitHub</h2>\n          <p>{count} pushed to in the last year"
-            + (f". Main languages: {lang}" if lang else "")
+            + (f". Main languages, by repository count: {lang}" if lang else "")
             + ".</p>"
         )
     else:
@@ -529,48 +690,55 @@ def org_page(
         bars = (
             f'<p class="years" role="img" aria-label="Projects per year: {runs}">'
             + "".join(
-                f'<i data-n="{n}" style="height: {max(3, round(44 * n / top))}px" title="{y}: {n}"></i>'
+                f'<i data-n="{n}" style="height: {max(7, round(100 * n / top))}%" title="{y}: {n}"></i>'
                 for y, n in sorted(years.items())
             )
             + "</p>"
         )
+    # SymPy's tagline is the first sentence of its description, word for word.
+    repeats = description.lower().startswith(tagline.lower().rstrip(".")) if tagline else True
+    lede_html = "" if repeats else f'<p class="lede">{escape(tagline)}</p>'
     html += f"""  <section class="section org" aria-labelledby="org-title">
-    <div class="wrap">
-      <p class="crumb"><a href="../">All organizations</a> · GSoC {year} · {escape(", ".join(org.get("categories") or []))}</p>
-      <h1 id="org-title" class="org-name">{escape(name)}</h1>
-      <p class="lede">{escape(tagline)}</p>
-      <p>{escape(description)}</p>
-      {_tags(org.get("tech_tags") or [], "Technologies")}
-      {_tags(org.get("topic_tags") or [], "Topics")}
-      <div class="two">
-        <div>
+    <div class="wrap org-grid">
+      <header class="org-head">
+        <p class="crumb"><a href="../">All organizations</a> · GSoC {year} · {escape(", ".join(org.get("categories") or []))}</p>
+        <h1 id="org-title" class="org-name">{escape(name)}</h1>
+        {lede_html}
+        {description_html(name, description)}
+        {org_video_card(str(org["slug"]))}
+        {_tags(org.get("tech_tags") or [], "Technologies")}
+        {_tags(org.get("topic_tags") or [], "Topics")}
+      </header>
+      <div class="org-ideas">
           <h2>Project ideas</h2>
           {ideas_block}
-          <h2>History</h2>
-          {bars}<p>{escape(_years_line(years))}</p>
-          {gh_block}
-          {similar}
-        </div>
-        <div>
+      </div>
+      <aside class="org-side" aria-label="Links and next steps">
           <h2>Links and channels</h2>
           <ul class="links">{"".join(links) or "<li>None listed.</li>"}</ul>
+          {next_steps(str(org["slug"]))}
           <div class="term">
             <div class="term-bar"><span>go deeper in your terminal</span></div>
-<pre><code>git-into-gsoc org "{escape(quoted)}" --shortlist
-git-into-gsoc repos "{escape(quoted)}"
-git-into-gsoc issues --org "{escape(quoted)}"</code></pre>
+<pre><code>git-into-gsoc org {quoted} <span class="nb">--shortlist</span>
+git-into-gsoc repos {quoted}
+git-into-gsoc issues <span class="nb">--org</span> {quoted}</code></pre>
 <pre aria-label="Or ask your assistant"><span class="k">or ask your assistant:</span>
 <span class="v">"Which {escape(name)} repositories merge
 newcomers' pull requests, and which beginner
 issues are still free?"</span></pre>
           </div>
           <p class="fine"><a href="../../#install">Install in two minutes</a>.</p>
-        </div>
+      </aside>
+      <div class="org-facts">
+          <h2>History</h2>
+          {bars}<p>{escape(_years_line(years))}</p>
+          {gh_block}
+          {similar}
       </div>
     </div>
   </section>
 """
-    return html + FOOT
+    return html + '<script src="../../short.js" defer></script>\n' + FOOT
 
 
 def index_page(
@@ -605,7 +773,7 @@ def index_page(
             if small:
                 facts.append(f"{small} small")
         if years:
-            facts.append(f"{len(years)} year{'s' if len(years) != 1 else ''} of history")
+            facts.append(f"{len(years)} year{'s' if len(years) != 1 else ''} in GSoC")
         search = " ".join(
             [
                 str(org["name"]),
@@ -625,7 +793,9 @@ def index_page(
             f'<p class="facts">{escape(" · ".join(facts))}</p>'
             "</li>"
         )
-        # one door per organization on the wall, in the lane of its first category
+        # One door per organization on the wall, in the lane of its first category. Each
+        # door repeats a card's link, so the Tab key skips them: with 183 in the tab order
+        # a keyboard visitor pressed Tab 222 times to reach the first card.
         lane = (org.get("categories") or ["Other"])[0]
         tenure = len(years) / longest
         fact = (
@@ -636,7 +806,7 @@ def index_page(
         lanes.setdefault(lane, []).append(
             (
                 -len(years),
-                f'<a class="door" href="{escape(slug)}/" style="--tenure: {tenure:.2f}" '
+                f'<a class="door" href="{escape(slug)}/" tabindex="-1" style="--tenure: {tenure:.2f}" '
                 f'data-slug="{escape(slug)}" data-name="{escape(str(org["name"]))}" '
                 f'data-fact="{escape(fact)}" aria-label="{escape(str(org["name"]))}, {escape(fact)}"></a>',
             )
@@ -656,10 +826,11 @@ def index_page(
     html = _head(title, description, "../", "orgs/")
     html += breadcrumbs([("git into gsoc", SITE_URL), ("Organizations", f"{SITE_URL}orgs/")])
     html += f"""  <section class="section org-index" aria-labelledby="orgs-title">
-    <div class="wrap">
+    <div class="wrap explorer">
+      <div class="explorer-find">
       <div class="section-head page-head">
         <h1 id="orgs-title" class="pixel">which door is yours?</h1>
-        <p>Every GSoC {year} organization from the <a href="https://summerofcode.withgoogle.com/programs/{year}/organizations">official list</a>. {year + 1} organizations are not announced yet, and {year} participants are the best predictor of who returns.</p>
+        <p>Every GSoC {year} organization from the <a href="https://summerofcode.withgoogle.com/programs/{year}/organizations">official list</a>. Until Google names the {year + 1} organizations, this year's are the best guide to who returns.</p>
       </div>
       <form class="filters" role="search" aria-label="Filter organizations" onsubmit="return false">
         <div class="row">
@@ -668,9 +839,13 @@ def index_page(
         <div class="chips" aria-label="Technologies">{chips}</div>
         <p class="fine" aria-live="polite">Showing <span id="org-count">all {len(cards)} organizations</span>. <button type="button" class="clear" id="org-clear" hidden>Clear filters</button></p>
       </form>
+      </div>
+      <div class="explorer-wall">
       <ul class="wall" aria-label="Organizations by category; choose a category to filter">{wall}</ul>
-      <p class="wall-note" data-wall-note data-idle="{escape(idle)}" aria-live="polite">{escape(idle)}</p>
+      <p class="wall-note" data-wall-note data-idle="{escape(idle)}">{escape(idle)}</p>
+      </div>
       <ul class="orgs">{"".join(cards)}</ul>
+      <p class="to-filters"><a href="#org-search">Search and filter</a></p>
     </div>
   </section>
 """
@@ -710,12 +885,35 @@ self.onmessage = async function (event) {
 };
 """
 
+# The home page's form sends its answer as ?know= when it is submitted before home.js has
+# loaded. GoatCounter's script reads the address, query string included, and the next
+# page's referrer would carry it too, while docs/privacy.md says nothing typed is sent.
+# So the answer moves to the fragment, which browsers never send, before the counter runs.
+KEEP_ANSWER_LOCAL = """<script>
+  (function () {
+    var query = new URLSearchParams(location.search), know = query.get("know");
+    if (know === null) return;
+    query.delete("know");
+    var rest = query.toString();
+    history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + "#know=" + encodeURIComponent(know));
+  })();
+</script>
+"""
+
 START_SCRIPT = """<script>
   (function () {
     var form = document.getElementById("start-form");
     var status = document.getElementById("start-status");
     var out = document.getElementById("start-results");
     var worker = null, ready = false, pending = false;
+    // Runs the visitor started with the button and that have not answered yet. A run the
+    // page starts itself, from saved answers, is not one of them and is never counted.
+    var asked = 0;
+    // A CDN that accepts the connection and then never answers gives no error, so the
+    // page said "Loading the matcher" for ever. After half a minute the words change.
+    // The load is left running: 8 MB on a slow phone can take longer and still arrive.
+    var slow = 0, late = false;
+    var SLOW = "This is taking longer than usual. You can keep waiting, reload the page, or run git-into-gsoc start in a terminal.";
     var SLUG = /^[a-z0-9][a-z0-9-]*$/;
     var statusText = status.querySelector("[data-status-text]");
     var loading = status.querySelector("[data-loading]");
@@ -740,22 +938,87 @@ START_SCRIPT = """<script>
       if (worker) return;
       say("Loading the matcher (about DOWNLOAD_MB MB the first time; your browser keeps it).", true);
       worker = new Worker("worker.js");
+      slow = setTimeout(function () { late = true; say(SLOW, true); }, 30000);
       worker.onmessage = function (event) {
         var data = event.data;
         if (data.ready) {
-          ready = true;
+          ready = true; late = false;
+          clearTimeout(slow);
           if (pending) say("Matching...", true);
-          else if (statusText.textContent.indexOf("Loading") === 0) say("");
+          else if (!loading.hidden) say("");
           return;
         }
-        if (data.failed) { say("The matcher could not load here: " + data.failed + " Run git-into-gsoc start in a terminal instead."); return; }
+        if (data.failed) { fail(data.failed); return; }
         pending = false;
-        say("");
         render(data.result);
+        announce(data.result.organizations.length);
+        if (kept) { kept.result = data.result; store(); }
       };
-      worker.onerror = function (event) {
-        say("The matcher could not load here (" + event.message + "). Run git-into-gsoc start in a terminal instead.");
+      worker.onerror = function (event) { fail(event.message); };
+    }
+    // A matcher that failed is thrown away, so pressing the button again starts a new one.
+    // It used to be kept: offline, or with the CDN blocked, every later press said "Still
+    // loading the matcher" and nothing more happened.
+    function fail(reason) {
+      if (worker) worker.terminate();
+      clearTimeout(slow);
+      worker = null; ready = false; pending = false; asked = 0; late = false;
+      // Only the last line of the reason, which names the error: a missing wheel once put
+      // a 1,272-character Python traceback here, and a worker file that did not load
+      // gave "(undefined)".
+      var why = String(reason || "").trim().split("\\n").pop().slice(0, 160);
+      say("The matcher could not load. Check your connection and press the button to try again, or run git-into-gsoc start in a terminal." + (why ? " (" + why + ")" : ""));
+    }
+    // The status line is read aloud when it changes, and nothing else tells a screen
+    // reader that results appeared further down the page.
+    function announce(found) {
+      say(found ? found + " organization" + (found === 1 ? "" : "s") + " that fit you, listed below." : "No organizations matched those answers.");
+      if (asked) {
+        asked -= 1;
+        // site/track.js counts this; a run with no results is a run that did not finish.
+        if (found) form.dispatchEvent(new Event("gig-results"));
+      }
+    }
+    // The last answers and their results stay in this tab (sessionStorage) and go nowhere
+    // else. Before, a reload cleared all four answers, and coming back from an
+    // organization page lost the results. The results are kept too, so they come back
+    // at once: loading the matcher again took many seconds.
+    var KEPT = "gig-start", kept = null;
+    function store() { try { sessionStorage.setItem(KEPT, JSON.stringify(kept)); } catch (e) {} }
+    function keep() {
+      var level = form.querySelector("[name=experience]:checked");
+      kept = {
+        technologies: form.elements.technologies.value,
+        interests: form.elements.interests.value,
+        hours: form.elements.hours.value,
+        experience: level ? level.value : "",
+        topics: Array.prototype.map.call(form.querySelectorAll("[data-topic][aria-pressed='true']"), function (c) { return c.getAttribute("data-topic"); })
       };
+      store();
+    }
+    function restore() {
+      try { kept = JSON.parse(sessionStorage.getItem(KEPT)); } catch (e) {}
+      if (!kept) return;
+      ["technologies", "interests", "hours"].forEach(function (name) { form.elements[name].value = String(kept[name] || "").slice(0, 200); });
+      Array.prototype.forEach.call(form.querySelectorAll("[name=experience]"), function (r) { r.checked = r.value === kept.experience; });
+      Array.prototype.forEach.call(form.querySelectorAll("[data-topic]"), function (c) {
+        c.setAttribute("aria-pressed", String((kept.topics || []).indexOf(c.getAttribute("data-topic")) !== -1));
+      });
+      try {
+        render(kept.result);
+        announce(kept.result.organizations.length);
+      } catch (e) {
+        // No results were kept (the page was left while the matcher loaded), or a newer
+        // page cannot draw the kept ones: run the answers again.
+        out.hidden = true;
+        run(answers());
+      }
+    }
+    function run(given) {
+      boot();
+      pending = true;
+      say(ready ? "Matching..." : late ? SLOW : "Still loading the matcher; your answers run as soon as it is ready.", true);
+      worker.postMessage(given);
     }
     function answers() {
       var chips = Array.prototype.slice.call(form.querySelectorAll("[data-topic][aria-pressed='true']"))
@@ -814,7 +1077,7 @@ START_SCRIPT = """<script>
         }
         item.appendChild(head);
         if (org.description) item.appendChild(el("p", "", org.description));
-        if (org.why.length) item.appendChild(el("p", "why", "Why: " + org.why.join("; ")));
+        if (org.why.length) item.appendChild(el("p", "why", org.why.join(" · ")));
         if (org.evidence.length) {
           var details = el("details");
           details.appendChild(el("summary", "", "Evidence"));
@@ -831,24 +1094,34 @@ START_SCRIPT = """<script>
       result.set_aside.forEach(function (org) {
         out.appendChild(el("p", "fine", "Left out: " + org.name + " says it will not take part this year (" + org.url + ")."));
       });
-      if (result.hours_note) out.appendChild(el("p", "warn", "! " + result.hours_note));
-      out.appendChild(el("h2", "pixel", "your next steps"));
-      var steps = el("ol", "steps");
-      result.next_steps.forEach(function (step) {
-        var item = el("li", "", step.title + " ");
-        command_parts(item.appendChild(el("code")), step.command);
-        steps.appendChild(item);
-      });
-      out.appendChild(steps);
+      if (result.hours_note) {
+        // The note ends with its source address; show it as a link, not raw text.
+        var source = /\\s*Source: (https:\\/\\/\\S+)\\s*$/.exec(result.hours_note);
+        var note = el("p", "warn", "! " + (source ? result.hours_note.slice(0, source.index) : result.hours_note) + " ");
+        if (source) {
+          var faq = el("a", "", "(GSoC FAQ)");
+          faq.href = source[1];
+          note.appendChild(faq);
+        }
+        out.appendChild(note);
+      }
+      var watch = document.getElementById("start-watch");
+      if (watch) out.appendChild(watch.content.cloneNode(true));
+      // One terminal block: the same answers, then each next step as a comment and its command.
       var term = el("div", "term");
       var bar = el("div", "term-bar");
-      bar.appendChild(el("span", "", "the same answers, in your terminal"));
+      bar.appendChild(el("span", "", "keep going in your terminal"));
       term.appendChild(bar);
+      // Not "lines": that name is already the helper that renders each card's reasons.
+      var script = result.commands.slice();
+      result.next_steps.forEach(function (step) { script.push("", "# " + step.title, step.command); });
       var pre = el("pre");
+      // Comment and blank lines stay plain text so a long step title can still wrap.
       var code = el("code");
-      result.commands.forEach(function (command, i) {
+      script.forEach(function (line, i) {
         if (i) code.appendChild(document.createTextNode("\\n"));
-        command_parts(code, command);
+        if (line && line.charAt(0) !== "#") command_parts(code, line);
+        else code.appendChild(document.createTextNode(line));
       });
       pre.appendChild(code);
       term.appendChild(pre);
@@ -859,18 +1132,24 @@ START_SCRIPT = """<script>
       ask.appendChild(el("span", "v", '"I know ' + (result.matched_on.skills.join(", ") || "a little programming") + ' and care about ' + (result.matched_on.interests.join(", ") || "open source") + '. Which GSoC organizations fit me, and which beginner issue should I try first?"'));
       term.appendChild(ask);
       out.appendChild(term);
-      out.scrollIntoView({ behavior: "smooth", block: "start" });
+      // No "smooth" here: the stylesheet scrolls smoothly unless the visitor asked for less motion.
+      out.scrollIntoView({ block: "start" });
     }
     form.addEventListener("focusin", boot, { once: true });
     form.addEventListener("pointerdown", boot, { once: true });
-    // The home page asks question one and hands the answer over as #know= (a query
-    // string when it had no JavaScript), so the matcher starts loading before the
-    // visitor reads question two.
-    var known = new URLSearchParams(location.hash.slice(1)).get("know") || new URLSearchParams(location.search).get("know");
+    // The home page asks question one and hands the answer over as #know= (the script in
+    // this page's head turns a ?know= into that), so the matcher starts loading before
+    // the visitor reads question two. A reload of a page that ran answers, or coming
+    // back to it, brings them back with their results. A new visit in the same tab
+    // starts empty: it used to open on the last visit's results.
+    var known = new URLSearchParams(location.hash.slice(1)).get("know");
     if (known) {
       form.elements.technologies.value = known.slice(0, 200);
       boot();
+    } else if (history.state && history.state.ran) {
+      restore();
     }
+    Array.prototype.forEach.call(form.querySelectorAll("[data-q]"), function (q) { q.dispatchEvent(new Event("input")); });
     form.querySelectorAll("[data-topic]").forEach(function (chip) {
       chip.addEventListener("click", function () {
         chip.setAttribute("aria-pressed", chip.getAttribute("aria-pressed") === "true" ? "false" : "true");
@@ -883,10 +1162,14 @@ START_SCRIPT = """<script>
         say("Name at least one language or tool, or pick one topic.");
         return;
       }
-      boot();
-      pending = true;
-      say(ready ? "Matching..." : "Still loading the matcher; your answers run as soon as it is ready.", true);
-      worker.postMessage(given);
+      keep();
+      // Marks this entry in the tab's history as one that ran answers, which is what a
+      // reload or the back button checks. It also drops a used #know= from the address,
+      // so coming back restores what was submitted, not the home page's first answer.
+      history.replaceState({ ran: true }, "", location.pathname + location.search);
+      asked += 1;
+      form.dispatchEvent(new Event("gig-run"));
+      run(given);
     });
   })();
 </script>
@@ -914,13 +1197,13 @@ def start_page(year: int, generated: str, *, download_mb: int = DOWNLOAD_MB) -> 
         f"Answer what git-into-gsoc start asks and get three GSoC {year} organizations that "
         "fit you, with the evidence. Runs in your browser; nothing to install."
     )
-    html = _head(title, description, "../", "start/")
+    html = _head(title, description, "../", "start/", before_counter=KEEP_ANSWER_LOCAL)
     html += breadcrumbs([("git into gsoc", SITE_URL), ("Start", f"{SITE_URL}start/")])
     html += f"""  <section class="section start" aria-labelledby="start-title">
     <div class="wrap">
       <div class="section-head page-head">
         <h1 id="start-title" class="pixel">where would you fit?</h1>
-        <p>Four questions, then three organizations that fit you, each with its reasons. Organizations come from the official GSoC {year} list. Your answers never leave this page.</p>
+        <p>Four questions, then three organizations from the official GSoC {year} list, each with its reasons. Your answers never leave this page.</p>
       </div>
       <form id="start-form" class="filters questions" aria-label="Four questions">
         <div class="q" data-q>
@@ -933,7 +1216,7 @@ def start_page(year: int, generated: str, *, download_mb: int = DOWNLOAD_MB) -> 
         <div class="q" data-q>
           <span class="n" aria-hidden="true">02</span>
           <fieldset>
-            <legend><span class="visually-hidden">2 of 4. </span>What would you enjoy working on? <span class="hint">Pick any, or type your own.</span></legend>
+            <legend><span class="visually-hidden">2 of 4. </span>What would you enjoy working on? <span class="hint">Pick any.</span></legend>
             <div class="chips">{chips}</div>
             <label class="visually-hidden" for="start-interests">Your own words</label>
             <input id="start-interests" name="interests" type="text" placeholder="your own words, comma separated" autocomplete="off" autocapitalize="none">
@@ -963,10 +1246,16 @@ def start_page(year: int, generated: str, *, download_mb: int = DOWNLOAD_MB) -> 
       </form>
       <noscript><p>This page needs JavaScript. Without it, run <code>git-into-gsoc start</code> in a terminal.</p></noscript>
       <div id="start-results" class="results" hidden></div>
+      <template id="start-watch"><p class="watch">Not sure which one to keep? Try a first issue in all three, then choose. {watch_link("start_results", "../", "start")}</p></template>
     </div>
   </section>
 """
-    return html + FOOT + START_SCRIPT.replace("DOWNLOAD_MB", str(download_mb))
+    return (
+        html
+        + '<script src="../short.js" defer></script>\n'
+        + FOOT
+        + START_SCRIPT.replace("DOWNLOAD_MB", str(download_mb))
+    )
 
 
 def start_data(official: dict[str, Any], signals: dict[str, Any]) -> dict[str, Any]:
@@ -1039,6 +1328,17 @@ def plan_page(
         "Proposal Ranking Deadline",
         "Projects Announced to Orgs",
     )
+    reveal = next(
+        (m for m in build_timeline(program, official=official) if m.key == "org_announce_public"),
+        None,
+    )
+    # Said in the tense that is true on the day the page is built (it rebuilds weekly).
+    if reveal is None:
+        announced = f"Google names the {year} organizations on the date above."
+    elif reveal.status == "upcoming":
+        announced = f"Google names the {year} organizations on {_day(reveal.at)}."
+    else:
+        announced = f'Google named the {year} organizations on {_day(reveal.at)}: <a href="../orgs/">see them</a>.'
     marks = [
         m
         for m in build_timeline(program, official=official)
@@ -1060,13 +1360,18 @@ def plan_page(
         else {}
     )
     pattern = ""
-    if earlier and {"org_announce_public", "contributor_proposals_open"} <= set(last):
+    # Last year's dates only help while this year's are estimates.
+    if (
+        not official
+        and earlier
+        and {"org_announce_public", "contributor_proposals_open"} <= set(last)
+    ):
         pattern = (
             f" In {earlier[-1]} the organizations were announced on {last['org_announce_public']} "
             f"and proposals opened on {last['contributor_proposals_open']}."
         )
     lede = (
-        "These are the dates Google published."
+        "Dates from Google's"
         if official
         else "Google has not published the dates yet. The table projects the official "
         f"{earlier[-1] if earlier else 'previous'} dates forward one year, so treat every date as "
@@ -1093,28 +1398,37 @@ def plan_page(
     html = _head(title, description, "../", path)
     html += breadcrumbs([("git into gsoc", SITE_URL), (f"GSoC {year}", f"{SITE_URL}{path}")])
     html += f"""  <div class="wrap">
-  <article class="doc">
+  <article class="doc plan">
+    <header class="plan-head">
     <h1>{escape(title)}</h1>
-    <p>{escape(lede)}{escape(pattern)} The source of truth is <a href="https://developers.google.com/open-source/gsoc/timeline">Google's timeline page</a>.</p>
+    <p>{escape(lede)}{escape(pattern)} {"" if official else "The source of truth is "}<a href="https://developers.google.com/open-source/gsoc/timeline">{"timeline page" if official else "Google's timeline page"}</a>.</p>
+    </header>
+    <section class="plan-dates">
     <h2>{"Dates" if official else "Estimated dates"}</h2>
     <table>
       <thead><tr><th>Milestone</th><th>{"Date" if official else "Estimate"} (UTC)</th></tr></thead>
       <tbody>{rows}</tbody>
     </table>
     {f'<p class="fine">{escape(spread)}</p>' if spread else ""}
+    </section>
+    <section class="plan-todo">
     <h2>What to do before applications open</h2>
     <ol>
-      <li>Learn how the program works: <a href="../docs/guide/01-understand-gsoc/">what GSoC is and who can join</a>. Or watch <a href="../videos/gsoc-rejection-to-mentor/">one applicant go from a rejection in 2024 to mentoring in 2026</a>, with the lessons for {year}.</li>
-      <li>Pick two or three organizations. <a href="../start/">Answer four questions in your browser</a> or <a href="../orgs/">browse all {len(orgs)}</a>.</li>
-      <li>Find a beginner issue nobody has claimed and land one small pull request. <a href="../docs/guide/05-choose-an-issue/">The guide shows how</a>.</li>
+      <li>Learn how the program works: <a href="../docs/guide/01-understand-gsoc/">what GSoC is and who can join</a>. {watch_link("learn", "../", "2027")}</li>
+      <li>Pick two or three organizations. <a href="../start/">Answer four questions in your browser</a> or <a href="../orgs/">browse all {len(orgs)}</a>. {short_link("gsoc-choose-organizations", "../", "2027")}</li>
+      <li>Land one small pull request on a beginner issue nobody has claimed (<a href="../docs/guide/05-choose-an-issue/">how</a>).</li>
       <li>Read each organization's contributor guide and its AI policy, then say hello in its public channel before you propose anything.</li>
       <li>Start your proposal early. <a href="../docs/guide/07-prepare-a-proposal/">The guide has a checklist</a>.</li>
     </ol>
+    </section>
+    <section class="plan-orgs">
     <h2>Organizations to look at first</h2>
-    <p>These have taken part the longest, so their ideas, mentors and habits are the easiest to learn from. Google publishes the new list on the date for accepted organizations above.</p>
+    <p>These have taken part the longest, so their ideas, mentors and habits are the easiest to learn from. {announced}</p>
     <ul>{longest}</ul>
+    </section>
   </article>
   </div>
+<script src="../short.js" defer></script>
 """
     return html + FOOT
 

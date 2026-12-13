@@ -21,7 +21,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ClientCapabilities, ElicitationCapability, Icon, ToolAnnotations
 from pydantic import BaseModel, Field
 
-from git_into_gsoc import __version__
+from git_into_gsoc import __version__, videos
 from git_into_gsoc.config import PROJECT_URL
 from git_into_gsoc.errors import GigError
 from git_into_gsoc.guidance import ANTI_SPAM_RULES, OFFICIAL_SOURCES, journey_overview
@@ -29,7 +29,7 @@ from git_into_gsoc.install.distribution import ICONS, SHORT_DESCRIPTION
 from git_into_gsoc.models import JourneyPhase, LogEntry
 from git_into_gsoc.onboarding import TOPIC_CHOICES
 from git_into_gsoc.service import GSoCToolkit
-from git_into_gsoc.text import strip_hidden_all
+from git_into_gsoc.text import strip_hidden, strip_hidden_all
 from git_into_gsoc.validation import split_csv
 
 mcp = MCPServer(
@@ -117,9 +117,9 @@ def _call(fn: Any, *args: Any, **kwargs: Any) -> str:
         data = fn(*args, **kwargs)
     except GigError as exc:
         hint = f" {exc.hint}" if exc.hint else ""
-        raise ToolError(f"{exc}.{hint}".strip()) from exc
+        raise ToolError(strip_hidden(f"{exc}.{hint}".strip())) from exc
     if isinstance(data, dict) and data.get("found") is False:
-        raise ToolError(f"{data.get('error')}. {data.get('hint', '')}".strip())
+        raise ToolError(strip_hidden(f"{data.get('error')}. {data.get('hint', '')}".strip()))
     return _dump(data)
 
 
@@ -134,7 +134,9 @@ def guarded(func: _F) -> _F:
     """
 
     def detail(exc: GigError) -> str:
-        return f"{exc} Hint: {exc.hint}" if exc.hint else str(exc)
+        # An error can quote a stranger's server (the "message" of a JSON error body),
+        # and hidden characters in it reached the assistant (review, 2026-12-09).
+        return strip_hidden(f"{exc} Hint: {exc.hint}" if exc.hint else str(exc))
 
     if inspect.iscoroutinefunction(func):
 
@@ -188,7 +190,33 @@ def gsoc_journey_guide(phase: str | None = None) -> str:
         raise ToolError(f"Unknown phase '{phase}'. Valid phases: {', '.join(phases)}")
     phase_guide = phases[key]
     assert isinstance(phase_guide, dict)
-    return _dump({"phase": key, **phase_guide, "anti_spam_rules": overview["anti_spam_rules"]})
+    data = {"phase": key, **phase_guide, "anti_spam_rules": overview["anti_spam_rules"]}
+    moment = videos.for_context(key)
+    if moment:
+        # One optional walkthrough for the person to watch; the actions above stay the answer.
+        data["watch"] = moment.to_dict()
+    return _dump(data)
+
+
+@mcp.tool(title="Find a video moment", annotations=READ_ONLY, structured_output=False)
+@guarded
+def gsoc_videos(question: str = "", phase: str = "", limit: int = 3) -> str:
+    """Find the moment in Karan Anand's GSoC videos that shows an answer, with a link that starts there.
+
+    Use it when the person asks for a video or walkthrough, or after you have answered in
+    words, to offer one optional link, at most once per topic. Never send a video instead
+    of an answer. The videos
+    are one GSoC contributor and mentor's experience: for rules, dates and eligibility, cite
+    Google's pages. Phases: learn, discover, evaluate, orient, community, find_issues,
+    contribute, iterate, proposal, track. Works offline.
+    """
+    key = phase.strip().lower()
+    if key and key not in {p.value for p in JourneyPhase}:
+        raise ToolError(f"Unknown phase '{phase}'. Valid phases: {', '.join(JourneyPhase)}")
+    found = videos.find(question, key, max(1, min(limit, 10)))
+    if not found:
+        return _dump({"moments": [], "hint": "No moment matches. Try fewer words or a phase."})
+    return _dump({"moments": found, "note": videos.NOTE})
 
 
 @mcp.tool(title="Rank mentoring organizations", annotations=READ_ONLY, structured_output=False)

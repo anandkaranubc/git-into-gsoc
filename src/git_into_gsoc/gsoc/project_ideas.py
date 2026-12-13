@@ -334,6 +334,9 @@ class _LineParser(HTMLParser):
         self._bold = 0
         self._href: str | None = None
         self._li = False
+        # How many lists are open: an item of a list inside an item is indented, as in
+        # markdown, so a reader can tell an idea from the points under it.
+        self._lists = 0
         self._divs: list[int | None] = []
         # The level of the last real heading, and whether the current heading is a
         # collapsible block's title (<summary>, class "accordion"), which sits below it.
@@ -348,7 +351,7 @@ class _LineParser(HTMLParser):
         if self._heading:
             self.lines.append("#" * self._heading + " " + text)
         elif self._li:
-            self.lines.append("- " + text)
+            self.lines.append("  " * min(max(self._lists - 1, 0), 6) + "- " + text)
         else:
             self.lines.append(text)
 
@@ -369,6 +372,9 @@ class _LineParser(HTMLParser):
         elif tag == "li":
             self._flush()
             self._li = True
+        elif tag in {"ul", "ol"}:
+            self._flush()  # the item this list sits in keeps its own depth
+            self._lists += 1
         elif tag == "div":
             self._flush()
             if self._soft and self._heading:
@@ -421,6 +427,9 @@ class _LineParser(HTMLParser):
         elif tag == "li":
             self._flush()
             self._li = False
+        elif tag in {"ul", "ol"}:
+            self._flush()
+            self._lists = max(0, self._lists - 1)
         elif tag == "div":
             self._flush()
             if self._divs and self._divs.pop():
@@ -619,7 +628,11 @@ def _split_list(value: str) -> list[str]:
 def _split_people(value: str) -> list[str]:
     # One name per line counts as a list too (the Neuroinformatics Unit's
     # "@alessandrofelder\n@igortatarnikov"); _clean would join the lines.
-    value = "; ".join(_clean(line) for line in value.split("\n"))
+    # The field is cut at 20,000 characters before it is split into lines, and the
+    # joined names at 2,000: each separator below looks ahead to the end of the text
+    # for a closing bracket, so a mentors field of 16,000 short lines took 9 seconds
+    # (audit, 2026-12-09). No real field comes near either length.
+    value = "; ".join(_clean(line) for line in value[:20_000].split("\n"))[:2000]
     # A linked name renders as "Name (https://...)"; the link is kept in idea.links.
     value = re.sub(r"\s*\(\s*(?:https?:)?//[^)]*\)", "", value)
     # Cloudflare replaces an email address with "[email protected]" (C2SI).
@@ -1111,7 +1124,9 @@ def _links_to_post(heading: str) -> bool:
 
 def _lead_name(line: str) -> str:
     """'CMS (http://cms.cern/) is a high-energy physics experiment...' -> 'CMS'."""
-    text = re.sub(r"\s*\(https?://[^)]*\)", "", line).strip(" -*")
+    # Only the start of the line can hold the name. Uncut, a line of 100,000 spaces
+    # was read again from each space and took 20 seconds (audit, 2026-12-09).
+    text = re.sub(r"\s*\(https?://[^)]*\)", "", line[:2000]).strip(" -*")
     match = re.match(r"(?:The\s+)?(.{2,60}?)(?:\s+(?:is|are|was|focuses|aims)\b|[.:;,]|$)", text)
     return _clean(match.group(1)) if match else ""
 
@@ -1261,6 +1276,147 @@ def _is_template(idea: ProjectIdea) -> bool:
     )
 
 
+# A list item that opens with a bold name, after an optional short tag: GCC's
+# "- **Rust Front-End**. GCC's front-end ..." and "- [Lower prio] **Fortran ...**". The
+# name ends at the marker that opened it, so "**Port to x86_64**" keeps its underscore.
+_BOLD_LEAD_RE = re.compile(
+    r"(\s*)(?:[-*+•]|\d+[.)])\s+(?:\[[^\[\]\n]{1,30}\]\s*)?(\*\*|__)(?=\S)(.{3,200}?)(?<=\S)\2"
+)
+_BOLD_SPAN_RE = re.compile(r"(\*\*|__)(?=\S)(.{3,200}?)(?<=\S)\1")
+# The one heading such a list sits under: "Project Ideas", "Selected Project Ideas",
+# "Ideas for 2026". Not "Proposing your own ideas", "Ideas from previous years" or "How
+# to apply with one of our ideas": their bold items are steps and old projects.
+_IDEAS_LIST_HEADING_RE = re.compile(
+    r"(?:list of )?(?:(?:the|our|selected|suggested|proposed|possible|potential|current|open|"
+    r"available|new|featured|other|more|additional|gsoc|google summer of code|20\d\d)\s+)*"
+    r"(?:project\s+)?ideas?(?:\s+list)?"
+    r"(?:\s+for\s+(?:(?:gsoc|google summer of code)\s+)?20\d\d|\s+20\d\d)?"
+)
+# A bold lead that is a year ("2026", "GSoC 2025 ideas") names a list, not an idea.
+_YEAR_LEAD_RE = re.compile(
+    r"(?:(?:gsoc|summer of code|ideas?|projects?|list|for)\W+)*(?:19|20)\d\d"
+    r"(?:\W+(?:gsoc|ideas?|projects?|list))*\W*",
+    re.I,
+)
+_FIELD_WORD_RE = re.compile(r"difficult|\bhours?\b|\bsized?\b|\bmentor|\bskills?\b", re.I)
+_SIZE_STATED_RE = re.compile(
+    r"\b(?:sized?|length|duration)\b|\b(?:small|medium|large)\b[\w ,/()-]{0,40}\bprojects?\b", re.I
+)
+MIN_BOLD_LEAD_IDEAS = 3
+MIN_BOLD_LEAD_WORDS = 6
+
+
+def _is_field_lead(lead: str) -> bool:
+    """A bold lead that states a field, not a name: "Medium difficulty", "Expected
+    outcome", "Small", "175 hours", "Mentors:"."""
+    words = len(lead.split())
+    return len(lead) <= 80 and bool(
+        lead.rstrip().endswith(":")
+        or _norm_label(lead) in _LABEL_LOOKUP
+        or _HOURS_RE.search(lead)
+        or (words <= 3 and _FIELD_WORD_RE.search(lead))
+        or (words <= 2 and (normalize_size(lead)[0] or normalize_difficulty(lead)))
+    )
+
+
+def _prose_words(body: list[str]) -> int:
+    """Words an item says about itself, links and their addresses left out."""
+    text = " ".join(line[:2000] for line in body[:40])
+    text = _URL_RE.sub(" ", re.sub(r"\[[^\]\n]{0,300}\]\([^)\n]{0,2000}\)", " ", text))
+    return len(re.findall(r"[^\W\d_]{2,}", text))
+
+
+def _bold_lead_ideas(lines: list[str], *, source_url: str) -> list[ProjectIdea]:
+    """Ideas written as list items under one heading about ideas, each opening in bold.
+
+    GCC's 2026 page keeps its ten ideas as such items under "## Selected Project
+    Ideas", and Submitty's seven sit under "### Project Ideas". Read by headings alone
+    the GCC page looked like an index of links, so `ideas` opened a manual it links to
+    and listed that manual's sections ("Known issues", "Troubleshooting") as GCC's
+    ideas (audit, 2026-12-09).
+
+    The rule is narrow on purpose, because a page it reads is no longer followed as an
+    index. A first version read any three bold items under a heading with "ideas" in
+    it, and took a list of years linking to each year's page, linked sub-project names,
+    the steps under "Proposing your own ideas", a Small/Medium/Large legend and a list
+    of mentors for ideas (review, 2026-12-10). So: the heading is a list of ideas; an
+    item is at the list level of the first one; its bold lead is not a link, a year, or
+    a field; it says at least a few words about itself; and half the items state a
+    size, difficulty, mentor or skill, as an idea does and a menu does not.
+    """
+    blocks: list[tuple[str, list[str]]] = []
+    section: list[tuple[str, list[str]]] = []
+    level: int | None = None
+    inside = False
+
+    def close() -> None:
+        kept = [(t, b) for t, b in section if _prose_words(b) >= MIN_BOLD_LEAD_WORDS]
+        if len(kept) >= MIN_BOLD_LEAD_IDEAS:
+            blocks.extend(kept)
+
+    for line in lines:
+        head = _heading(line)
+        if head:
+            close()
+            section, level = [], None
+            inside = bool(_IDEAS_LIST_HEADING_RE.fullmatch(head[1].lower().strip(" :#")))
+            continue
+        if not inside:
+            continue
+        lead = _BOLD_LEAD_RE.match(line[:400])
+        title = lead.group(3).strip(" .") if lead else ""
+        rest = line[lead.end() :] if lead else ""
+        if (
+            lead
+            and len(lead.group(1)) == (len(lead.group(1)) if level is None else level)
+            # "**[Kernel](url)**" and "**Kernel ideas** (url)": the lead is a link.
+            and not re.search(r"https?://|\]\(", title)
+            and not re.match(r"\s*\(https?://", rest)
+            and not _YEAR_LEAD_RE.fullmatch(title)
+            and not _is_field_lead(title)
+        ):
+            level = len(lead.group(1))
+            section.append((title, [rest.lstrip(" .:-\u2013")]))
+        elif section:
+            # A deeper item that opens with a field's name is that field: "  - **Expected
+            # outcome** a faster parser" reads as "Expected outcome: a faster parser".
+            labelled = lead and _norm_label(title) in _LABEL_LOOKUP
+            section[-1][1].append(f"{title}: {rest}" if labelled else line)
+    close()
+    ideas: list[ProjectIdea] = []
+    for title, body in blocks:
+        idea = _parse_block(title, body, section=None, source_url=source_url)
+        for text in body:
+            flat = text[:2000]
+            for found in _BOLD_SPAN_RE.finditer(flat):
+                span = found.group(2)
+                # Only a statement counts: "**Medium difficulty**", "**175 hours**",
+                # "a **medium or large** project". Any bold word did at first, and "a
+                # **hard requirement** is Rust ... a **small part**" read as a small,
+                # hard project (review, 2026-12-10).
+                graded = bool(re.search(r"\bdifficulty\b", span, re.I))
+                if graded and not idea.difficulty:
+                    _assign(idea, "difficulty", span)
+                hours = _HOURS_RE.search(span) or _ANY_HOURS_RE.search(span)
+                # "**Medium difficulty** project" states no size.
+                after = re.sub(r"\*\*|__", "", flat[found.start() : found.end() + 24])
+                if not idea.size and (hours or (not graded and _SIZE_STATED_RE.search(after))):
+                    _assign(idea, "size", span)
+        idea.confidence = "high" if _labelled(idea) >= 2 else "medium"
+        ideas.append(idea)
+    if sum(1 for idea in ideas if _labelled(idea)) * 2 < len(ideas):
+        return []
+    return ideas
+
+
+def _or_bold_leads(doc: IdeasDocument, lines: list[str]) -> IdeasDocument:
+    """`doc`, with its bold-lead list items as the ideas when headings gave none."""
+    listed = _bold_lead_ideas(lines, source_url=doc.source_url)
+    if listed:
+        doc.layout, doc.ideas, doc.fallback_ideas = "headings", listed, []
+    return doc
+
+
 def extract_ideas(lines: list[str], *, source_url: str) -> IdeasDocument:
     """Read the ideas on a page that is already split into lines.
 
@@ -1282,7 +1438,7 @@ def extract_ideas(lines: list[str], *, source_url: str) -> IdeasDocument:
         mostly_links = len(doc.sub_pages) >= 3 and len(doc.sub_pages) * 3 >= prose
         doc.layout = "index" if mostly_links else "unstructured"
         doc.ai_policy = ai_policy_sentences("\n".join(lines))
-        return doc
+        return _or_bold_leads(doc, lines)
 
     # Try every candidate level; keep the one whose blocks carry the most labelled fields.
     best: tuple[tuple[int, ...], int, list[ProjectIdea], list[str]] | None = None
@@ -1354,11 +1510,11 @@ def extract_ideas(lines: list[str], *, source_url: str) -> IdeasDocument:
         prose = sum(len(i.description) for i in ideas) / len(ideas) >= 240
         if labelled_blocks or prose:
             doc.fallback_ideas = ideas
-        return doc
+        return _or_bold_leads(doc, lines)
     if not ideas:
         doc.layout = "unstructured"
         doc.sub_pages = _sub_pages(lines)
-        return doc
+        return _or_bold_leads(doc, lines)
     doc.layout = "headings"
     doc.ideas = ideas
     return doc
@@ -1891,11 +2047,14 @@ def _wiki_params(body: str) -> dict[str, str]:
 
 def _wiki_text(value: str) -> str:
     """Wiki markup to plain text: [[User:A|A]] is A, [https://x text] is text."""
+    # No pattern reads past the next opening bracket: when one could, a field of
+    # 100,000 "[" was read to its end from every bracket and `ideas` took 90 seconds
+    # (audit, 2026-12-09).
     value = re.sub(r"\{\{[^{}]*\}\}", " ", value)
-    value = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", value)
-    value = re.sub(r"\[(?:https?|mailto):[^\s\]]+\s+([^\]]+)\]", r"\1", value)
-    value = re.sub(r"\[(https?://[^\s\]]+)\]", r"\1", value)
-    value = re.sub(r"'{2,}|<[^>]+>", " ", value)
+    value = re.sub(r"\[\[(?:[^\[\]|]*\|)?([^\[\]]*)\]\]", r"\1", value)
+    value = re.sub(r"\[(?:https?|mailto):[^\s\[\]]+\s+([^\[\]]+)\]", r"\1", value)
+    value = re.sub(r"\[(https?://[^\s\[\]]+)\]", r"\1", value)
+    value = re.sub(r"'{2,}|<[^<>]+>", " ", value)
     return " ".join(value.split())
 
 

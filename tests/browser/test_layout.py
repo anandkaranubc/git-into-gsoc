@@ -1,0 +1,423 @@
+"""The built site in a real browser, at the window sizes people have.
+
+These tests need the ``site`` extra and a browser (CONTRIBUTING.md, "Checking the site's
+layout"); without them the whole module is skipped, so the usual ``pytest`` run is unchanged.
+Each test names the page and the size that made the rule necessary.
+"""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+import sys
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+sync_api = pytest.importorskip("playwright.sync_api")
+
+ROOT = Path(__file__).resolve().parents[2]
+
+# One page per template, picking the one with the most to break: the longest organization
+# name, the longest video, the reference page with the widest tables.
+PAGES = (
+    "index.html",
+    "start/index.html",
+    "orgs/index.html",
+    "orgs/united-nations-office-of-information-communication-technology/index.html",
+    "gsoc-2027/index.html",
+    "videos/index.html",
+    "videos/first-open-source-contribution/index.html",
+    "videos/look-at-returning-organizations/index.html",
+    "docs/index.html",
+    "docs/guide/05-choose-an-issue/index.html",
+    "docs/cli/index.html",
+    "brand.html",
+    "404.html",
+)
+# Width and height in CSS pixels: small and current phones upright and on their side, tablets
+# both ways, the common laptops, a desktop, a 27 inch monitor, an ultrawide and a 4K screen.
+SIZES = (
+    (320, 568),
+    (375, 667),
+    (430, 932),
+    (667, 375),
+    (932, 430),
+    (768, 1024),
+    (1024, 768),
+    (1280, 720),
+    (1366, 768),
+    (1536, 864),
+    (1920, 1080),
+    (2560, 1440),
+    (3440, 1440),
+    (3840, 2160),
+)
+
+# What sticks out of the window sideways without being inside something that scrolls or clips.
+STICKING_OUT = """() => {
+  const width = document.documentElement.clientWidth;
+  const clipped = el => {
+    for (let e = el.parentElement; e && e !== document.body; e = e.parentElement) {
+      if (/(auto|scroll|hidden|clip)/.test(getComputedStyle(e).overflowX)) return true;
+    }
+    return false;
+  };
+  const found = [];
+  for (const el of document.body.querySelectorAll('*')) {
+    const box = el.getBoundingClientRect();
+    if (box.width < 1 || box.height < 1 || (box.right <= width + 1 && box.left >= -1)) continue;
+    if (el.closest('.visually-hidden, .skip, dialog:not([open])') || clipped(el)) continue;
+    if (getComputedStyle(el).visibility === 'hidden') continue;
+    found.push(el.tagName.toLowerCase() + '.' + el.className + ' ' + Math.round(box.left) + '..' + Math.round(box.right));
+    if (found.length > 4) break;
+  }
+  return { page: document.documentElement.scrollWidth, width, found };
+}"""
+
+
+@pytest.fixture(scope="module")
+def site(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """The site as the Pages workflow stages it: site/, the built pages, and brand/."""
+    out = tmp_path_factory.mktemp("site")
+    shutil.copytree(ROOT / "site", out, dirs_exist_ok=True)
+    for script in ("build_site.py", "build_docs.py", "build_videos.py"):
+        subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / script), "--out", str(out)], check=True
+        )
+    shutil.copytree(ROOT / "brand", out / "brand")
+    return out
+
+
+@pytest.fixture(scope="module")
+def browser() -> Iterator[Any]:
+    with sync_api.sync_playwright() as playwright:
+        try:
+            chromium = playwright.chromium.launch()
+        except sync_api.Error as error:  # the package is installed, its browser is not
+            pytest.skip(f"no browser: run `python -m playwright install chromium` ({error})")
+        yield chromium
+        chromium.close()
+
+
+def _open(browser: Any, site: Path, page_path: str, width: int, height: int, **options: Any) -> Any:
+    context = browser.new_context(viewport={"width": width, "height": height}, **options)
+    # Fonts, the page counter and YouTube are other sites: a layout test must not wait on them.
+    context.route(lambda url: not url.startswith("file:"), lambda route: route.abort())
+    page = context.new_page()
+    page.goto((site / page_path).as_uri())
+    page.evaluate("document.fonts.ready")
+    return page
+
+
+@pytest.mark.parametrize("page_path", PAGES)
+def test_no_page_is_wider_than_its_window(browser: Any, site: Path, page_path: str) -> None:
+    # One load, then every size in turn: a visitor who resizes or turns the phone gets the
+    # same page. The home page once scrolled sideways only after a resize down to 320 px.
+    page = _open(browser, site, page_path, 1280, 800)
+    for width, height in SIZES:
+        page.set_viewport_size({"width": width, "height": height})
+        result = page.evaluate(STICKING_OUT)
+        where = f"{page_path} at {width}x{height}"
+        assert result["page"] <= result["width"] + 1, f"{where} scrolls sideways: {result}"
+        assert not result["found"], f"{where}: {result['found']}"
+    page.context.close()
+
+
+@pytest.mark.parametrize("page_path", PAGES[:-1])
+def test_a_wide_screen_is_used_and_not_framed(browser: Any, site: Path, page_path: str) -> None:
+    # The page column was a fixed 1120 px: 58% of a 1920 px screen and 38% of a 2560 px one.
+    for width, height, least in ((1920, 1080, 0.8), (2560, 1440, 0.75), (3840, 2160, 0.6)):
+        page = _open(browser, site, page_path, width, height)
+        # the page's own column, not the header's: a page can frame its content under a wide header
+        column = page.evaluate(
+            "(document.querySelector('main.wrap, main .wrap') || document.querySelector('.wrap')).getBoundingClientRect().width"
+        )
+        assert column / width >= least, f"{page_path} at {width}: column is {column:.0f} px"
+        page.context.close()
+
+
+def test_text_grows_with_a_large_screen_and_follows_the_readers_own_size(
+    browser: Any, site: Path
+) -> None:
+    sizes = {}
+    for width in (1366, 2560, 3840):
+        page = _open(browser, site, "docs/index.html", width, 1000)
+        sizes[width] = page.evaluate(
+            "parseFloat(getComputedStyle(document.querySelector('.doc p')).fontSize)"
+        )
+        page.context.close()
+    assert sizes[1366] == 17
+    assert 18.5 < sizes[2560] < sizes[3840] <= 23.5
+    # A reader who sets a larger default text size gets it: the page is sized in rem, not px.
+    page = _open(browser, site, "docs/index.html", 1366, 1000)
+    page.add_style_tag(content="html { font-size: 125% !important; }")
+    assert page.evaluate(
+        "parseFloat(getComputedStyle(document.querySelector('.doc p')).fontSize)"
+    ) == pytest.approx(21.25)
+    page.context.close()
+
+
+@pytest.mark.parametrize(
+    "page_path",
+    [
+        "videos/first-open-source-contribution/index.html",
+        "videos/look-at-returning-organizations/index.html",
+        "index.html",
+    ],
+)
+def test_a_player_is_never_taller_than_the_window(browser: Any, site: Path, page_path: str) -> None:
+    # On a phone held sideways (844 x 390) the picture was 466 px tall, and a Short was 604 px
+    # tall on a 768 px laptop with its play button below the first screen.
+    for width, height in SIZES:
+        page = _open(browser, site, page_path, width, height)
+        heights = page.evaluate(
+            "[...document.querySelectorAll('.player')].map(p => p.getBoundingClientRect().height)"
+        )
+        assert heights, f"{page_path} has no player"
+        tallest = max(heights)
+        assert tallest <= height, f"{page_path} at {width}x{height}: player is {tallest:.0f} px"
+        page.context.close()
+
+
+@pytest.mark.parametrize("width", [320, 360, 390, 430])
+def test_a_phone_header_reaches_every_part_of_the_site(
+    browser: Any, site: Path, width: int
+) -> None:
+    # One row had no room, so below 540 px the guide and the videos were left out of the header.
+    page = _open(browser, site, "orgs/index.html", width, 800, has_touch=True, is_mobile=True)
+    links = page.evaluate(
+        """() => [...document.querySelectorAll('.nav-links a, .nav-links button')]
+          .filter(el => el.getBoundingClientRect().width > 0)
+          .map(el => ({ text: el.textContent.trim(), height: el.getBoundingClientRect().height }))"""
+    )
+    assert {"organizations", "guide", "videos", "git in"} <= {link["text"] for link in links}
+    # 40 px is the least a fingertip lands on reliably; the page links are 44.
+    assert all(link["height"] >= 40 for link in links), links
+    page.context.close()
+
+
+def test_the_first_screen_of_a_laptop_shows_what_the_page_is_for(browser: Any, site: Path) -> None:
+    # Measured on 1366 x 768, the most common laptop size among the site's visitors' countries.
+    def top(page_path: str, selector: str, edge: str = "top") -> float:
+        page = _open(browser, site, page_path, 1366, 768)
+        value = page.evaluate(
+            f"document.querySelector({selector!r}).getBoundingClientRect().{edge}"
+        )
+        page.context.close()
+        return float(value)
+
+    # the first organizations began 1083 px down, under the title, the filters and the wall
+    assert top("orgs/index.html", ".orgs .org-card") < 768
+    # the button that asks for the result was below the fourth question, 808 px down
+    assert top("start/index.html", ".questions .go", "bottom") < 768
+    # the long video's picture filled the screen and its play button was below it
+    assert top("videos/first-open-source-contribution/index.html", ".player", "bottom") < 768
+    assert top("videos/look-at-returning-organizations/index.html", ".player", "bottom") < 768
+    # the page headings started 190 to 240 px down, under padding sized for a taller window
+    assert top("orgs/typelevel/index.html", "h1") < 150
+    assert top("start/index.html", "h1") < 150
+
+
+def test_a_long_video_keeps_its_picture_and_chapters_beside_the_notes(
+    browser: Any, site: Path
+) -> None:
+    page = _open(browser, site, "videos/first-open-source-contribution/index.html", 1440, 900)
+    page.evaluate("window.scrollTo(0, 1600)")
+    boxes = page.evaluate(
+        """() => Object.fromEntries(['.player', '.chapters-box', '.notes'].map(s => {
+          const b = document.querySelector(s).getBoundingClientRect();
+          return [s, { top: b.top, bottom: b.bottom, left: b.left, right: b.right }];
+        }))"""
+    )
+    # 1600 px into the notes, the picture and the chapters are still on screen, left of the notes
+    rows = page.evaluate(
+        """() => { const list = document.querySelector('.chapters-box'), edge = list.getBoundingClientRect();
+          return list.open ? [...list.querySelectorAll('li')].filter(li => {
+            const b = li.getBoundingClientRect(); return b.top >= edge.top && b.bottom <= edge.bottom; }).length : 0; }"""
+    )
+    # open, and showing a useful number of chapters: on a 1280 x 720 laptop it once showed three
+    assert rows >= 5, rows
+    assert boxes[".player"]["top"] >= 0 and boxes[".chapters-box"]["bottom"] <= 900
+    assert boxes[".player"]["right"] < boxes[".notes"]["left"]
+    page.context.close()
+    # on a phone they come one after the other: picture, summary, chapters, notes
+    page = _open(browser, site, "videos/first-open-source-contribution/index.html", 390, 844)
+    order = page.evaluate(
+        "['.player', '.lead', '.chapters-box', '.notes'].map(s => document.querySelector(s).getBoundingClientRect().top)"
+    )
+    assert order == sorted(order)
+    page.context.close()
+
+
+def test_the_home_page_journey_keeps_its_narrow_number_column(browser: Any, site: Path) -> None:
+    # The videos page styled ".path li", and the home page's journey section is also called
+    # .path: every step got a 280 px column for its number and a third of the width for words.
+    page = _open(browser, site, "index.html", 1366, 768)
+    first = page.evaluate(
+        "getComputedStyle(document.querySelector('.journey li')).gridTemplateColumns.split(' ')[0]"
+    )
+    assert first == "56px"
+    page.context.close()
+
+
+def test_a_phone_on_its_side_keeps_a_long_video_in_order(browser: Any, site: Path) -> None:
+    # There the title stands beside the picture, and the parts under them are ordered by the
+    # stylesheet. The closing "try it" box once sorted first and sat above the summary.
+    page = _open(browser, site, "videos/first-open-source-contribution/index.html", 844, 390)
+    tops = page.evaluate(
+        "['h1', '.player', '.lead', '.notes', '.next'].map(s => document.querySelector(s).getBoundingClientRect().top)"
+    )
+    assert tops[1] < 390, "the picture starts on the first screen"
+    assert tops[2] < tops[3] < tops[4], tops
+    page.context.close()
+
+
+def test_a_finger_can_land_on_the_links_that_stand_alone(browser: Any, site: Path) -> None:
+    # 24 px is the least the accessibility guideline allows; these stood at 17 to 21 px.
+    def heights(page_path: str, selector: str) -> list[float]:
+        page = _open(browser, site, page_path, 390, 844, has_touch=True, is_mobile=True)
+        found = page.evaluate(
+            f"[...document.querySelectorAll({selector!r})].map(el => el.getBoundingClientRect().height).filter(Boolean)"
+        )
+        page.context.close()
+        return [float(h) for h in found]
+
+    for page_path, selector in (
+        ("orgs/llvm-compiler-infrastructure/index.html", ".org .links a, .crumb a, .org .fine a"),
+        (
+            "videos/first-open-source-contribution/index.html",
+            ".crumbs a, .watch-links a, .chapters .at",
+        ),
+        ("docs/guide/05-choose-an-issue/index.html", ".crumbs a, .doc .fine a"),
+        ("index.html", ".footer li a, .journey .links a, .tabs [role=tab]"),
+        ("orgs/index.html", ".chip, .lane .cat"),
+    ):
+        found = heights(page_path, selector)
+        assert found and min(found) >= 24, f"{page_path} {selector}: {sorted(found)[:3]}"
+
+
+@pytest.mark.parametrize(
+    ("page_path", "width"),
+    [
+        ("orgs/llvm-compiler-infrastructure/index.html", 1366),
+        ("orgs/llvm-compiler-infrastructure/index.html", 1920),
+        ("orgs/typelevel/index.html", 1920),
+        ("docs/guide/05-choose-an-issue/index.html", 1920),
+        ("gsoc-2027/index.html", 1920),
+    ],
+)
+def test_the_tab_key_goes_down_one_column_and_then_the_next(
+    browser: Any, site: Path, page_path: str, width: int
+) -> None:
+    # With three columns the organization page once sent focus from the first column to the
+    # second, back to the first, then to the third.
+    page = _open(browser, site, page_path, width, 1080)
+    # each focusable thing, as the left edge of the column (the grid's own child) it sits in
+    lefts = page.evaluate(
+        """() => { const grid = document.querySelector('.org-grid, .doc-grid, .plan');
+          return [...grid.querySelectorAll('a[href], button, summary, input')]
+            .filter(el => el.getBoundingClientRect().width > 0 && el.tabIndex >= 0)
+            .map(el => { let part = el; while (part.parentElement !== grid) part = part.parentElement;
+              return Math.round(part.getBoundingClientRect().left); }); }"""
+    )
+    assert len(lefts) > 5
+    assert lefts == sorted(lefts), lefts
+    page.context.close()
+
+
+def test_the_skip_link_on_a_docs_page_lands_on_the_article(browser: Any, site: Path) -> None:
+    # The list of pages is inside <main>, before the article: aimed at <main>, the skip link
+    # left a keyboard reader 23 links away from the text.
+    page = _open(browser, site, "docs/cli/index.html", 1920, 1080)
+    assert page.evaluate("document.querySelector('a.skip').getAttribute('href')") == "#content"
+    assert page.evaluate("document.querySelector('#content').tagName") == "ARTICLE"
+    order = page.evaluate(
+        "[...document.querySelector('.doc-grid').children].map(el => el.className.split(' ')[0])"
+    )
+    assert order == ["docs-nav", "doc", "toc"]
+    page.context.close()
+
+
+@pytest.mark.parametrize("page_path", ["index.html", "orgs/index.html", "brand.html"])
+def test_the_tab_key_follows_the_rows_of_a_phone_header(
+    browser: Any, site: Path, page_path: str
+) -> None:
+    # On a phone the theme switch and "git in" stand above the page links but were written
+    # after them, so focus went down a row and back up. The page moves them at that width.
+    page = _open(browser, site, page_path, 390, 844)
+    stops = []
+    for _ in range(8):  # the skip link, then the tile and the six controls of the header
+        page.keyboard.press("Tab")
+        stop = page.evaluate(
+            """() => { const el = document.activeElement; if (!el.closest('.nav')) return null;
+              const box = el.getBoundingClientRect(); return [Math.round(box.top / 20), Math.round(box.left)]; }"""
+        )
+        if stop:
+            stops.append(stop)
+    assert len(stops) >= 7 and stops == sorted(stops), stops
+    page.context.close()
+
+
+def test_the_hero_animation_can_be_stopped(browser: Any, site: Path) -> None:
+    # The grains never stop on their own; a visitor who finds movement hard to read beside
+    # needs a way to stop them.
+    page = _open(browser, site, "index.html", 1366, 768)
+    button = page.locator(".scene-pause")
+    assert button.get_attribute("aria-label") == "Pause the animation"
+    button.click()
+    assert button.get_attribute("aria-label") == "Play the animation"
+    grab = "document.querySelector('.hero canvas').toDataURL()"
+    first = page.evaluate(grab)
+    page.wait_for_timeout(400)
+    assert page.evaluate(grab) == first, "the picture changed while paused"
+    button.click()
+    page.wait_for_timeout(400)
+    assert page.evaluate(grab) != first, "the picture did not move again"
+    page.context.close()
+
+
+@pytest.mark.parametrize(
+    "page_path",
+    ["start/index.html", "videos/index.html", "videos/first-open-source-contribution/index.html"],
+)
+def test_text_at_twice_the_usual_size_fits_a_phone(
+    browser: Any, site: Path, page_path: str
+) -> None:
+    # A reader who doubles the text size: the start page's button and the video list's
+    # pictures each took a column sized in rem, and the page scrolled sideways.
+    page = _open(browser, site, page_path, 390, 844)
+    page.add_style_tag(content="html { font-size: 32px !important; }")
+    width = page.evaluate("document.documentElement.scrollWidth")
+    assert width <= 391, f"{page_path} is {width} px wide"
+    page.context.close()
+
+
+def test_the_phone_explorer_is_short_and_keeps_every_organization(browser: Any, site: Path) -> None:
+    page = _open(browser, site, "orgs/index.html", 390, 844, has_touch=True, is_mobile=True)
+    facts = page.evaluate(
+        """() => ({ cards: document.querySelectorAll('.org-card').length,
+          links: document.querySelectorAll('.org-card h2 a[href]').length,
+          first: document.querySelector('.org-card').getBoundingClientRect().top,
+          screens: document.documentElement.scrollHeight / innerHeight,
+          back: document.querySelector('.to-filters a').getAttribute('href') })"""
+    )
+    # every organization is still a link in the page: nothing is cut for a search engine
+    assert facts["cards"] == facts["links"] > 150
+    # it was 1044 px down and the page 44 screens long
+    assert facts["first"] < 844 and facts["screens"] < 30, facts
+    assert facts["back"] == "#org-search"
+    page.context.close()
+
+
+def test_a_wide_table_fits_its_page(browser: Any, site: Path) -> None:
+    # The research page's five-column table needed 1296 px on every screen, because an
+    # address in a cell could not break; its last column was cut off.
+    page = _open(browser, site, "docs/research/index.html", 1366, 768)
+    wide = page.evaluate(
+        "[...document.querySelectorAll('.doc table')].filter(t => t.scrollWidth > t.clientWidth + 1).length"
+    )
+    assert wide == 0
+    page.context.close()

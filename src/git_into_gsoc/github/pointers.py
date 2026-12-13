@@ -33,8 +33,11 @@ _PATH_RE = re.compile(
     rf"(?<![\w/@.-])((?:[\w.-]+/)*[\w-]+(?:\.[\w-]+)*\.(?:{SOURCE_EXTENSIONS}))\b"
 )
 _BACKTICK_RE = re.compile(r"`(\S[^`\n]{1,78}\S)`")
+# A snake_case name is read one way only: letters and digits, then one or more groups of
+# underscores and letters or digits. The earlier form let underscores sit in two places,
+# and "a_" 32,768 times (the largest GitHub issue body) took 31 s (health audit, 2026-12-09).
 _IDENT_RE = re.compile(
-    r"\b([A-Za-z_][A-Za-z0-9_]*(?:_[A-Za-z0-9]+)+|[a-z]+(?:[A-Z][a-z0-9]+){2,})\b"
+    r"\b([A-Za-z_][A-Za-z0-9]*(?:_+[A-Za-z0-9]+)+|[a-z]+(?:[A-Z][a-z0-9]+){2,})\b"
 )
 _STOP_WORDS = {
     "github",

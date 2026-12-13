@@ -124,6 +124,7 @@ without checking it with `gsoc_issue_status` or `git-into-gsoc issue`.
 | track | `git-into-gsoc log --goal "Reproduce #23161" --done "..." --stuck "..." --next "..."` | `gsoc_log` |
 | track | `git-into-gsoc progress summary` | `gsoc_progress` |
 | any | `git-into-gsoc journey` | `gsoc_journey_guide` |
+| any | `git-into-gsoc videos "is this issue taken"` (only when asked for a video, or as one optional link after your answer) | `gsoc_videos` |
 | any | `git-into-gsoc setup` (skill and MCP registration for every assistant found) | none; run it in a terminal |
 | any | `git-into-gsoc doctor` | `gsoc_rate_limit` (GitHub budget only) |
 

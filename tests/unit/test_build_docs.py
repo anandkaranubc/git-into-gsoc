@@ -45,6 +45,8 @@ def test_every_docs_page_is_rendered_with_its_links_and_anchors(tmp_path: Path) 
         # A two-space nested list and a fenced block inside a list item once rendered
         # as literal "- " text and inline code; GitHub renders both as structure.
         assert "<p>- " not in text and "<code>json" not in text, page
+        # A video box never splits a lead-in ending in a colon from its list or command.
+        assert ':</p>\n<aside class="watch-box"' not in text, page
         # docs/assistants.md once got "...gives an assistant two things:" as its whole
         # search snippet, because its first paragraph only introduces a list.
         snippet = text.split('name="description" content="')[1].split('"')[0]
@@ -73,3 +75,89 @@ def test_docs_pages_join_the_sitemap_once(tmp_path: Path) -> None:
     assert sitemap.count("<loc>https://gitintogsoc.me/docs/</loc>") == 1
     assert sitemap.count("<loc>") == 1 + len(list((ROOT / "docs").rglob("*.md")))
     assert sitemap.rstrip().endswith("</urlset>")
+
+
+def test_every_code_block_can_be_focused_so_a_keyboard_can_scroll_it(tmp_path: Path) -> None:
+    # A block with a long line scrolls sideways, and 72 of them in the docs could not be
+    # reached with the Tab key, so a keyboard user could not read the end of the line.
+    _build(tmp_path)
+    blocks = 0
+    for page in (tmp_path / "docs").rglob("index.html"):
+        html = page.read_text(encoding="utf-8")
+        assert "<pre>" not in html, page
+        blocks += html.count('<pre tabindex="0">')
+    assert blocks > 50
+
+
+def _css() -> str:
+    return (ROOT / "site" / "styles.css").read_text(encoding="utf-8")
+
+
+def _block(css: str, query: str) -> str:
+    """The body of the first top-level ``@media`` block with this query."""
+    found = re.search(rf"^@media {re.escape(query)} \{{\n(.*?)^\}}", css, flags=re.M | re.S)
+    assert found, query
+    return found.group(1)
+
+
+def test_the_stylesheet_keeps_phone_widths_from_scrolling_sideways() -> None:
+    css = _css()
+    # A long command or address inside a sentence made seven docs pages wider than 375 px.
+    body = re.search(r"^body \{(.*?)^\}", css, flags=re.M | re.S)
+    assert body and "overflow-wrap: break-word;" in body.group(1)
+    # The header links needed 352 px on one row: wider than a 360 px phone, and than 320 px.
+    # On a phone they take a second row and spread across it.
+    phone = _block(css, "(max-width: 40em)")
+    assert ".nav-links { width: 100%; flex-wrap: wrap;" in phone
+    # The start page's button is one long phrase, wider than its column at 360 px.
+    assert ".questions .go { white-space: normal; text-wrap: balance; }" in css
+
+
+def test_a_phone_header_keeps_every_page_link() -> None:
+    # The header used to hide the guide and the videos below 540 px, so a phone reached them
+    # only from the footer. Now every page has the same links and no size hides any.
+    css = _css()
+    assert ".optional" not in css
+    for page in ("index.html", "brand.html"):
+        html = (ROOT / "site" / page).read_text(encoding="utf-8")
+        assert 'class="optional"' not in html
+        assert re.findall(r'<li><a href="[^"]*">(\w+)</a></li>', html)[:4] == [
+            "organizations",
+            "guide",
+            "videos",
+            "github",
+        ]
+    assert not re.findall(r"\.nav-links [^{]*\{ display: none; \}", css)
+
+
+def test_the_start_button_stays_on_one_line_on_common_phones() -> None:
+    # 286 px of button in a 266 px column at 360 px: wrapping it fixed the overflow, and
+    # a little less padding and type keeps it on one line at 360 and 375 px too.
+    narrow = _block(_css(), "(max-width: 23.75em)")
+    assert ".questions .go { padding-inline: 0.875rem; font-size: 0.95rem; }" in narrow
+
+
+def test_the_stylesheet_is_sized_in_rem_and_its_breakpoints_in_em() -> None:
+    # In px the page ignored the reader's own text size, and at a fixed 1120 px column a
+    # 2560 px monitor used 38% of its width. A new rule in px would bring both back for the
+    # part of the page it styles. Hairlines under 4 px stay px, and so does the pill radius.
+    css = re.sub(r"/\*.*?\*/", "", _css(), flags=re.S)
+    for query in re.findall(r"@media ([^{]*)\{", css):
+        assert "px" not in query, f"a breakpoint in px: @media {query.strip()}"
+    lengths = {float(n) for n in re.findall(r"(?<![\w.-])(\d+(?:\.\d+)?)px", css)}
+    # 16: the pixel grid. 999: the pill radius. 1536 and 1920: a window width and the film's own.
+    assert {n for n in lengths if n >= 4} <= {16, 999, 1536, 1920}, sorted(lengths)
+    # The window's height goes through --svh, which falls back to vh: used bare, a browser
+    # without the svh unit drops the whole rule (a Short's player became 0 px wide).
+    assert re.findall(r"\d+svh", css) == ["1svh", "100svh"]
+    assert "font-size: clamp(100%, 100% + (100vw - 1536px) / 512, 137.5%);" in css
+    assert "--wrap: clamp(70rem, 88vw, 128rem);" in css
+
+
+def test_the_videos_page_rules_do_not_reach_the_home_page() -> None:
+    # The home page's journey section has the class "path", and so does the videos page's
+    # start-here list. Rules written as ".path li" gave every journey step a 280 px column
+    # for its number. Each rule for the list now names the videos page.
+    css = re.sub(r"/\*.*?\*/", "", _css(), flags=re.S)
+    loose = re.findall(r"(?:^|[},]\s*)(\.path (?:li|img|h3|p|\.n|\.meta)\b[^{]*)\{", css)
+    assert not loose, loose

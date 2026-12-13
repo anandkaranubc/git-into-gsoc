@@ -1,0 +1,654 @@
+[
+ {
+  "q": "assign me",
+  "best": "dont-just-comment-assign-me",
+  "alts": [
+   "first-open-source-contribution@26:08"
+  ]
+ },
+ {
+  "q": "can I comment assign me on the issue?",
+  "best": "dont-just-comment-assign-me",
+  "alts": [
+   "first-open-source-contribution@26:08"
+  ]
+ },
+ {
+  "q": "someone already working on the issue what to do",
+  "best": "issue-already-has-a-pull-request",
+  "alts": [
+   "first-open-source-contribution@26:08",
+   "dont-just-comment-assign-me"
+  ]
+ },
+ {
+  "q": "issue already has a PR",
+  "best": "issue-already-has-a-pull-request",
+  "alts": [
+   "first-open-source-contribution@26:08"
+  ]
+ },
+ {
+  "q": "is the repo dead",
+  "best": "is-the-repository-still-active",
+  "alts": [
+   "choose-gsoc-organization@7:46"
+  ]
+ },
+ {
+  "q": "how do I check if a project is still maintained?",
+  "best": "choose-gsoc-organization@7:46",
+  "alts": [
+   "is-the-repository-still-active"
+  ]
+ },
+ {
+  "q": "can I use copilot",
+  "best": "is-ai-allowed-in-gsoc-2027",
+  "alts": [
+   "using-ai-for-open-source-contributions",
+   "gsoc-2027-changes@1:05",
+   "first-open-source-contribution@11:50",
+   "first-open-source-contribution@34:46",
+   "first-open-source-contribution@41:50"
+  ]
+ },
+ {
+  "q": "should I tell maintainers I used AI in my PR",
+  "best": "first-open-source-contribution@41:50",
+  "alts": [
+   "first-open-source-contribution@11:50",
+   "using-ai-for-open-source-contributions"
+  ]
+ },
+ {
+  "q": "how much time per week",
+  "best": "how-gsoc-selection-works@3:17",
+  "alts": []
+ },
+ {
+  "q": "what if I get rejected",
+  "best": "how-gsoc-selection-works@17:41",
+  "alts": [
+   "gsoc-rejection-to-mentor@0:36",
+   "starting-gsoc-late",
+   "gsoc-2027-when-to-start"
+  ]
+ },
+ {
+  "q": "do I need to know git",
+  "best": "first-open-source-contribution@16:45",
+  "alts": [
+   "first-open-source-contribution@38:35"
+  ]
+ },
+ {
+  "q": "how to fork and clone a repo",
+  "best": "first-open-source-contribution@16:45",
+  "alts": []
+ },
+ {
+  "q": "orgnization for beginners",
+  "best": "is-a-repo-open-to-beginners",
+  "alts": [
+   "choose-gsoc-organization@12:06",
+   "choose-gsoc-organization@7:46",
+   "what-is-a-good-first-issue"
+  ]
+ },
+ {
+  "q": "how to write a good propsal",
+  "best": "how-gsoc-selection-works@7:40",
+  "alts": [
+   "gsoc-rejection-to-mentor@20:46",
+   "gsoc-proposal-three-weeks-early"
+  ]
+ },
+ {
+  "q": "how many proposals can I submit",
+  "best": "gsoc-2027-proposal-limit",
+  "alts": [
+   "gsoc-2027-changes@0:38",
+   "how-gsoc-selection-works@8:45"
+  ]
+ },
+ {
+  "q": "gsoc 2027 dates",
+  "best": "gsoc-2027-timeline-dates",
+  "alts": [
+   "gsoc-2027-changes@5:00"
+  ]
+ },
+ {
+  "q": "when does the application period start?",
+  "best": "gsoc-2027-changes@5:00",
+  "alts": [
+   "gsoc-2027-timeline-dates"
+  ]
+ },
+ {
+  "q": "when should I start preparing for gsoc 2027",
+  "best": "gsoc-rejection-to-mentor@2:40",
+  "alts": [
+   "gsoc-2027-when-to-start"
+  ]
+ },
+ {
+  "q": "is it too late to start in march?",
+  "best": "starting-gsoc-late",
+  "alts": [
+   "gsoc-rejection-to-mentor@0:36",
+   "gsoc-rejection-to-mentor@2:40",
+   "gsoc-2027-when-to-start"
+  ]
+ },
+ {
+  "q": "which programming language should I learn for gsoc",
+  "best": "area-before-programming-language",
+  "alts": [
+   "choose-gsoc-organization@3:44"
+  ]
+ },
+ {
+  "q": "I don't know which field to choose",
+  "best": "not-sure-what-area-to-pick",
+  "alts": [
+   "choose-gsoc-organization@3:44",
+   "know-what-you-want-to-work-on",
+   "gsoc-rejection-to-mentor@4:19"
+  ]
+ },
+ {
+  "q": "which is the best organization",
+  "best": "is-there-a-best-gsoc-organization",
+  "alts": [
+   "choose-gsoc-organization@1:08"
+  ]
+ },
+ {
+  "q": "how to find AI/ML organizations",
+  "best": "find-ai-ml-organizations",
+  "alts": [
+   "choose-gsoc-organization@5:19",
+   "gsoc-2027-changes@4:21"
+  ]
+ },
+ {
+  "q": "org list not out yet what should i do",
+  "best": "look-at-returning-organizations",
+  "alts": [
+   "choose-gsoc-organization@5:19"
+  ]
+ },
+ {
+  "q": "should I pick a new organization to stand out",
+  "best": "dont-game-gsoc-with-new-orgs",
+  "alts": [
+   "choose-gsoc-organization@0:00"
+  ]
+ },
+ {
+  "q": "how many orgs should I contribute to",
+  "best": "choose-gsoc-organization@12:06",
+  "alts": [
+   "gsoc-choose-organizations",
+   "gsoc-rejection-to-mentor@6:05",
+   "try-your-top-three-orgs",
+   "choose-gsoc-organization@12:52",
+   "dont-game-gsoc-with-new-orgs",
+   "first-open-source-contribution@3:03"
+  ]
+ },
+ {
+  "q": "what is a good first issue",
+  "best": "what-is-a-good-first-issue",
+  "alts": [
+   "first-open-source-contribution@24:06"
+  ]
+ },
+ {
+  "q": "where to find good first issues",
+  "best": "first-open-source-contribution@24:06",
+  "alts": [
+   "what-is-a-good-first-issue"
+  ]
+ },
+ {
+  "q": "how many PRs do I need to get selected",
+  "best": "how-gsoc-selection-works@16:02",
+  "alts": [
+   "gsoc-mistake-22-pull-requests"
+  ]
+ },
+ {
+  "q": "is it ok to make 20 PRs in a day",
+  "best": "gsoc-mistake-22-pull-requests",
+  "alts": [
+   "gsoc-rejection-to-mentor@10:21"
+  ]
+ },
+ {
+  "q": "how to stand out in gsoc",
+  "best": "gsoc-contribution-that-stood-out",
+  "alts": [
+   "gsoc-rejection-to-mentor@15:10",
+   "become-the-expert-in-one-area",
+   "move-beyond-good-first-issues",
+   "gsoc-rejection-to-mentor@13:51",
+   "choose-gsoc-organization@14:07",
+   "work-on-old-hard-issues",
+   "gsoc-rejection-to-mentor@17:57",
+   "first-open-source-contribution@47:05"
+  ]
+ },
+ {
+  "q": "when to stop doing good first issues",
+  "best": "move-beyond-good-first-issues",
+  "alts": [
+   "gsoc-rejection-to-mentor@13:51",
+   "first-open-source-contribution@47:05"
+  ]
+ },
+ {
+  "q": "maintainer not reviewing my PR",
+  "best": "first-open-source-contribution@42:47",
+  "alts": []
+ },
+ {
+  "q": "when should I ping the maintainer for review",
+  "best": "first-open-source-contribution@42:47",
+  "alts": []
+ },
+ {
+  "q": "CI checks failing on my pull request",
+  "best": "first-open-source-contribution@42:47",
+  "alts": []
+ },
+ {
+  "q": "how to write a PR description",
+  "best": "first-open-source-contribution@41:50",
+  "alts": [
+   "learn-from-a-merged-pull-request",
+   "first-open-source-contribution@38:35"
+  ]
+ },
+ {
+  "q": "do I need to join discord",
+  "best": "be-active-beyond-github",
+  "alts": [
+   "gsoc-rejection-to-mentor@12:26",
+   "talk-to-the-community-first",
+   "gsoc-2027-changes@1:43",
+   "first-open-source-contribution@7:36"
+  ]
+ },
+ {
+  "q": "should I talk to the community before opening a PR",
+  "best": "talk-to-the-community-first",
+  "alts": [
+   "gsoc-2027-changes@1:43"
+  ]
+ },
+ {
+  "q": "does google select the contributors",
+  "best": "how-gsoc-selection-works@15:42",
+  "alts": [
+   "how-gsoc-selection-works@0:12"
+  ]
+ },
+ {
+  "q": "why didn't I get selected even with a good proposal",
+  "best": "how-gsoc-selection-works@13:02",
+  "alts": [
+   "how-gsoc-selection-works@17:41",
+   "how-gsoc-selection-works@12:07"
+  ]
+ },
+ {
+  "q": "what is a slot",
+  "best": "how-gsoc-selection-works@13:02",
+  "alts": []
+ },
+ {
+  "q": "how do orgs rank proposals",
+  "best": "how-gsoc-selection-works@12:07",
+  "alts": [
+   "how-gsoc-selection-works@9:57"
+  ]
+ },
+ {
+  "q": "where do I submit my final proposal",
+  "best": "how-gsoc-selection-works@9:06",
+  "alts": []
+ },
+ {
+  "q": "can I get selected without contributing to the org",
+  "best": "how-gsoc-selection-works@16:36",
+  "alts": []
+ },
+ {
+  "q": "can I apply to two projects in the same org",
+  "best": "how-gsoc-selection-works@16:36",
+  "alts": [
+   "how-gsoc-selection-works@8:45",
+   "gsoc-2027-proposal-limit"
+  ]
+ },
+ {
+  "q": "will there be an interview",
+  "best": "gsoc-2027-changes@3:13",
+  "alts": []
+ },
+ {
+  "q": "what changed in gsoc 2027",
+  "best": "why-google-changed-gsoc-2027",
+  "alts": [
+   "gsoc-2027-changes@0:00",
+   "gsoc-2027-changes@0:17"
+  ]
+ },
+ {
+  "q": "how does google choose orgs",
+  "best": "how-gsoc-selection-works@4:21",
+  "alts": [
+   "how-gsoc-selection-works@2:12"
+  ]
+ },
+ {
+  "q": "how to become a mentor",
+  "best": "from-contributor-to-mentor",
+  "alts": [
+   "gsoc-rejection-to-mentor@22:55"
+  ]
+ },
+ {
+  "q": "should i review other peoples PRs",
+  "best": "help-maintainers-carefully",
+  "alts": [
+   "gsoc-rejection-to-mentor@18:37"
+  ]
+ },
+ {
+  "q": "can I trust the code AI gives me",
+  "best": "check-ai-suggested-code",
+  "alts": [
+   "first-open-source-contribution@34:46",
+   "first-open-source-contribution@35:52"
+  ]
+ },
+ {
+  "q": "run tests before making changes",
+  "best": "first-open-source-contribution@23:41",
+  "alts": [
+   "first-open-source-contribution@35:52"
+  ]
+ },
+ {
+  "q": "how many hours I have to give daily for gsoc",
+  "best": "how-gsoc-selection-works@3:17",
+  "alts": []
+ },
+ {
+  "q": "sir how to start open source contribution as a fresher",
+  "best": "first-open-source-contribution@0:00",
+  "alts": [
+   "first-open-source-contribution@3:03",
+   "first-open-source-contribution@24:06",
+   "first-open-source-contribution@11:50"
+  ]
+ },
+ {
+  "q": "how to choose organisation for gsoc",
+  "best": "gsoc-choose-organizations",
+  "alts": [
+   "choose-gsoc-organization@1:08",
+   "choose-gsoc-organization@3:44",
+   "choose-gsoc-organization@5:19",
+   "choose-gsoc-organization@12:06",
+   "gsoc-rejection-to-mentor@6:05",
+   "find-your-org-in-three-prompts",
+   "look-at-returning-organizations",
+   "try-your-top-three-orgs"
+  ]
+ },
+ {
+  "q": "what is the process of selection in gsoc",
+  "best": "how-gsoc-selection-works@0:00",
+  "alts": [
+   "how-gsoc-selection-works@0:12",
+   "how-gsoc-selection-works@15:29"
+  ]
+ },
+ {
+  "q": "kindly tell how to raise my first PR",
+  "best": "first-open-source-contribution@38:35",
+  "alts": [
+   "first-open-source-contribution@0:00",
+   "learn-from-a-merged-pull-request",
+   "first-open-source-contribution@41:50"
+  ]
+ },
+ {
+  "q": "I am having exams in may, can I still do gsoc",
+  "best": "how-gsoc-selection-works@7:40",
+  "alts": [
+   "gsoc-rejection-to-mentor@2:40"
+  ]
+ },
+ {
+  "q": "propsal deadline",
+  "best": "gsoc-2027-changes@5:00",
+  "alts": [
+   "gsoc-2027-timeline-dates",
+   "gsoc-rejection-to-mentor@20:46",
+   "gsoc-proposal-three-weeks-early"
+  ]
+ },
+ {
+  "q": "orgnization list release date",
+  "best": "gsoc-2027-changes@5:00",
+  "alts": [
+   "gsoc-2027-timeline-dates"
+  ]
+ },
+ {
+  "q": "how much is the gsoc stipend in india",
+  "best": null,
+  "alts": []
+ },
+ {
+  "q": "can I do gsoc if I am not a student",
+  "best": null,
+  "alts": []
+ },
+ {
+  "q": "how to install python on windows",
+  "best": null,
+  "alts": []
+ },
+ {
+  "q": "what is the age limit for gsoc",
+  "best": null,
+  "alts": []
+ },
+ {
+  "q": "how do I get paid through payoneer",
+  "best": null,
+  "alts": []
+ },
+ {
+  "q": "does gsoc give a certificate",
+  "best": null,
+  "alts": []
+ },
+ {
+  "q": "how to resolve merge conflicts in git",
+  "best": null,
+  "alts": []
+ },
+ {
+  "q": "is outreachy better than gsoc",
+  "best": null,
+  "alts": []
+ },
+ {
+  "q": "how to write unit tests in rust",
+  "best": null,
+  "alts": []
+ },
+ {
+  "q": "what laptop do I need for gsoc",
+  "best": null,
+  "alts": []
+ },
+ {
+  "q": "proposal tips",
+  "best": "how-gsoc-selection-works@7:40",
+  "alts": [
+   "gsoc-rejection-to-mentor@20:46",
+   "gsoc-proposal-three-weeks-early"
+  ]
+ },
+ {
+  "q": "slot meaning",
+  "best": "how-gsoc-selection-works@13:02",
+  "alts": []
+ },
+ {
+  "q": "project size",
+  "best": "how-gsoc-selection-works@3:17",
+  "alts": []
+ },
+ {
+  "q": "ai policy",
+  "best": "first-open-source-contribution@11:50",
+  "alts": [
+   "gsoc-2027-changes@1:05",
+   "is-ai-allowed-in-gsoc-2027"
+  ]
+ },
+ {
+  "q": "good first issue",
+  "best": "what-is-a-good-first-issue",
+  "alts": [
+   "first-open-source-contribution@24:06"
+  ]
+ },
+ {
+  "q": "office hours",
+  "best": "gsoc-rejection-to-mentor@12:26",
+  "alts": [
+   "be-active-beyond-github"
+  ]
+ },
+ {
+  "q": "results date",
+  "best": "gsoc-2027-changes@5:00",
+  "alts": [
+   "gsoc-2027-timeline-dates",
+   "how-gsoc-selection-works@15:12"
+  ]
+ },
+ {
+  "q": "how long to wait for PR review",
+  "best": "first-open-source-contribution@42:47",
+  "alts": []
+ },
+ {
+  "q": "is there an interview round",
+  "best": "gsoc-2027-changes@3:13",
+  "alts": []
+ },
+ {
+  "q": "my PR got no response from maintainers",
+  "best": "first-open-source-contribution@42:47",
+  "alts": []
+ },
+ {
+  "q": "can i propose my own project idea",
+  "best": "how-gsoc-selection-works@16:36",
+  "alts": []
+ },
+ {
+  "q": "what happens if two orgs pick me",
+  "best": "how-gsoc-selection-works@14:58",
+  "alts": []
+ },
+ {
+  "q": "does quality matter more than quantity of PRs",
+  "best": "how-gsoc-selection-works@16:02",
+  "alts": [
+   "gsoc-mistake-22-pull-requests",
+   "gsoc-rejection-to-mentor@10:21"
+  ]
+ },
+ {
+  "q": "should i stick to one org",
+  "best": "gsoc-choose-organizations",
+  "alts": [
+   "gsoc-rejection-to-mentor@6:05",
+   "choose-gsoc-organization@12:52"
+  ]
+ },
+ {
+  "q": "how to setup project locally",
+  "best": "first-open-source-contribution@16:45",
+  "alts": []
+ },
+ {
+  "q": "what is upstream vs origin",
+  "best": "first-open-source-contribution@16:45",
+  "alts": []
+ },
+ {
+  "q": "contributor vs mentor",
+  "best": "from-contributor-to-mentor",
+  "alts": [
+   "gsoc-rejection-to-mentor@22:55",
+   "gsoc-rejection-to-mentor@0:00",
+   "how-gsoc-selection-works@0:12"
+  ]
+ },
+ {
+  "q": "will google pick orgs from last year again",
+  "best": "how-gsoc-selection-works@4:21",
+  "alts": [
+   "look-at-returning-organizations",
+   "choose-gsoc-organization@5:19"
+  ]
+ },
+ {
+  "q": "pls suggest how to find which area i like",
+  "best": "not-sure-what-area-to-pick",
+  "alts": [
+   "choose-gsoc-organization@3:44",
+   "gsoc-rejection-to-mentor@4:19",
+   "know-what-you-want-to-work-on"
+  ]
+ },
+ {
+  "q": "is gsoc only for students",
+  "best": null,
+  "alts": []
+ },
+ {
+  "q": "gsoc stipend amount",
+  "best": null,
+  "alts": []
+ },
+ {
+  "q": "how to squash commits",
+  "best": null,
+  "alts": []
+ },
+ {
+  "q": "best youtube channel to learn react",
+  "best": null,
+  "alts": []
+ },
+ {
+  "q": "tax on gsoc payment",
+  "best": null,
+  "alts": []
+ }
+]

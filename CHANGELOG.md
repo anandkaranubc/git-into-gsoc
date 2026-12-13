@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.28.0](https://github.com/anandkaranubc/git-into-gsoc/compare/v0.27.0...v0.28.0) (2026-12-10)
+
+
+### Features
+
+* **site:** add the product film to the homepage, and trim every page to what earns its place ([#489](https://github.com/anandkaranubc/git-into-gsoc/issues/489)) ([7770efa](https://github.com/anandkaranubc/git-into-gsoc/commit/7770efae17613dcd85c8fe9ff2e355424718d346))
+* **site:** link every organization page to the guide steps ([#492](https://github.com/anandkaranubc/git-into-gsoc/issues/492)) ([252898b](https://github.com/anandkaranubc/git-into-gsoc/commit/252898bab33c313789ee69447cc8a7c363e65030))
+
+
+### Bug Fixes
+
+* budget proposal hours once organizations are out, and print safe commands ([#505](https://github.com/anandkaranubc/git-into-gsoc/issues/505)) ([613ca37](https://github.com/anandkaranubc/git-into-gsoc/commit/613ca3774d913e4148b1bbbe86e194c387adbc17))
+* **ideas:** read ideas written as bold-lead bullets, not a linked page's headings ([#502](https://github.com/anandkaranubc/git-into-gsoc/issues/502)) ([4d19dfa](https://github.com/anandkaranubc/git-into-gsoc/commit/4d19dfa9b5e88b87ec96b78aae768f4eaa7f5a89))
+* **program:** show the published GSoC 2027 dates on the site and offline, and refresh them weekly ([#496](https://github.com/anandkaranubc/git-into-gsoc/issues/496)) ([024d125](https://github.com/anandkaranubc/git-into-gsoc/commit/024d125d9b4704e4e05d664c0c6562cb06ed4169))
+* read hostile tags, underscore runs and overlong character references quickly ([#497](https://github.com/anandkaranubc/git-into-gsoc/issues/497)) ([9da2ddc](https://github.com/anandkaranubc/git-into-gsoc/commit/9da2ddc557ec04adcc9cc449afb685d6bd0e4bbe))
+* **setup:** replace a project's existing server entry instead of keeping its env ([#498](https://github.com/anandkaranubc/git-into-gsoc/issues/498)) ([00a3f54](https://github.com/anandkaranubc/git-into-gsoc/commit/00a3f5457d4953f8765226cead6f25bfd5acf2c2))
+* **site:** a focus ring you can see, no sideways scroll, and reachable code blocks ([#501](https://github.com/anandkaranubc/git-into-gsoc/issues/501)) ([e1ca4e3](https://github.com/anandkaranubc/git-into-gsoc/commit/e1ca4e3b54cd1c8f1a5c2cdd74d6e6cc1f3d154c))
+* **site:** recover when the matcher cannot load, keep answers, and print safe commands ([#500](https://github.com/anandkaranubc/git-into-gsoc/issues/500)) ([33a972f](https://github.com/anandkaranubc/git-into-gsoc/commit/33a972f768b0f3fa0720c7fcf564f93ea04c8c42))
+* stop orient on a refused read, and keep issues inside GSoC organizations ([#504](https://github.com/anandkaranubc/git-into-gsoc/issues/504)) ([1bf0ec8](https://github.com/anandkaranubc/git-into-gsoc/commit/1bf0ec80dc5b2f3d97c861b121da6df7753f350d))
+* stop reporting pick-one options and a made-up title check, and keep tour text inert ([#503](https://github.com/anandkaranubc/git-into-gsoc/issues/503)) ([f7da215](https://github.com/anandkaranubc/git-into-gsoc/commit/f7da215f311a645e24dd4a541738f525300795f4))
+* survive absurd rate-limit headers and strip hidden characters on more paths ([#499](https://github.com/anandkaranubc/git-into-gsoc/issues/499)) ([494500b](https://github.com/anandkaranubc/git-into-gsoc/commit/494500b5407436d514d45df4f9eee7f128573ecc))
+
 ## [0.27.0](https://github.com/anandkaranubc/git-into-gsoc/compare/v0.26.3...v0.27.0) (2026-11-25)
 
 

@@ -69,7 +69,11 @@ def _is_hidden(char: str) -> bool:
     if char in _INVISIBLE:
         return True
     code = ord(char)
-    if 0xE0000 <= code <= 0xE007F:  # Unicode tag characters ("ASCII smuggling")
+    # Unicode tag characters ("ASCII smuggling") up to U+E007F, and the variation
+    # selectors U+E0100 to U+E01EF: nothing draws them, and one per byte after an emoji
+    # carries a hidden message to a model (health audit, 2026-12-09). They also pick
+    # glyph variants in Japanese names; the character itself stays.
+    if 0xE0000 <= code <= 0xE01EF:
         return True
     category = unicodedata.category(char)
     return category in {"Cf", "Cc"} and char not in "\n\t"
@@ -80,11 +84,19 @@ def _is_hidden(char: str) -> bool:
 _ASCII_CONTROL_RE = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 
 
+# The older selectors U+FE00 to U+FE0F stay, because real text needs them: U+FE0F makes
+# a heart or a keycap an emoji, and U+FE00 picks a CJK or maths variant. Real text has
+# one after a character, never two in a row, so a run (16 values each, enough to hide
+# text) keeps only its first.
+_SELECTOR_RUN_RE = re.compile("([\ufe00-\ufe0f])[\ufe00-\ufe0f]+")
+
+
 def strip_hidden(text: str) -> str:
     """Remove characters that are invisible to people or that control the terminal."""
     if text.isascii():
         return _ASCII_CONTROL_RE.sub("", text)
-    return "".join(ch for ch in text if not _is_hidden(ch))
+    kept = "".join(ch for ch in text if not _is_hidden(ch))
+    return _SELECTOR_RUN_RE.sub(r"\1", kept)
 
 
 def strip_hidden_all(value: Any) -> Any:

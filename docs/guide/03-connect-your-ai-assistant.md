@@ -17,7 +17,7 @@ git-into-gsoc setup --dry-run                      # preview only
 git-into-gsoc doctor                               # which assistants have the skill and the server
 ```
 
-Setup puts the skill in the folders your assistants read and registers the server in each one's configuration file. It merges with whatever is already there and keeps a `.bak` copy. The [command reference](../cli.md#setup-and-maintenance) lists its options.
+Setup puts the skill where your assistants read it and registers the server in each one's settings, keeping a `.bak` copy of any file it changes. The [command reference](../cli.md#setup-and-maintenance) lists its options.
 
 **If you only want it inside your assistant**, install it as a plugin or extension with the assistant's own command, for example `claude plugin install git-into-gsoc --marketplace anandkaranubc/git-into-gsoc` for Claude Code. You do not need the installer, only [uv](https://docs.astral.sh/uv/), a free tool that starts the server. [Use git-into-gsoc in your AI assistant](../assistants.md) has the command for every assistant, how to update and remove each one, and how to set one up by hand when setup cannot write its file.
 
@@ -47,6 +47,6 @@ You should see a tool call and a short, sourced answer. A confident answer alone
 
 ## GitHub token for the assistant
 
-The server looks for a token the same way the terminal command does, and the easiest route is the same: install [GitHub's `gh` tool](https://cli.github.com/) and run `gh auth login` once. Because the assistant launches the server, that route does not depend on which terminal exported a variable. Never put a real token in a committed file or paste it into chat. [Configuration](../configuration.md) has the other ways.
+The server finds your token the same way the terminal command does, so the `gh auth login` from [step 2](02-install.md#let-github-know-who-you-are-recommended) covers it, whichever terminal started the assistant. Never put a real token in a committed file or paste it into chat. [Configuration](../configuration.md) has the other ways.
 
 [Next: find organizations](04-find-organizations.md) · [Guide contents](../README.md)

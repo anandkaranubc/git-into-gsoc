@@ -67,7 +67,7 @@ git-into-gsoc start
 ```
 
 <p align="center">
-  <img src="brand/readme/demo-start.svg" alt="A terminal running git-into-gsoc start. It shows that GSoC 2027 is not announced yet, asks four questions (username skipped, Python, science and data, 8 hours a week), lists three organizations that fit, each with its reasons and what its ideas page offers, warns which project sizes fit 8 hours a week, shortlists the first one, and prints three next steps with the exact commands." width="760">
+  <img src="brand/readme/demo-start.svg" alt="A terminal running git-into-gsoc start. It shows that GSoC 2027 is announced and the next date, asks four questions (username skipped, Python, science and data, 8 hours a week), lists three organizations that fit, each with its reasons and what its ideas page offers, warns which project sizes fit 8 hours a week, shortlists the first one, and prints three next steps with the exact commands." width="760">
 </p>
 
 ### In your AI assistant
@@ -133,6 +133,7 @@ Each step is one command. The [beginner guide](docs/README.md) explains every st
 | I want to... | Start here |
 |---|---|
 | Understand GSoC and open source first | [Beginner guide](docs/README.md) |
+| Watch someone choose an organization and make a first contribution | [Videos with chapters and notes](https://gitintogsoc.me/videos/), or `git-into-gsoc videos "your question"` |
 | Look up a command | [Command reference](docs/cli.md) |
 | See the tools my assistant gets | [MCP reference](docs/mcp.md) |
 | Know how organizations are ranked | [How recommendations work](docs/recommendations.md) |

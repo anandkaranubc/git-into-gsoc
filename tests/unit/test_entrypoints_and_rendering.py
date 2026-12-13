@@ -78,12 +78,58 @@ def test_snapshot_refresh_command_writes_files(
     respx.get(f"{ARCHIVE}/organizations.json").mock(
         return_value=httpx.Response(200, json=load_fixture("archive_organizations.json"))
     )
+    program = load_fixture("official_program_2026.json")
+    respx.get(f"{OFFICIAL}/2026/").mock(return_value=httpx.Response(200, json=program))
+    # An unreadable answer for the coming year must not stop the rest of the refresh.
+    respx.get(f"{OFFICIAL}/2027/").mock(return_value=httpx.Response(200, json={"oops": 1}))
     monkeypatch.setattr(snapshot, "_data_dir", lambda: tmp_path)
     assert snapshot.main(["2026"]) == 0
     assert (tmp_path / snapshot.HISTORY_FILE).is_file()
     assert (tmp_path / snapshot.OFFICIAL_FILE).is_file()
+    programs = json.loads((tmp_path / snapshot.PROGRAMS_FILE).read_text(encoding="utf-8"))
+    assert list(programs["programs"]) == ["2026"]
+    assert programs["programs"]["2026"]["milestones"] == program["milestones"]
     respx.get(f"{OFFICIAL}/2031/organizations/").mock(return_value=httpx.Response(404))
     assert snapshot.main(["2031"]) == 1
+
+
+def test_program_dates_gain_a_year_keep_the_others_and_do_not_churn(tmp_path: Path) -> None:
+    # Google published 2027 on 2026-12-09. Nothing refreshed the file, so the site's
+    # dates page went on saying "Google has not published the dates yet".
+    y2026 = {"stats": {"orgs_accepted": 184}, "milestones": [{"name": "a"}], "slug": "2026"}
+    y2027 = {"stats": {}, "milestones": [{"name": "b"}], "date_updated": "2026-12-08"}
+    path = snapshot.write_programs({2026: y2026}, tmp_path)
+    first = path.read_bytes()
+    assert snapshot.write_programs({2026: y2026}, tmp_path).read_bytes() == first
+    assert snapshot.write_programs({}, tmp_path).read_bytes() == first
+    snapshot.write_programs({2027: y2027}, tmp_path)
+    saved = json.loads(path.read_text(encoding="utf-8"))["programs"]
+    good = {
+        "2026": {"stats": {"orgs_accepted": 184}, "milestones": [{"name": "a"}]},
+        "2027": {"stats": {}, "milestones": [{"name": "b"}]},
+    }
+    assert saved == good
+    # A cut-off answer, or one without a field we hold, must not replace a good year.
+    snapshot.write_programs({2026: {"stats": {}, "milestones": []}}, tmp_path)
+    snapshot.write_programs({2027: {"milestones": [{"name": "b"}]}}, tmp_path)
+    assert json.loads(path.read_text(encoding="utf-8"))["programs"] == good
+    snapshot.write_programs({2027: {"stats": {}, "milestones": [{"name": "b"}, {}]}}, tmp_path)
+    assert len(json.loads(path.read_text(encoding="utf-8"))["programs"]["2027"]["milestones"]) == 2
+
+
+def test_the_package_ships_the_published_2027_dates() -> None:
+    from datetime import UTC, datetime
+
+    from git_into_gsoc.gsoc.timeline import program_status
+
+    status = program_status(
+        2027, official_program=None, offline=True, now=datetime(2026, 12, 10, tzinfo=UTC)
+    )
+    assert status["dates_are_official"] is True
+    assert status["phase"]["id"] != "before_announcement"
+    dates = {m["key"]: m["at"][:10] for m in status["timeline"]}
+    assert dates["prog_announce"] == "2026-12-09"
+    assert dates["proposal_deadline"] == "2027-03-30"
 
 
 @respx.mock
@@ -229,3 +275,37 @@ def test_draft_check_reads_messages_saved_by_any_common_editor(
     )
     assert result.exit_code == 0, result.output[-600:]
     assert json.loads(result.output)["words"] == 6
+
+
+def test_python_m_mcp_help_prints_help_and_does_not_start_the_server(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys,  # type: ignore[no-untyped-def]
+) -> None:
+    # `python -m git_into_gsoc mcp --help` started the server and waited on stdin.
+    from git_into_gsoc import mcp_server
+
+    started: list[bool] = []
+    monkeypatch.setattr(mcp_server, "main", lambda: started.append(True))
+    monkeypatch.setattr("sys.argv", ["git-into-gsoc", "mcp", "--help"])
+    with pytest.raises(SystemExit) as exit_info:
+        entry.main()
+    assert exit_info.value.code in (0, None)
+    assert "Run the MCP server" in capsys.readouterr().out and started == []
+    monkeypatch.setattr("sys.argv", ["git-into-gsoc", "mcp"])
+    entry.main()
+    assert started == [True]
+
+
+@respx.mock
+def test_org_shortlist_says_it_saved() -> None:
+    # `org NAME --shortlist` saved the name and printed nothing about it.
+    from git_into_gsoc.progress.store import ProgressStore
+
+    for source in (OFFICIAL, ARCHIVE, "https://api.github.com/"):
+        respx.get(url__startswith=source).mock(return_value=httpx.Response(503))
+    result = runner.invoke(app, ["org", "SymPy", "--shortlist"], env={"COLUMNS": "200"})
+    assert result.exit_code == 0, result.output
+    assert "Saved SymPy to your shortlist." in result.output
+    assert ProgressStore().load().shortlisted_orgs == ["SymPy"]
+    plain = runner.invoke(app, ["org", "SymPy"], env={"COLUMNS": "200"})
+    assert "to your shortlist" not in plain.output
