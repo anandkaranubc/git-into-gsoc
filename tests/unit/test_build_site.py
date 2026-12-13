@@ -201,7 +201,7 @@ def test_plan_page_calls_published_dates_official(tmp_path: Path) -> None:
     # published the dates yet" over an "Estimated dates" table.
     build(tmp_path)
     page = (tmp_path / PLAN_PATH / "index.html").read_text(encoding="utf-8")
-    assert "These are the dates Google published." in page
+    assert 'Dates from Google&#x27;s <a href="https://developers.google.com/open-source/gsoc/timeline">timeline page</a>.' in page
     assert "<td>Program Announce Date</td><td>9 Dec 2026</td>" in page
     assert "stimate" not in page
 
