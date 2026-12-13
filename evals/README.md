@@ -135,11 +135,45 @@ The rule, fixed before that snapshot exists. The snapshot ships, and the floors 
 
 If any fails, the snapshot does not ship, the numbers go to the owner, and nothing is re-tuned to pass. That read uses `holdout4` to decide, so a new sealed set then replaces it, as its section says.
 
+The result, on the snapshot of 2026-12-13 (`main` 07cb612 plus only the new data), with `holdout4` read once.
+
+The first monthly snapshot was made on 2026-12-07 and was never scored. It predates the reader fixes of 2026-12-10, and it read a link to a commit on Haskell.org's emptied page as two ideas. That reading was fixed on 2026-12-13, and the snapshot was made again the same day. The decision is on that one.
+
+Seven pairs reached a `dev`, `dev2` or `test` top ten without a grade. They were graded blind before the sealed read (three partial fits, four with no fit) and added to `completed_grades.json`.
+
+| Condition | Limit | Result |
+|---|---|---|
+| 2. `dev` nDCG@10, completed grades | at least 0.786 (shipped 0.816) | 0.809 |
+| 2. `dev2` nDCG@10, completed grades | at least 0.644 (shipped 0.674) | 0.671 |
+| 2. `test` nDCG@10, completed grades | at least 0.816 (shipped 0.846) | 0.827 |
+| 3. Accepted projects MRR, `dev` and `test` | at least 0.529 (shipped 0.539) | 0.545 |
+| 4. `holdout4` nDCG@10 | at least 0.44 | 0.490 |
+| 4. `holdout4` P@5 | at least 0.16 | 0.240 |
+| 4. `holdout4` wrong@5 | at most 14 | 14, on the limit |
+| 4. `holdout5` floors (0.54, 0.46, 6) | | 0.594, 0.460, 4: P@5 on its floor |
+| 4. `holdout6` floors (0.60, 0.43, 6) | | 0.636, 0.453, 4 |
+
+All four conditions held, so the snapshot ships. Two held with nothing to spare. `holdout4` has 14 wrong picks, as many as the keyword ranker. `holdout5` P@5 is 23 good picks in 50 places, exactly 0.46.
+
+What it costs and what it gains:
+
+- nDCG@10 fell a little on every open set. `test` fell most, by 0.019 of the 0.03 allowed.
+- P@5 on the open sets did not fall (`test` 0.625 to 0.637, the others unchanged).
+- Accepted projects' organizations sit a little higher (MRR 0.539 to 0.545).
+- The sealed sets were not read on the shipped data, so there is no like-for-like comparison. Against their last documented reads, on older code and data, `holdout5` has two fewer good picks in its top fives (0.500 at round 7) and `holdout4` one more wrong pick (13 at round 7). Strong@10 is 0.833, 0.583 and 0.893 for `holdout4`, `holdout5` and `holdout6`.
+- The data itself is fuller: six organizations whose pages read as empty now have ideas, and the file holds 2,118 ideas, up from 1,981.
+
+The floors stay as they are, on purpose. The usual reset would lower `holdout5` P@5 to 0.44 and allow `holdout4` a 15th wrong pick, more than the keyword ranker has. So both now have no room: one pick the wrong way in a later snapshot fails the test. If that happens, the numbers go to the owner. The floors are not to be loosened to make a snapshot pass.
+
+Two checks in `tests/unit/test_match_benchmark.py` changed to match the rule. `holdout4` may now tie the keyword ranker on wrong picks, but not exceed it. P@5 is compared with room for rounding, because the mean of ten shares came out 0.45999999999999996 for 0.46.
+
+Still owed: a new sealed set, written before the next change is decided. This read decided on `holdout4`, which had already retired as a deciding set. It was also the second read of `holdout5` and the first of `holdout6` since their first looks.
+
 ## `completed_grades.json` (grades for pairs the reviewers never graded)
 
 A reviewer grades the organizations they looked at, so an organization a better ranker or better data brings into a top ten often has no grade, and it counts as a miss. Before the 2026-10-22 refresh, only 57% of `dev2`'s top-ten entries had any grade (88% on `dev`), so a version that surfaced new organizations looked worse than it was.
 
-`completed_grades.json` holds 153 blind grades for such pairs (`dev` 31, `dev2` 88, `test` 34), from pooling the top ten of compared versions, as TREC does. Each grader saw the persona, the reviewer's grades and notes for calibration, the official listing, and the organization's 2026 ideas page when unsure, never a ranking or which version surfaced an organization. A reviewer's own grade or wrong pick is never overridden, and the held-out sets have none.
+`completed_grades.json` holds 174 blind grades for such pairs (`dev` 34, `dev2` 97, `test` 43), from pooling the top ten of compared versions, as TREC does. Each grader saw the persona, the reviewer's grades and notes for calibration, the official listing, and the organization's 2026 ideas page when unsure, never a ranking or which version surfaced an organization. A reviewer's own grade or wrong pick is never overridden, and the held-out sets have none.
 
 `--grades completed` scores with them; `judged@10` (in every result) is the share of each top ten that has any grade. The documented numbers and the floors use the reviewers' grades alone. When a change brings new organizations into a top ten, grade the new pairs the same way before comparing, and add them here.
 
