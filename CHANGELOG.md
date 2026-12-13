@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.29.2](https://github.com/anandkaranubc/git-into-gsoc/compare/v0.29.1...v0.29.2) (2026-12-13)
+
+
+### Bug Fixes
+
+* **site:** show the home page film's poster instead of a black box ([#510](https://github.com/anandkaranubc/git-into-gsoc/issues/510)) ([9aa20ff](https://github.com/anandkaranubc/git-into-gsoc/commit/9aa20ff42705cd12e646d5ae967736afdd317b94))
+
 ## [0.29.1](https://github.com/anandkaranubc/git-into-gsoc/compare/v0.29.0...v0.29.1) (2026-12-13)
 
 
