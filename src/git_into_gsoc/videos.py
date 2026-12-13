@@ -219,7 +219,7 @@ def check(data: dict[str, Any]) -> None:
             stale = entry.get("expires")
             if stale is not None and (
                 not isinstance(stale, dict)
-                or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(stale.get("on", "")))
+                or not _is_day(str(stale.get("on", "")))
                 or not 0 < len(stale.get("note", "")) <= 200
             ):
                 raise ValueError(f"{name}: expires needs an on date (YYYY-MM-DD) and a short note")
@@ -445,8 +445,10 @@ def for_context(context: str) -> Moment | None:
 def _pick(pick: dict[str, str]) -> Moment | None:
     mine = [m for m in moments() if m.slug == pick["video"]]
     if mine and mine[0].kind != "short" and seconds(pick["at"]) == 0:
-        # A pick at 0:00 means the whole video, not its first chapter.
-        return replace(mine[0], chapter=None, end=mine[-1].end)
+        # A pick at 0:00 means the whole video, not its first chapter: it keeps no chapter's
+        # question either. With it, the 22-minute "choose an organization" video said it
+        # answered "Should I pick an organization that is new to GSoC?".
+        return replace(mine[0], chapter=None, end=mine[-1].end, answers=())
     return next((m for m in mine if m.kind == "short" or m.at == seconds(pick["at"])), None)
 
 
@@ -457,6 +459,15 @@ def for_org(slug: str) -> tuple[Moment, str] | None:
     if not pick or not moment or not moment.current():
         return None
     return moment, pick["label"]
+
+
+def _is_day(text: str) -> bool:
+    # A real calendar day: "2027-02-30" matched a digits-only pattern and then raised from
+    # date.fromisoformat on every `videos` call.
+    try:
+        return bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", text)) and bool(date.fromisoformat(text))
+    except ValueError:
+        return False
 
 
 def today() -> date:

@@ -4,6 +4,7 @@ question is answered, one chosen moment per journey phase, and offline, packaged
 from __future__ import annotations
 
 import json
+from datetime import date
 from typing import Any
 
 import pytest
@@ -12,6 +13,14 @@ from typer.testing import CliRunner
 from git_into_gsoc import videos
 from git_into_gsoc.cli import app
 from git_into_gsoc.models import JourneyPhase
+
+
+@pytest.fixture(autouse=True)
+def a_fixed_day(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every test here runs on one day. The registry has entries that stop being recommended on
+    2027-02-18 and 2027-11-10; read from the real clock, these tests would fail from those days."""
+    monkeypatch.setattr(videos, "today", lambda: date(2026, 12, 13))
+
 
 runner = CliRunner()
 

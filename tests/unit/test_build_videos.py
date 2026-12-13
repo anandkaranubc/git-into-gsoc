@@ -4,6 +4,7 @@ page may ask YouTube for anything before the visitor presses play (docs/privacy.
 
 from __future__ import annotations
 
+import datetime
 import json
 import re
 import shutil
@@ -18,6 +19,16 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import build_videos  # noqa: E402
+
+from git_into_gsoc import videos as registry_module  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def a_fixed_day(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Code run inside these tests sees one day. The registry has entries that stop being
+    recommended on 2027-02-18 and 2027-11-10, and the expected answers were written before then."""
+    monkeypatch.setattr(registry_module, "today", lambda: datetime.date(2026, 12, 13))
+
 
 PAGE = "videos/gsoc-rejection-to-mentor/index.html"
 YOUTUBE = re.compile(r"youtube|ytimg|ggpht")
@@ -113,7 +124,15 @@ def test_a_short_page_answers_in_words_and_leads_deeper(site: Path) -> None:
 def test_the_index_lists_every_short_once_and_can_search_every_chapter(site: Path) -> None:
     registry = build_videos.load()
     index = (site / "videos/index.html").read_text(encoding="utf-8")
-    listed = [v for v in registry["videos"] if v["kind"] == "short" and not v.get("same_as")]
+    # The site fixture was built by a subprocess on the real day, so this one test reads the
+    # real clock: a Short past its date is not listed.
+    listed = [
+        v
+        for v in registry["videos"]
+        if v["kind"] == "short"
+        and not v.get("same_as")
+        and v.get("expires", {}).get("on", "9999-12-31") > datetime.date.today().isoformat()
+    ]
     questions = index.split('id="questions"')[1]
     assert questions.count("data-short=") == len(listed)
     moments = json.loads(index.split('id="moments">')[1].split("</script>")[0])["items"]

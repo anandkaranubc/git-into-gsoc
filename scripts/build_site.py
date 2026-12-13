@@ -268,7 +268,7 @@ def org_video_card(slug: str) -> str:
     moment, label = found
     video = next(v for v in videos.registry()["videos"] if v["slug"] == moment.slug)
     href = f"../../videos/{moment.slug}/" + (f"?t={moment.at}" if moment.at else "")
-    small = video["thumbnail"].replace(".webp", "-640.webp")
+    small = escape(video["thumbnail"].replace(".webp", "-640.webp"))
     return (
         f'<a class="org-video" href="{href}" aria-haspopup="dialog" data-clip="{moment.video_id}" '
         f'data-start="{moment.at}" data-title="{escape(moment.video)}" data-full="{href}" data-out="watch/org-card">'

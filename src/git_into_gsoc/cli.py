@@ -2204,7 +2204,10 @@ def journey_cmd(output: Output = OUTPUT_OPTION) -> None:
         moment = videos.for_context(phase)
         if moment:
             name = escape(moment.chapter or moment.video)
-            console.print(f"  [dim]watch ({moment.minutes()}): {name} {moment.page}[/dim]")
+            # soft_wrap: folded at 60 columns, the address ended "?t=22" with "4" on the next
+            # line, a working link to the wrong second
+            console.print(f"  [dim]watch ({moment.minutes()}): {name}[/dim]")
+            console.print(f"  [dim]{moment.page}[/dim]", soft_wrap=True)
 
 
 @app.command("videos", rich_help_panel="Start here")
@@ -2247,7 +2250,7 @@ def videos_cmd(
             )
         else:
             console.print(f"[bold]{escape(item['video'])}[/bold] [dim]({item['length']})[/dim]")
-        console.print(f"  [cyan]{item['page']}[/cyan]")
+        console.print(f"  [cyan]{item['page']}[/cyan]", soft_wrap=True)
     console.print(f"[dim]{videos.NOTE}[/dim]")
 
 
