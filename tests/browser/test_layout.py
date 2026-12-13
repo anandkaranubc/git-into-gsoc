@@ -421,3 +421,19 @@ def test_a_wide_table_fits_its_page(browser: Any, site: Path) -> None:
     )
     assert wide == 0
     page.context.close()
+
+
+def test_the_film_shows_its_poster_until_play(browser: Any, site: Path) -> None:
+    # The play button also carried the video pages' `facade` class, whose `inset: 0` stretched
+    # it over the whole player. Its dark background hid the poster, so the film was a black box.
+    page = _open(browser, site, "index.html", 1280, 800)
+    covered = page.evaluate(
+        """() => {
+          const player = document.querySelector('[data-film]').getBoundingClientRect();
+          const button = document.querySelector('button[data-film-play]').getBoundingClientRect();
+          return (button.width * button.height) / (player.width * player.height);
+        }"""
+    )
+    # more than nothing: film.js has shown the button; a small part: the poster is in view
+    assert 0 < covered < 0.2, covered
+    page.context.close()
