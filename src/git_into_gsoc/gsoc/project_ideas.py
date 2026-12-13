@@ -213,6 +213,9 @@ _NON_IDEA_HEADINGS = (
     "project description",
     "project objective",
     "project deliverable",
+    # Haskell.org's page between seasons says who each part is for and lists no idea yet.
+    "for project maintainers",
+    "for students/contributors",
 )
 _COMMENT_RE = re.compile(r"^\s*(?:\[//\]:\s*#|#(?!#*\s)|<!--)")
 _BULLET_RE = re.compile(r"^\s*(?:[-*+•]|\d+[.)])\s+")
@@ -1167,8 +1170,10 @@ def _sub_pages(lines: list[str]) -> list[dict[str, str]]:
                 continue  # not followed, and the sort by host in service.py would raise on it
             if _is_post(cleaned):
                 continue
-            if re.search(r"github\.com/[^/]+/[^/]+/edit/", cleaned):
-                continue  # "Improve this page" links to the page's own source
+            if re.search(r"github\.com/[^/]+/[^/]+/(?:edit|commit)/", cleaned):
+                # "Improve this page" links to the page's own source, and a commit is a
+                # change, not a page: Haskell.org's "example submission" read as ideas.
+                continue
             seen.add(cleaned)
             text = _clean(titles.get(cleaned) or "")
             generic = ""
