@@ -352,6 +352,19 @@ FOOT = (
       paint();
     });
     paint();
+    // On a phone the theme switch and "git in" stand in the row above the page links. They are
+    // moved there in the page too, so the Tab key goes along each row in the order shown.
+    var links = document.querySelector(".nav-links");
+    var narrow = window.matchMedia("(max-width: 40em)");
+    function order() {
+      var ends = [links.querySelector(".tools"), links.querySelector(".cta")];
+      if (narrow.matches) links.prepend(ends[0], ends[1]);
+      else links.append(ends[0], ends[1]);
+    }
+    if (links && links.prepend) {
+      order();
+      if (narrow.addEventListener) narrow.addEventListener("change", order);
+    }
   })();
 </script>
 """.replace("REPO", REPO_URL)
@@ -832,6 +845,7 @@ def index_page(
       <p class="wall-note" data-wall-note data-idle="{escape(idle)}">{escape(idle)}</p>
       </div>
       <ul class="orgs">{"".join(cards)}</ul>
+      <p class="to-filters"><a href="#org-search">Search and filter</a></p>
     </div>
   </section>
 """

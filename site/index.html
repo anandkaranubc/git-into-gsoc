@@ -377,6 +377,19 @@ and like science. Where do I start?"</span></pre>
       paint();
     });
     paint();
+    // On a phone the theme switch and "git in" stand in the row above the page links. They are
+    // moved there in the page too, so the Tab key goes along each row in the order shown.
+    var links = document.querySelector(".nav-links");
+    var narrow = window.matchMedia("(max-width: 40em)");
+    function order() {
+      var ends = [links.querySelector(".tools"), links.querySelector(".cta")];
+      if (narrow.matches) links.prepend(ends[0], ends[1]);
+      else links.append(ends[0], ends[1]);
+    }
+    if (links && links.prepend) {
+      order();
+      if (narrow.addEventListener) narrow.addEventListener("change", order);
+    }
 
     // Hero tabs: arrow keys move between them, as in any tab list. The copy button
     // belongs to the install commands, so it hides behind the browser tab. Windows

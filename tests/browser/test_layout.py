@@ -339,3 +339,85 @@ def test_the_skip_link_on_a_docs_page_lands_on_the_article(browser: Any, site: P
     )
     assert order == ["docs-nav", "doc", "toc"]
     page.context.close()
+
+
+@pytest.mark.parametrize("page_path", ["index.html", "orgs/index.html", "brand.html"])
+def test_the_tab_key_follows_the_rows_of_a_phone_header(
+    browser: Any, site: Path, page_path: str
+) -> None:
+    # On a phone the theme switch and "git in" stand above the page links but were written
+    # after them, so focus went down a row and back up. The page moves them at that width.
+    page = _open(browser, site, page_path, 390, 844)
+    stops = []
+    for _ in range(8):  # the skip link, then the tile and the six controls of the header
+        page.keyboard.press("Tab")
+        stop = page.evaluate(
+            """() => { const el = document.activeElement; if (!el.closest('.nav')) return null;
+              const box = el.getBoundingClientRect(); return [Math.round(box.top / 20), Math.round(box.left)]; }"""
+        )
+        if stop:
+            stops.append(stop)
+    assert len(stops) >= 7 and stops == sorted(stops), stops
+    page.context.close()
+
+
+def test_the_hero_animation_can_be_stopped(browser: Any, site: Path) -> None:
+    # The grains never stop on their own; a visitor who finds movement hard to read beside
+    # needs a way to stop them.
+    page = _open(browser, site, "index.html", 1366, 768)
+    button = page.locator(".scene-pause")
+    assert button.get_attribute("aria-label") == "Pause the animation"
+    button.click()
+    assert button.get_attribute("aria-label") == "Play the animation"
+    grab = "document.querySelector('.hero canvas').toDataURL()"
+    first = page.evaluate(grab)
+    page.wait_for_timeout(400)
+    assert page.evaluate(grab) == first, "the picture changed while paused"
+    button.click()
+    page.wait_for_timeout(400)
+    assert page.evaluate(grab) != first, "the picture did not move again"
+    page.context.close()
+
+
+@pytest.mark.parametrize(
+    "page_path",
+    ["start/index.html", "videos/index.html", "videos/first-open-source-contribution/index.html"],
+)
+def test_text_at_twice_the_usual_size_fits_a_phone(
+    browser: Any, site: Path, page_path: str
+) -> None:
+    # A reader who doubles the text size: the start page's button and the video list's
+    # pictures each took a column sized in rem, and the page scrolled sideways.
+    page = _open(browser, site, page_path, 390, 844)
+    page.add_style_tag(content="html { font-size: 32px !important; }")
+    width = page.evaluate("document.documentElement.scrollWidth")
+    assert width <= 391, f"{page_path} is {width} px wide"
+    page.context.close()
+
+
+def test_the_phone_explorer_is_short_and_keeps_every_organization(browser: Any, site: Path) -> None:
+    page = _open(browser, site, "orgs/index.html", 390, 844, has_touch=True, is_mobile=True)
+    facts = page.evaluate(
+        """() => ({ cards: document.querySelectorAll('.org-card').length,
+          links: document.querySelectorAll('.org-card h2 a[href]').length,
+          first: document.querySelector('.org-card').getBoundingClientRect().top,
+          screens: document.documentElement.scrollHeight / innerHeight,
+          back: document.querySelector('.to-filters a').getAttribute('href') })"""
+    )
+    # every organization is still a link in the page: nothing is cut for a search engine
+    assert facts["cards"] == facts["links"] > 150
+    # it was 1044 px down and the page 44 screens long
+    assert facts["first"] < 844 and facts["screens"] < 30, facts
+    assert facts["back"] == "#org-search"
+    page.context.close()
+
+
+def test_a_wide_table_fits_its_page(browser: Any, site: Path) -> None:
+    # The research page's five-column table needed 1296 px on every screen, because an
+    # address in a cell could not break; its last column was cut off.
+    page = _open(browser, site, "docs/research/index.html", 1366, 768)
+    wide = page.evaluate(
+        "[...document.querySelectorAll('.doc table')].filter(t => t.scrollWidth > t.clientWidth + 1).length"
+    )
+    assert wide == 0
+    page.context.close()

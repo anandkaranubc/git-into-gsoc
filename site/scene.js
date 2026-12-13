@@ -23,7 +23,7 @@
   var cols = 0, rows = 0, cell = 4, band = false, UNIT = 4;
   var grid, next, img, g = { x: 0, y: 0 };
   var gravity = "left", flow = 3, grains = 0, stir = null, entered = false, enterAt = 0;
-  var start = performance.now() / 1000, last = start, visible = true, raf = 0, burst = 0;
+  var start = performance.now() / 1000, last = start, visible = true, paused = false, raf = 0, burst = 0;
   // The crowd mills sideways when blocked, so it reaches the room's corners; a few
   // cells always stay open where grains jostle.
   var FULL = 0.9;
@@ -231,20 +231,20 @@
   }
   function loop() {
     raf = 0;
-    if (!visible || still || document.hidden) return;
+    if (!visible || still || paused || document.hidden) return;
     frame();
     raf = requestAnimationFrame(loop);
   }
   function wake() { if (!raf) raf = requestAnimationFrame(loop); }
 
   function point(e) {
-    if (still || (e.target.closest && e.target.closest(".hero-copy"))) { stir = null; return; }
+    if (still || (e.target.closest && e.target.closest(".hero-copy, .scene-pause"))) { stir = null; return; }
     var r = canvas.getBoundingClientRect();
     stir = { x: Math.floor((e.clientX - r.left) / cell), y: Math.floor((e.clientY - r.top) / cell) };
   }
   hero.addEventListener("pointermove", point);
   hero.addEventListener("pointerdown", function (e) {
-    if (still || (e.target.closest && e.target.closest(".hero-copy"))) return;
+    if (still || (e.target.closest && e.target.closest(".hero-copy, .scene-pause"))) return;
     var r = canvas.getBoundingClientRect();
     emitAt(Math.floor((e.clientX - r.left) / cell), Math.floor((e.clientY - r.top) / cell), 30);
     wake();
@@ -253,6 +253,22 @@
 
   scene.appendChild(canvas);
   scene.classList.add("live");
+  // The grains never stop on their own, so a visitor gets a way to stop them. Outside the scene,
+  // whose role is one picture, so a screen reader meets it as a button. Not under reduced
+  // motion: the scene is still there.
+  if (!still) {
+    var pause = document.createElement("button");
+    pause.type = "button";
+    pause.className = "scene-pause";
+    pause.setAttribute("aria-label", "Pause the animation");
+    pause.addEventListener("click", function () {
+      paused = !paused;
+      pause.classList.toggle("paused", paused);
+      pause.setAttribute("aria-label", paused ? "Play the animation" : "Pause the animation");
+      if (!paused) { last = performance.now() / 1000; wake(); }
+    });
+    hero.appendChild(pause);
+  }
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (entries) {
       visible = entries[0].isIntersecting;

@@ -201,6 +201,15 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 /* The still mark, for browsers without WebGL. The script hides it once the scene draws. */
 .hero .scene .mark { position: absolute; top: 50%; left: 66%; width: min(26vw, 21.25rem); height: auto; transform: translateY(-50%); }
 .hero .scene.live .mark { display: none; }
+/* Stops the grains (site/scene.js adds it): anything that moves for more than five seconds needs a
+   way to stop it. Quiet until pointed at or focused. */
+.scene-pause {
+  position: absolute; right: var(--gutter); bottom: 1rem; z-index: 1; width: 2.75rem; height: 2.75rem; padding: 0; cursor: pointer;
+  display: grid; place-items: center; color: var(--gig-mute-on-ink); background: none; border: 0; border-radius: var(--gig-radius);
+}
+.scene-pause::before { content: ""; width: 0.75rem; height: 0.875rem; background: linear-gradient(to right, currentColor 0 34%, transparent 34% 66%, currentColor 66%); }
+.scene-pause.paused::before { background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.scene-pause:hover, .scene-pause:focus-visible { color: var(--gig-open); }
 .hero .scene .mark .g { fill: var(--gig-merge); }
 .hero .scene .mark .cursor { fill: var(--gig-open); animation: var(--gig-blink); }
 /* Keeps the copy readable over the hall: a scrim across the whole left half of the hero,
@@ -220,6 +229,7 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 .hero p code { background: var(--gig-ink-2); color: var(--gig-paper); }
 @media (max-width: 53.75em) {
   .hero { display: block; min-height: 0; padding-top: 0; }
+  .scene-pause { top: 0.25rem; bottom: auto; right: calc(var(--gutter) - 0.75rem); }
   /* the brand page's hero has no door above its heading, which touched the header */
   .hero:not(:has(.scene)) { padding-top: 1.5rem; }
   /* 260, not 400: on a phone the first question started below the first screen */
@@ -240,7 +250,7 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
    and the door is back when the phone is turned upright. */
 @media (max-width: 59.999em) and (max-height: 31.25em) and (orientation: landscape) {
   .hero { display: block; min-height: 0; padding-top: 1rem; }
-  .hero .scene, .hero::after { display: none; }
+  .hero .scene, .hero::after, .scene-pause { display: none; }
   .hero .grid { grid-template-columns: minmax(0, 1fr); }
   .hero-copy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 1.5rem; align-items: start; }
   .hero-copy > * { grid-column: 1; }
@@ -537,11 +547,12 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 .door.off:hover { background: var(--fg-2); }
 .wall-note { font-size: 0.9rem; color: var(--fg-2); margin: -0.375rem 0 1.25rem; min-height: 1.5em; }
 .wall-note b { color: var(--fg); }
-/* On a phone the wall was 750 px of doors before the first result: only its categories show,
-   as chips. The languages and the categories are one row each, swiped sideways and cut at the
+/* On a phone, and on any touch screen narrower than a laptop, the wall was 750 px of doors
+   before the first result, and a door there is an unnamed 18 px target: only its categories
+   show, as chips. The languages and the categories are one row each, swiped sideways and cut at the
    screen's edge so it shows there is more: wrapped, they were ten rows, and the first
    organization began 1044 px down a 844 px screen. A phone on its side gets the same. */
-@media (max-width: 35em), (pointer: coarse) and (max-height: 31.25em) {
+@media (max-width: 35em), (pointer: coarse) and (max-width: 63.999em), (pointer: coarse) and (max-height: 31.25em) {
   .wall { display: flex; gap: 0.5rem; }
   .lane { display: block; flex: none; }
   .lane .doors, .wall-note { display: none; }
@@ -584,23 +595,43 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 
 /* min(…, 100%): with text set to twice the usual size, 17.5rem is wider than a phone */
 .orgs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17.5rem, 100%), 1fr)); gap: 1.125rem; }
-/* 183 cards in one column is a long way to scroll: on a phone each keeps two lines of its
-   description, and the rest is on the organization's own page */
-@media (max-width: 40em) {
-  .orgs { gap: 0.75rem; }
-  .org-card { padding: 0.875rem 1rem; gap: 0.375rem; }
-  .org-card p:not(.facts) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
-}
 .org-card { border: 1.5px solid var(--line); border-radius: var(--gig-radius-lg); padding: 1.125rem; display: grid; gap: 0.5rem; align-content: start; transition: border-color var(--fast) linear; }
 .org-card:hover, .org-card.lit { border-color: var(--accent); }
 .org-card[hidden] { display: none; }
 .org-card h2 { font-size: 1.1rem; }
-.org-card h2 a { color: var(--fg); text-decoration: none; }
+/* a block: the whole title row is the target, not only a short name's 23 px */
+.org-card h2 a { display: block; color: var(--fg); text-decoration: none; }
 .org-card h2 a:hover { text-decoration: underline; }
 .org-card p { margin: 0; font-size: 0.95rem; color: var(--fg-2); }
 .org-card .clients { margin: 2px 0 0; }
 .org-card .clients li { font-size: 0.8rem; padding: 2px 0.5625rem; }
 .org-card .facts { font-size: 0.85rem; color: var(--fg); }
+/* 183 cards in one column was 44 screens of a phone. There a card is three lines: the name, what
+   the organization does (two lines at most; the rest is on its own page) and its facts. The
+   language tags are left out, because the row of languages above filters by them. Every card and
+   link is still in the page, so nothing is hidden from a search engine or a screen reader. */
+@media (max-width: 40em) {
+  .orgs { gap: 0; border-top: 1.5px solid var(--line); }
+  .org-card { padding: 0.75rem 0; gap: 0.125rem; border: 0; border-bottom: 1.5px solid var(--line); border-radius: 0; }
+  .org-card p:not(.facts) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  .org-card .clients { display: none; }
+  .org-card .facts { color: var(--fg-2); }
+}
+/* A way back to the search and the filters from anywhere in the list, where a thumb reaches: the
+   list is twenty screens long, and the filters are at its top. */
+.to-filters { display: none; }
+@media (max-width: 40em) {
+  .to-filters { display: block; position: sticky; bottom: 0.75rem; z-index: 2; max-width: none; margin: 1rem 0 0; text-align: right; pointer-events: none; }
+  .to-filters a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; pointer-events: auto; font-weight: 600; text-decoration: none; color: var(--gig-ink); background: var(--gig-open); border: 1.5px solid var(--gig-ink); border-radius: 999px; }
+  .to-filters a::after { content: "\2191"; margin-left: 0.375rem; }
+}
+/* it appears once the filters have scrolled away, where the browser can tell; elsewhere it is always there */
+@supports (animation-timeline: scroll()) {
+  @media (max-width: 40em) {
+    .to-filters { animation: to-filters-in linear both; animation-timeline: scroll(root); animation-range: 20rem 28rem; }
+  }
+}
+@keyframes to-filters-in { from { opacity: 0; visibility: hidden; } to { opacity: 1; visibility: visible; } }
 .org .crumb { color: var(--fg-2); font-size: 0.95rem; margin-bottom: 0.75rem; }
 .org-name { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.1; margin-bottom: 0.75rem; overflow-wrap: anywhere; }
 .org .lede { font-size: 1.15rem; color: var(--fg-2); }
@@ -648,10 +679,12 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 .start h1.pixel { font-size: clamp(var(--px-2), 5vw, var(--px-4)); line-height: 1; }
 /* .start: the same class name has been used for a list on another page, and this width reached it */
 .start .questions { gap: 1.75rem; max-width: 45rem; }
-.questions .q { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 0.875rem; align-items: start; }
+/* min(…, 13vw): the number's column is 3rem only while that is a small share of the screen. With
+   text at twice the usual size it took 96 px of a 390 px phone and pushed the button off the page. */
+.questions .q { display: grid; grid-template-columns: min(3rem, 13vw) minmax(0, 1fr); gap: 0.875rem; align-items: start; }
 .questions .q .n { font-family: var(--gig-font-pixel); font-size: var(--px-2); line-height: 1; color: var(--fg-2); margin-top: 2px; }
 .questions .q.answered .n { color: var(--accent); }
-.questions .q > div { display: grid; gap: 0.625rem; }
+.questions .q > div { display: grid; gap: 0.625rem; min-width: 0; }
 .questions label, .questions legend { font-weight: 500; }
 .questions .hint { font-weight: 400; color: var(--fg-2); font-size: 0.95rem; }
 /* Not a grid: Safari lays out a grid fieldset once and keeps its legend at that width, so
@@ -662,6 +695,7 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 .questions input[type="text"], .questions input[type="number"] { width: 100%; max-width: 27.5rem; }
 .questions .level { display: flex; gap: 0.5rem; align-items: baseline; font-weight: 400; max-width: none; }
 .questions .level input { flex: none; }
+.questions .level span, .questions .go { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .questions .level b { font-weight: 600; }
 .questions .actions { display: grid; gap: 0.625rem; grid-column: 2; }
 /* "Show organizations that fit me" on one line is wider than its column on a 360 px phone */
@@ -729,6 +763,9 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 .doc li code, .doc td code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius: 0.25rem; }
 .doc pre { background: var(--bg-2); padding: 0.875rem 1rem; border-radius: var(--gig-radius); overflow-x: auto; }
 .doc table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 1em 0; }
+/* A long address or command in a cell breaks where it must. Unbreakable, a five-column table
+   needed 1296 px and cut its last column off on every screen. Ordinary words still break only at spaces. */
+.doc td a, .doc td code { overflow-wrap: anywhere; }
 .doc th, .doc td { border: 1px solid var(--line); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
 /* On a phone a table of three or more columns gave each about 110 px: two words to a line, and
    one row of the command reference was 1045 px tall. There each row is a block: its first cell
@@ -1020,7 +1057,7 @@ svg.mark .cursor { fill: var(--gig-open); }
 .transcript p.now { background: color-mix(in srgb, var(--gig-open) 14%, transparent); }
 .find { display: flex; flex-wrap: wrap; gap: 0.5rem 0.875rem; align-items: center; }
 .find input, .find-moment input { font: inherit; color: var(--fg); background: var(--bg); border: 1.5px solid var(--line); border-radius: var(--gig-radius); padding: 0.25rem 0.625rem; }
-.find input { margin-left: 0.5rem; }
+.find input { margin-left: 0.5rem; min-width: 0; max-width: 100%; }
 .found { color: var(--fg-2); font-size: 0.9rem; }
 .next .up { margin: 0.25rem 0 0; }
 .next .up small { color: var(--fg-2); font-family: var(--gig-font-mono); }
@@ -1068,7 +1105,7 @@ svg.mark .cursor { fill: var(--gig-open); }
 .video-path h3 a:hover { color: var(--accent-text); text-decoration: underline; }
 .video-path .meta { color: var(--fg-2); font-size: 0.92rem; margin: 0 0 0.375rem; display: flex; flex-wrap: wrap; gap: 0 0.875rem; }
 .video-path p { margin: 0; }
-@media (max-width: 40em) { .video-path li { grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr); gap: 0.875rem; } .video-path .n { font-size: 1.5rem; } .video-path li p:last-child { font-size: 0.95rem; } }
+@media (max-width: 40em) { .video-path li { grid-template-columns: minmax(0, min(7.5rem, 32vw)) minmax(0, 1fr); gap: 0.875rem; } .video-path .n { font-size: 1.5rem; } .video-path li p:last-child { font-size: 0.95rem; } }
 /* With room, the question box and the four videos to start with share the first screen. */
 @media (min-width: 64em) {
   .videos-top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(2rem, 4vw, 4.5rem); align-items: start; }
@@ -1200,12 +1237,16 @@ html:not(.js) .chapters .share, html:not(.js) .code .copy { display: none; }
   .footer li a, .org .links a:not(.lesson), .crumbs a, .crumb a, .toc a, .journey .links a:not(.lesson), .watch-links a {
     display: inline-block; padding-block: 0.5rem;
   }
+  /* a list of names: the whole row is the target, or a two-letter name is a 22 px one */
+  .org .org-facts .links a:not(.lesson) { display: block; }
+  /* a door is a picture on a touch screen: its organization has a card below, and a finger cannot hover */
+  .door { pointer-events: none; }
   /* a summary keeps its triangle: as an inline block it was a line of grey text, not something to open */
   .more-ideas summary, .transcript summary, .said summary, .journey .run summary, .doc > details > summary { padding-block: 0.5rem; }
   .lesson { padding-block: 0.5rem; }
   .journey .links { gap: 0; }
   /* a category's name keeps its row height; the area a finger can land on grows around it */
-  .lane .cat { position: relative; }
+  .lane .cat { position: relative; min-height: 1.5rem; }
   .lane .cat::after { content: ""; position: absolute; inset: -0.5rem 0; }
   .chapters li { padding-block: 0.25rem; }
   .chapters .at, .chapters .name { padding-block: 0.625rem; }
@@ -1213,5 +1254,5 @@ html:not(.js) .chapters .share, html:not(.js) .code .copy { display: none; }
   .questions input[type="radio"] { width: 1.5rem; height: 1.5rem; }
   /* a link inside a sentence keeps its line: the padding only widens where a finger can land */
   /* :where, so this rule ranks below every rule above: as :is it reset their 0.5rem to 0.25rem */
-  main :where(p, li, td, figcaption, h2, dd) > a:where(:not([class])), .chapters .try { padding-block: 0.25rem; }
+  main :where(p, li, td, figcaption, h2, dd, strong, .after) > a:where(:not([class])), .chapters .try, .transcript .at, .notes .at { padding-block: 0.25rem; }
 }
