@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.29.3](https://github.com/anandkaranubc/git-into-gsoc/compare/v0.29.2...v0.29.3) (2026-12-13)
+
+
+### Bug Fixes
+
+* **ideas:** list no ideas for a page that holds none between seasons ([#513](https://github.com/anandkaranubc/git-into-gsoc/issues/513)) ([07cb612](https://github.com/anandkaranubc/git-into-gsoc/commit/07cb61261febefc253a863b7af24d537c415fd16))
+
 ## [0.29.2](https://github.com/anandkaranubc/git-into-gsoc/compare/v0.29.1...v0.29.2) (2026-12-13)
 
 
