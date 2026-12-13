@@ -1286,14 +1286,17 @@ def plan_page(
         "Proposal Ranking Deadline",
         "Projects Announced to Orgs",
     )
-    announced = next(
-        (
-            _day(m.at)
-            for m in build_timeline(program, official=official)
-            if m.key == "org_announce_public"
-        ),
-        "the date above",
+    reveal = next(
+        (m for m in build_timeline(program, official=official) if m.key == "org_announce_public"),
+        None,
     )
+    # Said in the tense that is true on the day the page is built (it rebuilds weekly).
+    if reveal is None:
+        announced = f"Google names the {year} organizations on the date above."
+    elif reveal.status == "upcoming":
+        announced = f"Google names the {year} organizations on {_day(reveal.at)}."
+    else:
+        announced = f'Google named the {year} organizations on {_day(reveal.at)}: <a href="../orgs/">see them</a>.'
     marks = [
         m
         for m in build_timeline(program, official=official)
@@ -1326,7 +1329,7 @@ def plan_page(
             f"and proposals opened on {last['contributor_proposals_open']}."
         )
     lede = (
-        "These are the dates Google published."
+        "Dates from Google's"
         if official
         else "Google has not published the dates yet. The table projects the official "
         f"{earlier[-1] if earlier else 'previous'} dates forward one year, so treat every date as "
@@ -1355,7 +1358,7 @@ def plan_page(
     html += f"""  <div class="wrap">
   <article class="doc">
     <h1>{escape(title)}</h1>
-    <p>{escape(lede)}{escape(pattern)} The source of truth is <a href="https://developers.google.com/open-source/gsoc/timeline">Google's timeline page</a>.</p>
+    <p>{escape(lede)}{escape(pattern)} {"" if official else "The source of truth is "}<a href="https://developers.google.com/open-source/gsoc/timeline">{"timeline page" if official else "Google's timeline page"}</a>.</p>
     <h2>{"Dates" if official else "Estimated dates"}</h2>
     <table>
       <thead><tr><th>Milestone</th><th>{"Date" if official else "Estimate"} (UTC)</th></tr></thead>
@@ -1371,7 +1374,7 @@ def plan_page(
       <li>Start your proposal early. <a href="../docs/guide/07-prepare-a-proposal/">The guide has a checklist</a>.</li>
     </ol>
     <h2>Organizations to look at first</h2>
-    <p>These have taken part the longest, so their ideas, mentors and habits are the easiest to learn from. Google names the {year} organizations on {announced}.</p>
+    <p>These have taken part the longest, so their ideas, mentors and habits are the easiest to learn from. {announced}</p>
     <ul>{longest}</ul>
   </article>
   </div>
