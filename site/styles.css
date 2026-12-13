@@ -140,11 +140,13 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 @media (prefers-reduced-motion: reduce) { .go, .btn { transition: none; } .go:hover, .btn:hover { transform: none; } }
 
 /* --- nav ------------------------------------------------------------------- */
-.nav { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.5rem 0; }
+/* The row wraps before it overflows: with only the text doubled (text zoom, which leaves the
+   breakpoints where they are) the links ran 220 px past a 1280 px window. */
+.nav { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; padding: 0.5rem 0; }
 .brand { display: inline-flex; align-items: center; gap: 0.75rem; color: var(--fg); text-decoration: none; }
 .brand .tile { width: 2.25rem; height: 2.25rem; flex: none; }
 .brand .name { font-size: var(--px-2); line-height: 1; margin-top: 0.25rem; white-space: nowrap; }
-.nav-links { display: flex; align-items: center; gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
+.nav-links { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0 1.25rem; margin: 0; padding: 0; list-style: none; }
 /* The padding makes each link 44 px tall for a finger. The line under the open page is drawn
    on the word, not on the box, so it stays close to the text. */
 .nav-links a { display: block; color: var(--fg); text-decoration: none; font-weight: 500; padding: 0.5625rem 0; text-underline-offset: 0.4em; text-decoration-thickness: 2px; text-decoration-color: var(--cursor); }
@@ -160,7 +162,7 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 /* 900, not 760: at 768 px (tablets held upright) the name plus every link ran past the right edge */
 @media (max-width: 56.25em) {
   .brand .name { display: none; }
-  .nav-links { gap: 0.875rem; font-size: 0.95rem; }
+  .nav-links { gap: 0 0.875rem; font-size: 0.95rem; }
 }
 /* Phones: two rows. The tile, the theme switch and "git in" on the first; every page link on
    the second, spread across it. One row had no room for them, so it dropped the guide and the
