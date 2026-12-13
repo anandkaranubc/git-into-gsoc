@@ -895,3 +895,6 @@ html:not(.js) .chapters .share, html:not(.js) .code .copy { display: none; }
 .chapters-box[open] > summary::after { content: "hide"; }
 .chapters-box > summary + .chapters { margin-top: 10px; }
 @media (min-width: 1080px) { .chapters-box > summary { margin-top: 0; pointer-events: none; } .chapters-box > summary::after { content: none; } }
+/* a folded detail in a guide page keeps the space a paragraph has (docs/*.md <details>) */
+.doc > details { margin: 0.8em 0 1.2em; max-width: var(--measure); }
+.doc > details > summary { cursor: pointer; color: var(--accent-text); }
