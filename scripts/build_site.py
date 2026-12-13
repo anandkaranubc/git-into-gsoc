@@ -1033,6 +1033,14 @@ START_SCRIPT = """<script>
         experience: level ? level.value : null
       };
     }
+    // A browser may break a line after any hyphen, and at phone width "--interests"
+    // split into "--" and "interests"; each option and its value stay whole instead.
+    function command_parts(code, command) {
+      command.split(/ (?=--)/).forEach(function (part, j) {
+        if (j) code.appendChild(document.createTextNode(" "));
+        code.appendChild(el("span", "nb", part));
+      });
+    }
     function lines(parent, items, cls, mark) {
       items.forEach(function (text) { parent.appendChild(el("p", cls, mark + text)); });
     }
@@ -1045,6 +1053,13 @@ START_SCRIPT = """<script>
       }
       out.appendChild(el("h2", "pixel", "organizations that fit you"));
       result.read_as.forEach(function (note) { out.appendChild(el("p", "fine", note)); });
+      if (result.shared_fit) {
+        var same = el("p", "", result.shared_fit + " ");
+        var how = el("a", "", "How the order is decided");
+        how.href = "../docs/recommendations/#how-fit-is-decided";
+        same.appendChild(how);
+        out.appendChild(same);
+      }
       var list = el("ol", "matches");
       result.organizations.forEach(function (org) {
         var item = el("li");
@@ -1056,7 +1071,7 @@ START_SCRIPT = """<script>
         } else {
           head.appendChild(document.createTextNode(org.name));
         }
-        if (org.fit) {
+        if (org.fit && !result.shared_fit) {
           head.appendChild(document.createTextNode(" "));
           head.appendChild(el("span", "fit fit-" + org.fit, org.fit + " fit"));
         }
@@ -1101,7 +1116,14 @@ START_SCRIPT = """<script>
       var script = result.commands.slice();
       result.next_steps.forEach(function (step) { script.push("", "# " + step.title, step.command); });
       var pre = el("pre");
-      pre.appendChild(el("code", "", script.join("\\n")));
+      // Comment and blank lines stay plain text so a long step title can still wrap.
+      var code = el("code");
+      script.forEach(function (line, i) {
+        if (i) code.appendChild(document.createTextNode("\\n"));
+        if (line && line.charAt(0) !== "#") command_parts(code, line);
+        else code.appendChild(document.createTextNode(line));
+      });
+      pre.appendChild(code);
       term.appendChild(pre);
       var ask = el("pre");
       ask.setAttribute("aria-label", "Or ask your assistant");
