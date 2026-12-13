@@ -58,7 +58,8 @@
     // From 1600 px it grows a step every 320 px, so on a 2560 px monitor it is 640 px tall and not
     // a 320 px mark in a hall three times its size. A band shorter than 200 px (a short phone) gets
     // a door two cells to the unit, or its top and bottom were cut off.
-    UNIT = band ? (H < 200 ? 2 : 3) : Math.max(3, Math.min(8, Math.floor(W / 320)));
+    // It never outgrows the hall: 26 units of height for a door 20 units tall.
+    UNIT = band ? (H < 200 ? 2 : 3) : Math.max(3, Math.min(12, Math.floor(W / 320), Math.floor(H / (26 * cell))));
     // the stylesheet places the film button on the door's left edge from this (site/styles.css, ".hero .watch")
     scene.parentNode.style.setProperty("--door-unit", UNIT * cell + "px");
     // room to the right of the door for the crowd: at least ten units of field

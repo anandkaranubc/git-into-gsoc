@@ -56,12 +56,13 @@
   });
 
   // On a narrow page the chapters would push the notes far down: they start folded there.
-  // Beside the notes (a sticky column) they stay open. Without this script they are open.
+  // Beside the notes (under the picture, in the column that stays put) they stay open, and
+  // open again when a window is widened into that layout. Without this script they are open.
   var list = document.querySelector("details.chapters-box");
-  if (list && getComputedStyle(list).position !== "sticky") list.open = false;
-  if (list) list.addEventListener("toggle", function () {
-    if (!list.open && getComputedStyle(list).position === "sticky") list.open = true;
-  });
+  function beside() { return getComputedStyle(list.parentNode).position === "sticky"; }
+  if (list && !beside()) list.open = false;
+  if (list) list.addEventListener("toggle", function () { if (!list.open && beside()) list.open = true; });
+  if (list) window.addEventListener("resize", function () { if (!list.open && beside()) list.open = true; });
   var box = document.querySelector(".player[data-video]");
   if (box) player(box);
   var moments = document.getElementById("moments");
@@ -148,6 +149,13 @@
       last = now;
       mark(now);
     });
+    // On a wide page the chapters scroll inside their own box beside the notes: the playing
+    // chapter is brought to its middle, or its lime mark was out of sight after the third row.
+    function reveal(row) {
+      var list = row.closest(".chapters-box");
+      if (!list || list.scrollHeight <= list.clientHeight + 1) return;
+      list.scrollTop += row.getBoundingClientRect().top - list.getBoundingClientRect().top - (list.clientHeight - row.offsetHeight) / 2;
+    }
     function mark(now) {
       // The last chapter row and the last transcript paragraph that started before now.
       var current = {};
@@ -157,6 +165,7 @@
       });
       marks.forEach(function (el) {
         var on = current[el.tagName] === el;
+        if (on && !el.classList.contains("now") && el.tagName === "LI") reveal(el);
         el.classList.toggle("now", on);
         var link = el.tagName === "LI" ? el.querySelector("a.at") : null;
         if (link && on) link.setAttribute("aria-current", "true");

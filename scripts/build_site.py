@@ -712,9 +712,9 @@ def org_page(
           {next_steps(str(org["slug"]))}
           <div class="term">
             <div class="term-bar"><span>go deeper in your terminal</span></div>
-<pre><code>git-into-gsoc org {quoted} --shortlist
+<pre><code>git-into-gsoc org {quoted} <span class="nb">--shortlist</span>
 git-into-gsoc repos {quoted}
-git-into-gsoc issues --org {quoted}</code></pre>
+git-into-gsoc issues <span class="nb">--org</span> {quoted}</code></pre>
 <pre aria-label="Or ask your assistant"><span class="k">or ask your assistant:</span>
 <span class="v">"Which {escape(name)} repositories merge
 newcomers' pull requests, and which beginner

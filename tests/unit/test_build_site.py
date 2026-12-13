@@ -256,11 +256,11 @@ def test_an_organization_name_cannot_run_inside_its_terminal_commands(tmp_path: 
     out = tmp_path / "site"
     build(out, _official_page_data(tmp_path, names))
     page = (out / "orgs/plain/index.html").read_text(encoding="utf-8")
-    assert 'git-into-gsoc org "Plain Org" --shortlist' in page
+    assert 'git-into-gsoc org "Plain Org" <span class="nb">--shortlist</span>' in page
     page = (out / "orgs/joomla/index.html").read_text(encoding="utf-8")
     assert 'git-into-gsoc repos "Joomla"\n' in page
     page = (out / "orgs/evil/index.html").read_text(encoding="utf-8")
-    assert 'git-into-gsoc issues --org "Evil (touch x) id"</code>' in page
+    assert 'git-into-gsoc issues <span class="nb">--org</span> "Evil (touch x) id"</code>' in page
     assert "org 'Evil" not in page and 'org "Evil $' not in page
 
 

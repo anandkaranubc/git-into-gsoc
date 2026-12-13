@@ -406,9 +406,9 @@ def video_page(video: dict[str, Any], registry: dict[str, Any], transcript: str,
         {following(video, registry, root)}
         <p class="note">{PAGE_NOTE} <a href="https://summerofcode.withgoogle.com/rules">Program rules</a></p>
       </div>
-      </div>
+{quick}{transcript_block}      </div>
     </div>
-{quick}{transcript_block}{up_next(video, registry, root)}  </article>
+{up_next(video, registry, root)}  </article>
   </div>
 <script src="{root}video.js" defer></script>
 <script src="{root}short.js" defer></script>

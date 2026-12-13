@@ -227,6 +227,13 @@ def test_a_long_video_keeps_its_picture_and_chapters_beside_the_notes(
         }))"""
     )
     # 1600 px into the notes, the picture and the chapters are still on screen, left of the notes
+    rows = page.evaluate(
+        """() => { const list = document.querySelector('.chapters-box'), edge = list.getBoundingClientRect();
+          return list.open ? [...list.querySelectorAll('li')].filter(li => {
+            const b = li.getBoundingClientRect(); return b.top >= edge.top && b.bottom <= edge.bottom; }).length : 0; }"""
+    )
+    # open, and showing a useful number of chapters: on a 1280 x 720 laptop it once showed three
+    assert rows >= 5, rows
     assert boxes[".player"]["top"] >= 0 and boxes[".chapters-box"]["bottom"] <= 900
     assert boxes[".player"]["right"] < boxes[".notes"]["left"]
     page.context.close()

@@ -110,18 +110,24 @@ def test_the_stylesheet_keeps_phone_widths_from_scrolling_sideways() -> None:
     phone = _block(css, "(max-width: 40em)")
     assert ".nav-links { width: 100%; flex-wrap: wrap;" in phone
     # The start page's button is one long phrase, wider than its column at 360 px.
-    assert ".questions .go { white-space: normal; }" in css
+    assert ".questions .go { white-space: normal; text-wrap: balance; }" in css
 
 
 def test_a_phone_header_keeps_every_page_link() -> None:
     # The header used to hide the guide and the videos below 540 px, so a phone reached them
-    # only from the footer. Nothing is hidden now but "commands", and only below 380 px.
+    # only from the footer. Now every page has the same links and no size hides any.
     css = _css()
     assert ".optional" not in css
-    assert 'class="optional"' not in (ROOT / "site" / "index.html").read_text(encoding="utf-8")
-    hidden = re.findall(r"\.nav-links [^{]*\{ display: none; \}", css)
-    assert hidden == [".nav-links .extra { display: none; }"]
-    assert ".nav-links .extra { display: none; }" in _block(css, "(max-width: 23.75em)")
+    for page in ("index.html", "brand.html"):
+        html = (ROOT / "site" / page).read_text(encoding="utf-8")
+        assert 'class="optional"' not in html
+        assert re.findall(r'<li><a href="[^"]*">(\w+)</a></li>', html)[:4] == [
+            "organizations",
+            "guide",
+            "videos",
+            "github",
+        ]
+    assert not re.findall(r"\.nav-links [^{]*\{ display: none; \}", css)
 
 
 def test_the_start_button_stays_on_one_line_on_common_phones() -> None:
@@ -139,7 +145,8 @@ def test_the_stylesheet_is_sized_in_rem_and_its_breakpoints_in_em() -> None:
     for query in re.findall(r"@media ([^{]*)\{", css):
         assert "px" not in query, f"a breakpoint in px: @media {query.strip()}"
     lengths = {float(n) for n in re.findall(r"(?<![\w.-])(\d+(?:\.\d+)?)px", css)}
-    assert {n for n in lengths if n >= 4} <= {8, 999, 1536}, sorted(lengths)
+    # 8: the pixel grid. 999: the pill radius. 1536 and 1920: a window width and the film's own.
+    assert {n for n in lengths if n >= 4} <= {8, 999, 1536, 1920}, sorted(lengths)
     assert "font-size: clamp(100%, 100% + (100vw - 1536px) / 512, 137.5%);" in css
     assert "--wrap: clamp(70rem, 88vw, 128rem);" in css
 
