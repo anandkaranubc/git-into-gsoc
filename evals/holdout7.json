@@ -1,0 +1,693 @@
+{
+  "about": "A seventh sealed set: common beginners and specialists the earlier sets do not cover, written and graded by an eighth reviewer who never saw the ranking code, the tool's output, or the other sets. Sealed: never used for tuning. See evals/README.md.",
+  "org_list": "official GSoC 2026 accepted organizations",
+  "personas": [
+    {
+      "id": "competitive-programmer-algorithms",
+      "split": "holdout7",
+      "about": "A student who spends free time on programming contests and is comfortable with graphs, dynamic programming and the standard template library. They have never contributed to an open source project and have only written single file programs. They want to write real algorithm code that other people use.",
+      "profile": {
+        "technologies": [
+          "c++",
+          "data structures"
+        ],
+        "interests": [
+          "algorithms",
+          "competitive programming"
+        ],
+        "experience": "new",
+        "hours_per_week": 12
+      },
+      "grades": {
+        "OSGeo (Open Source Geospatial Foundation)": 3,
+        "CGAL Project": 2,
+        "omegaUp": 2,
+        "Gambit: The package for computation in game theory": 2,
+        "GeomScale": 2,
+        "Ste||ar group": 2,
+        "CERN-HSF": 1,
+        "KDE Community": 1,
+        "LLVM Compiler Infrastructure": 1,
+        "GNU Compiler Collection (GCC)": 1,
+        "OpenMS Inc": 1,
+        "SageMath": 1,
+        "SymPy": 1,
+        "Submitty": 1,
+        "OpenStreetMap": 1,
+        "MariaDB": 1,
+        "Haiku": 1,
+        "The ns-3 Network Simulator Project": 1,
+        "GNU Octave": 1
+      },
+      "wrong_top5": [
+        "D Language Foundation",
+        "Machine Learning for Science (ML4SCI)",
+        "Ceph",
+        "ArduPilot",
+        "VideoLAN",
+        "OpenVINO Toolkit",
+        "GNU Radio",
+        "Open Robotics"
+      ],
+      "judge_notes": "The only 3 is OSGeo, because its pgRouting ideas ask a contributor to implement one or two graph algorithms from the Boost Graph Library in C++ at 175 or 350 hours, which is contest knowledge turned into library code and is realistic for a newcomer at 12 hours a week. CGAL is the closest organization by identity (C++ geometric algorithms and data structures) but its 2026 ideas are mostly 350 hour mesh processing work in template heavy C++17, so it drops to 2 for level. omegaUp is a contest judge the person knows as a user, but the ideas are PHP, Vue and SQL work, so 2. Gambit (graded from the listing, its ideas page only redirects), GeomScale and the HPX parallel algorithms of the Ste||ar group are algorithmic C++ with a mathematics or concurrency gap, so 2. The 1 grades are C++ or algorithm flavoured projects where the 2026 work is not what was asked: compilers, a Qt desktop, a database engine, a file system idea in Haiku that asks for data structures, network simulation, numerical code, and two Python mathematics libraries. D Language Foundation carries the tags algorithms and data structures but its five ideas are compiler and GPU backend work in D, so it is a wrong pick. ML4SCI has an algorithms tag but is Python machine learning. The other wrong picks only share the C++ tag: storage, flight control, media players, model inference, radio and robotics."
+    },
+    {
+      "id": "ctf-security-student",
+      "split": "holdout7",
+      "about": "A student who plays capture the flag contests, mostly the web and scripting challenges, and has done a few online penetration testing labs. They write small Python and shell scripts but have not contributed to open source yet. They want a first project that is clearly about security.",
+      "profile": {
+        "technologies": [
+          "python",
+          "linux",
+          "bash",
+          "burp suite"
+        ],
+        "interests": [
+          "cybersecurity",
+          "capture the flag",
+          "web security"
+        ],
+        "experience": "new",
+        "hours_per_week": 15
+      },
+      "grades": {
+        "OWASP Foundation": 3,
+        "The Honeynet Project": 3,
+        "C2SI": 2,
+        "Qubes OS": 2,
+        "Metasploit": 2,
+        "FLARE": 2,
+        "AboutCode": 2,
+        "Rizin": 1,
+        "Debian": 1,
+        "OpenWISP": 1,
+        "libssh": 1,
+        "The Libreswan Project": 1,
+        "Konflux": 1,
+        "openSUSE Project": 1,
+        "INCF": 1
+      },
+      "wrong_top5": [
+        "Joplin",
+        "Global Alliance for Genomics and Health",
+        "Ruby",
+        "Submitty",
+        "The JPF team",
+        "GNU Radio",
+        "SW360"
+      ],
+      "judge_notes": "OWASP is a 3: its 2026 list has Python web security work at medium difficulty (PyGoat labs, Nettacker scan modules, a capture the flag project for AI agents, a web honeypot). Honeynet is a 3: every idea is Python on Linux with Docker, several say basic Python, and one extends a web vulnerability scanner. The 2 grades each have one gap. C2SI has a honeypot deployment idea in Terraform and bash plus Python privacy middleware, but most of its list is not security. Qubes OS has easy Python and bash ideas on a security focused system, which is defensive systems work and not web security. Metasploit is the penetration testing framework itself, but both ideas need Ruby. FLARE is Python but malware reverse engineering at medium to hard level. AboutCode is Python and Django work on vulnerability data, a neighbouring field. The 1 grades are security projects in C, Go or Kubernetes, or single security flavoured ideas inside other organizations (a security patch clone detector in Debian, certificates and VPN work in OpenWISP, a DevSecOps idea inside INCF). Wrong picks carry a security word or category in the listing but hold nothing for this person: a note taking app, genomics standards, a Ruby umbrella, a homework server, a Java model checker, a radio toolkit with a cybersecurity tag, and Java licence compliance."
+    },
+    {
+      "id": "web3-smart-contract-learner",
+      "split": "holdout7",
+      "about": "A self taught developer who followed blockchain tutorials, deployed a few small contracts to a test network and built simple front ends for them. They have fixed one or two small issues in open source repositories. They want to work on decentralized applications.",
+      "profile": {
+        "technologies": [
+          "solidty",
+          "javascript",
+          "ethereum",
+          "hardhat"
+        ],
+        "interests": [
+          "blockchain",
+          "smart contracts",
+          "web3"
+        ],
+        "experience": "some",
+        "hours_per_week": 20
+      },
+      "grades": {
+        "AOSSIE": 3,
+        "C2SI": 2,
+        "Accord Project": 1,
+        "OWASP Foundation": 1,
+        "UC OSPO": 1
+      },
+      "wrong_top5": [
+        "webpack",
+        "Joplin",
+        "stdlib",
+        "Neutralinojs",
+        "JSON Schema",
+        "rocket.chat",
+        "Processing Foundation",
+        "Wikimedia Foundation"
+      ],
+      "judge_notes": "The typo is solidty for solidity. Very few 2026 organizations do blockchain work. AOSSIE is the one 3: about twelve of its 2026 ideas are tagged blockchain (stablecoins, a decentralized exchange, on chain voting, identity tokens), most with a web front end, and its listing gives Solidity as a technology. C2SI is a 2 for a single hard idea, a camera that mints photos as tokens, which matches the interest but needs Rust and embedded Linux. The 1 grades are honest but thin: Accord Project works on computable legal contracts in TypeScript with no blockchain in its 2026 ideas, OWASP has one reward token idea inside a Django project, and UC OSPO lists a decentralized web browser project. No other organization fits, so the wrong picks are the JavaScript organizations a keyword matcher would fill the list with: a bundler, a notes app, a numerical library, a desktop framework, a schema standard, a chat platform, creative coding and wiki software."
+    },
+    {
+      "id": "rails-web-developer",
+      "split": "holdout7",
+      "about": "A junior developer who builds server rendered web applications with Rails at work and in side projects. They have sent a few small pull requests to gems they use. They want a larger project in a codebase where their current stack is useful from the first day.",
+      "profile": {
+        "technologies": [
+          "ruby",
+          "rails",
+          "postgresql",
+          "html"
+        ],
+        "interests": [
+          "web apps",
+          "apis"
+        ],
+        "experience": "some",
+        "hours_per_week": 18
+      },
+      "grades": {
+        "CircuitVerse.org": 3,
+        "Ruby": 3,
+        "Wikimedia Foundation": 2,
+        "Metasploit": 2,
+        "openSUSE Project": 1,
+        "Qubes OS": 1,
+        "Apache Software Foundation": 1,
+        "Zulip": 1,
+        "Django Software Foundation": 1,
+        "Wagtail": 1,
+        "Learning Unlimited": 1,
+        "Submitty": 1,
+        "omegaUp": 1,
+        "Drupal Association": 1,
+        "Joomla!": 1
+      },
+      "wrong_top5": [
+        "PostgreSQL",
+        "FOSSology",
+        "Global Alliance for Genomics and Health",
+        "OpenELIS Global",
+        "National Resource for Network Biology (NRNB)",
+        "JBoss Community",
+        "Uramaki LAB"
+      ],
+      "judge_notes": "Two strong fits. CircuitVerse has four 2026 ideas that ask for Rails, from an easy classroom workflow idea to single sign on with PostgreSQL. The Ruby umbrella has Rails work on the gem hosting site plus ideas for a Ruby web framework at 175 hours. Wikimedia is a 2 because one of its ten projects requires Ruby (a dashboard that is a Rails application) while the rest are PHP, JavaScript and Android. Metasploit is a 2: Ruby with PostgreSQL, but the domain is exploitation and both ideas need security background. The 1 grades are of two kinds. Some hold a single Ruby idea or a Ruby tag without 2026 Ruby work (openSUSE, a Vagrant provider in Qubes OS, a Ruby serialization idea at Apache). The rest are server side web application projects in another language where the web skills carry over but the language does not (Django, Wagtail, Zulip, Learning Unlimited, Submitty, omegaUp, Drupal, Joomla). Wrong picks match on postgresql, html or the word ruby only: the database engine itself is C, FOSSology is C and PHP licence scanning, two are genomics and laboratory systems in Java, one is network biology, JBoss mentions Ruby in its description but all 2026 ideas are Java, and Uramaki LAB is usability testing on Firebase."
+    },
+    {
+      "id": "arduino-pi-iot-hobbyist",
+      "split": "holdout7",
+      "about": "A hobbyist who wires sensors to small boards, writes sketches for them and logs readings on a single board computer at home. They have not contributed to open source and can spare only a little time each week. They would like to help a project that touches real devices.",
+      "profile": {
+        "technologies": [
+          "arduino",
+          "c",
+          "python",
+          "raspberry pi"
+        ],
+        "interests": [
+          "iot",
+          "sensors",
+          "home automation"
+        ],
+        "experience": "new",
+        "hours_per_week": 6
+      },
+      "grades": {
+        "FOSSASIA": 2,
+        "Eclipse Foundation": 2,
+        "LibreCube Initiative": 2,
+        "Apache Software Foundation": 1,
+        "The Linux Foundation": 1,
+        "Open Technologies Alliance - GFOSS": 1,
+        "OpenWISP": 1,
+        "ArduPilot": 1,
+        "RTEMS Project": 1,
+        "52°North Spatial Information Research GmbH": 1,
+        "UC OSPO": 1,
+        "C2SI": 1,
+        "Open Robotics": 1,
+        "CircuitVerse.org": 1
+      },
+      "wrong_top5": [
+        "Debian",
+        "JBoss Community",
+        "Free and Open Source Silicon Foundation",
+        "Jenkins",
+        "FOSSology",
+        "QEMU",
+        "OpenAFS"
+      ],
+      "judge_notes": "No strong fit, mainly because of level and hours: six hours a week only suits a small project spread over a long period, and the device work on offer is firmware at intermediate level. FOSSASIA is the best match and would be a 3 for someone with more time: its 2026 ideas include embedded C firmware for a pocket lab board with MQTT publishing to a home automation hub, and firmware for LED and e-paper badges. Eclipse is a 2: starter demos in C for a real time system on evaluation boards, a Web of Things port to a small microcontroller board, smart home protocol bindings and fieldbus work, with JavaScript or C++ to pick up. LibreCube is a 2 from the listing alone (Python, MicroPython and the single board computer the person owns, applied to space systems); its ideas page did not load. The 1 grades are embedded work that is too hard or off topic for a beginner: operating system ports in the Apache umbrella, Zephyr ideas at the Linux Foundation, CubeSat flight software at GFOSS, drone flight code, a real time kernel, Django based network management of IoT devices, a sensor web in Java, a sensor network dashboard at UC OSPO, one camera idea at C2SI, robot hardware control, and a logic circuit simulator. Wrong picks: Debian has a tag for builds for that board but no such 2026 idea, JBoss has an iot tag but only Java middleware ideas, FOSSi is chip design in Verilog, Jenkins and FOSSology match the word automation, and QEMU and OpenAFS only share C and Python."
+    },
+    {
+      "id": "economics-student-game-theory",
+      "split": "holdout7",
+      "about": "An economics student who runs regressions in a statistics package and has started writing short Python scripts for coursework. They enjoyed a course on strategic interaction. They have never used version control with other people and have only a few hours a week.",
+      "profile": {
+        "technologies": [
+          "python",
+          "stata"
+        ],
+        "interests": [
+          "economics",
+          "game theory",
+          "statistics"
+        ],
+        "experience": "new",
+        "hours_per_week": 5
+      },
+      "grades": {
+        "Gambit: The package for computation in game theory": 2,
+        "Project Mesa": 2,
+        "German Center for Open Source AI": 2,
+        "NumFOCUS": 2,
+        "R project for statistical computing": 1,
+        "HumanAI": 1,
+        "SageMath": 1,
+        "Open Technologies Alliance - GFOSS": 1
+      },
+      "wrong_top5": [
+        "stdlib",
+        "ScummVM",
+        "Tiled",
+        "Metaflow",
+        "MalariaGEN",
+        "QC-Devs",
+        "Kornia"
+      ],
+      "judge_notes": "No strong fit. Five hours a week and no open source experience make every 2026 project a stretch, and the closest organization could not be checked. Gambit is exactly the game theory interest and has a Python package, but its ideas page only redirects to the home page, so it is graded 2 from the listing; the core is C++ and the work is research software. Project Mesa is a 2: agent based modelling in Python, with one idea on behavioural decision models that cites economic agents and one small idea on community examples. German Center for Open Source AI is a 2 for Python statistics (time series, causal inference, additive models). NumFOCUS is a 2 for its Python statistics members such as spatial econometrics and Bayesian modelling. The 1 grades: R is the statistics language but not one the person typed, HumanAI has two social science research ideas that are machine learning projects, SageMath is Python mathematics with a game theory module, and GFOSS has one idea on visualising municipal budgets. Wrong picks: stdlib matches the word statistics but is JavaScript; ScummVM and Tiled match the word game; Metaflow, MalariaGEN, QC-Devs and Kornia match Python with data science or analytics tags and are machine learning infrastructure, genomics, quantum chemistry and computer vision."
+    },
+    {
+      "id": "hypervisor-emulator-developer",
+      "split": "holdout7",
+      "about": "A systems programmer who has written device models and debugged guest kernels, and who has upstreamed patches to low level projects. They are comfortable with kernel interfaces for virtual machines and are learning to write the same kind of code in a memory safe language. They want a full size project close to the machine.",
+      "profile": {
+        "technologies": [
+          "c",
+          "rust",
+          "kvm",
+          "qemu"
+        ],
+        "interests": [
+          "virtualization",
+          "hypervisors",
+          "emulators"
+        ],
+        "experience": "experienced",
+        "hours_per_week": 30
+      },
+      "grades": {
+        "QEMU": 3,
+        "Unikraft": 3,
+        "Qubes OS": 2,
+        "The FreeBSD Project": 2,
+        "CRIU": 2,
+        "The NetBSD Foundation": 2,
+        "KubeVirt": 1,
+        "Haiku": 1,
+        "The Linux Foundation": 1,
+        "EROFS filesystem": 1,
+        "KolibriOS Project Team": 1,
+        "RTEMS Project": 1,
+        "The Rust Foundation": 1,
+        "Rizin": 1,
+        "ScummVM": 1,
+        "UC OSPO": 1,
+        "Debian": 1
+      },
+      "wrong_top5": [
+        "FLARE",
+        "Pharo Consortium",
+        "The JPF team",
+        "Boa",
+        "Kornia",
+        "Graphite",
+        "MoFA Org",
+        "dora-rs"
+      ],
+      "judge_notes": "QEMU is a 3 from the listing: the ideas wiki sits behind a bot check and could not be read, but the organization is the emulator and virtualizer the person typed and also hosts the kernel virtual machine module and a Rust virtual machine monitor community. Unikraft is a 3: unikernels that run on those hypervisors, with C and assembly ideas on performance, core libraries and building as a library, and one idea adding a new virtual machine monitor to its tooling. The 2 grades have one gap each. Qubes OS is built on a hypervisor but most ideas are Python tooling, with one hard port in C. FreeBSD lists virtualization as a topic and has its own hypervisor, but the ideas page was blocked, so it stays at 2 from the listing. CRIU is C work on checkpointing Linux processes, a neighbouring field. NetBSD has kernel ideas on emulating Linux system calls and on virtual graphics acceleration. The 1 grades are low level C or Rust work without a virtualization idea in 2026: KubeVirt manages virtual machines but its ideas are Go work on Kubernetes interfaces, plus kernels, drivers tested in an emulator, a file system used by sandboxes, a real time kernel, the Rust libc crate, emulation inside a reverse engineering tool, game engine reimplementation, one memory emulation project at UC OSPO and kernel live patching in Debian. Wrong picks match the words emulation or virtual machines or the rust tag: malware analysis in Python, two language virtual machines, a JavaScript engine, and Rust projects for vision, graphics, AI agents and robotics."
+    },
+    {
+      "id": "hpc-mpi-simulation",
+      "split": "holdout7",
+      "about": "A graduate student in an engineering simulation group who maintains part of a solver that runs on a cluster. They write parallel code with message passing and threads, mostly in C++ with some legacy Fortran. They have contributed small fixes to a numerical library and want to work on performance or parallel infrastructure.",
+      "profile": {
+        "technologies": [
+          "c++",
+          "mpi",
+          "openmp",
+          "fortran"
+        ],
+        "interests": [
+          "high performance computing",
+          "parallel computing",
+          "numerical simulation"
+        ],
+        "experience": "some",
+        "hours_per_week": 25
+      },
+      "grades": {
+        "Ste||ar group": 3,
+        "Fortran-lang": 3,
+        "Stichting SU2": 3,
+        "preCICE": 2,
+        "gprMax": 2,
+        "CERN-HSF": 2,
+        "GNU Compiler Collection (GCC)": 2,
+        "The Julia Language": 2,
+        "LLVM Compiler Infrastructure": 1,
+        "NumFOCUS": 1,
+        "MDAnalysis": 1,
+        "QC-Devs": 1,
+        "OpenAstronomy": 1,
+        "GNU Octave": 1,
+        "UC OSPO": 1,
+        "CGAL Project": 1,
+        "BRL-CAD": 1,
+        "TARDIS RT Collaboration": 1,
+        "Open Technologies Alliance - GFOSS": 1,
+        "stdlib": 1
+      },
+      "wrong_top5": [
+        "Genome Assembly and Annotation",
+        "R project for statistical computing",
+        "GNU Radio",
+        "Ceph",
+        "OpenVINO Toolkit",
+        "Apache Software Foundation",
+        "Mixxx",
+        "KDE Community"
+      ],
+      "judge_notes": "Three strong fits, all checked on the ideas pages. The Ste||ar group builds a C++ runtime for parallel and distributed computing, with 2026 ideas on distributed algorithms, collectives and schedulers. Fortran-lang has Fortran ideas that touch parallel work directly: test runners for message passing programs, a coarray teams feature, interfaces for a parallel solver library and linear algebra. SU2 is a parallel C++ fluid dynamics code with medium size ideas on solvers, mesh refinement and GPU linear algebra. The 2 grades have one gap. preCICE is a C++ coupling library for simulations but its open ideas are about configuration and error messages. gprMax has message passing and GPU back ends but the work is Python. CERN-HSF has OpenMP differentiation, large scale simulation and input and output profiling ideas inside particle physics. GCC lists OpenMP as a topic and holds a Fortran front end, graded from the listing because its wiki was blocked, with compiler work as the gap. Julia has a parallel computing track and a fluid dynamics package, with a new language to learn. The 1 grades are numerical or scientific codes where 2026 work is mostly Python or not parallel, one Fortran debugging idea at LLVM, an input and output tracing project at UC OSPO, C++ simulation codes at GFOSS, and stdlib, which ports reference linear algebra routines to JavaScript and C. Wrong picks: Genome Assembly has an hpc tag but is Python pipelines, R has a fortran tag, and the rest only share C++."
+    },
+    {
+      "id": "sdr-ham-radio-satellites",
+      "split": "holdout7",
+      "about": "A licensed radio hobbyist who receives weather satellite images and decodes digital modes with a cheap receiver dongle. They have written a few signal processing flowgraphs and custom blocks, and fixed a small bug in a decoder project. They want to work on software for radio or space links in spare evenings.",
+      "profile": {
+        "technologies": [
+          "python",
+          "c++",
+          "gnu radio"
+        ],
+        "interests": [
+          "software defined radio",
+          "amateur radio",
+          "satellites"
+        ],
+        "experience": "some",
+        "hours_per_week": 10
+      },
+      "grades": {
+        "GNU Radio": 3,
+        "LibreCube Initiative": 2,
+        "Open Technologies Alliance - GFOSS": 2,
+        "The ns-3 Network Simulator Project": 2,
+        "RTEMS Project": 1,
+        "OpenAstronomy": 1,
+        "ArduPilot": 1,
+        "gprMax": 1,
+        "OpenWISP": 1,
+        "FOSSASIA": 1,
+        "GRAME": 1
+      },
+      "wrong_top5": [
+        "Ceph",
+        "rocket.chat",
+        "AOSSIE",
+        "OpenVINO Toolkit",
+        "MetaCall",
+        "Kiwix",
+        "Open Robotics",
+        "dora-rs"
+      ],
+      "judge_notes": "GNU Radio is the one 3 and it is graded from the listing, because its ideas wiki refused automated readers; the listing is unambiguous (the software radio toolkit the person already uses, in Python and C++). At ten hours a week only a medium project is realistic. LibreCube is a 2 from the listing (open source space systems in Python); its ideas page did not load. GFOSS is a 2 for two satellite ideas, CubeSat command and data handling software and analysis of thermal satellite payload data, both away from radio. ns-3 is a 2: C++ models of wireless links such as 5G link adaptation, channel models and low power mesh, a neighbouring field to radio signal processing. The 1 grades: a real time system used on satellites, astronomy software in Python, drone telemetry networking, radar wave simulation, wifi network management, a pocket instrument board at FOSSASIA, and a signal processing language for audio. Wrong picks: Ceph matches the words software defined, rocket.chat and AOSSIE match communications, and the others share only the Python and C++ tags (model inference, language embedding, offline content, robotics)."
+    },
+    {
+      "id": "reverse-engineering-malware",
+      "split": "holdout7",
+      "about": "A security student who takes apart crackme binaries and old malware samples in a disassembler and writes scripts to automate the boring parts. They have published a couple of small analysis plugins and reported bugs to the tools they use. They want to improve the tools analysts rely on.",
+      "profile": {
+        "technologies": [
+          "python",
+          "c",
+          "x86 assembly",
+          "ghidra"
+        ],
+        "interests": [
+          "reverse engineering",
+          "malware analysis"
+        ],
+        "experience": "some",
+        "hours_per_week": 20
+      },
+      "grades": {
+        "FLARE": 3,
+        "Rizin": 3,
+        "The Honeynet Project": 2,
+        "ScummVM": 2,
+        "Metasploit": 1,
+        "QEMU": 1,
+        "KolibriOS Project Team": 1,
+        "OWASP Foundation": 1,
+        "C2SI": 1,
+        "FFmpeg": 1,
+        "Debian": 1,
+        "The NetBSD Foundation": 1
+      },
+      "wrong_top5": [
+        "VideoLAN",
+        "RTEMS Project",
+        "The FreeBSD Project",
+        "Unikraft",
+        "The JPF team",
+        "libssh",
+        "The Libreswan Project"
+      ],
+      "judge_notes": "Two strong fits, both read. FLARE has nine Python ideas on malware analysis tools, including capability detection that works with the disassembler the person uses, string extraction from binaries and a native front end for that disassembler. Rizin is a reverse engineering framework in C with ideas on class analysis, a return oriented programming chain compiler that needs assembly, function detection and a graphical front end. Honeynet is a 2: Python threat intelligence and honeypots that collect malware, but no disassembly. ScummVM is a 2 from the listing (its ideas wiki was behind a bot check): game engine preservation rests on reverse engineering old binaries, with C++ as the gap. The 1 grades: Metasploit is exploitation in Ruby, QEMU is an emulator analysts use, KolibriOS is an operating system in assembly, OWASP is application security in Python, C2SI has a web interface for a debugger, FFmpeg has assembly and format work, Debian has debug symbol and patch clone ideas, and NetBSD has sanitizer and binary hardening ideas. Wrong picks share C, assembly or a security category only: a media player, a real time kernel, an operating system, a unikernel kit, a Java model checker, and two network security libraries."
+    },
+    {
+      "id": "knowledge-graph-semantic-web",
+      "split": "holdout7",
+      "about": "A graduate student in information science who models data as triples, writes graph queries and has built a small ontology for a research group. They have contributed fixes to a triple store client library. They want to work on open knowledge bases or on tools around them.",
+      "profile": {
+        "technologies": [
+          "python",
+          "sparql",
+          "rdf",
+          "java"
+        ],
+        "interests": [
+          "knowledge graphs",
+          "semantic web",
+          "linked data"
+        ],
+        "experience": "some",
+        "hours_per_week": 20
+      },
+      "grades": {
+        "DBpedia": 3,
+        "Wikimedia Foundation": 2,
+        "Open Technologies Alliance - GFOSS": 2,
+        "Eclipse Foundation": 2,
+        "Open Food Facts": 1,
+        "MetaBrainz Foundation Inc": 1,
+        "Internet Archive": 1,
+        "Cuneiform Digital Library Initiative (CDLI)": 1,
+        "National Resource for Network Biology (NRNB)": 1,
+        "Open Genome Informatics": 1,
+        "Global Alliance for Genomics and Health": 1,
+        "Data for the Common Good": 1,
+        "JabRef e.V.": 1,
+        "JSON Schema": 1,
+        "Apache Software Foundation": 1,
+        "OWASP Foundation": 1
+      },
+      "wrong_top5": [
+        "The Julia Language",
+        "Graphite",
+        "Alaska",
+        "C2SI",
+        "LibreHealth",
+        "Project Mesa",
+        "OpenMRS"
+      ],
+      "judge_notes": "DBpedia is the one 3: six 2026 ideas on extracting triples, question answering over the graph and datasets for its data bus, in Python, Java and Scala. Three organizations get a 2 for a single idea that is right on the stack. Wikimedia has a game for fixing constraint violations on its knowledge base that asks for SPARQL and Python, while the rest of its list is PHP, JavaScript and Android. GFOSS has an idea on storing software bills of materials across triple stores with RDF and SPARQL. Eclipse has a Web of Things directory idea that uses Python and SPARQL. The 1 grades are open data or standards projects without semantic web work in 2026: food product data and taxonomies (graded from the listing, the page was blocked), music and book metadata, a digital library, a cuneiform catalogue (page showed no ideas), biological network and pathway resources, genomics standards, a health data commons with a graph data model, a reference manager in Java, a schema standard, a graph database idea at Apache and a standards mapping graph at OWASP. Wrong picks: Julia has a graphs topic that is about numerical graphs, Graphite is a node graph image editor, Project Mesa has a network topology tag, and Alaska, C2SI, LibreHealth and OpenMRS only share the Python or Java tags."
+    },
+    {
+      "id": "language-server-ide-tooling",
+      "split": "holdout7",
+      "about": "A professional developer who maintains an editor extension and a small language server for a configuration language. They have contributed to linters and code formatters and know how completion, diagnostics and syntax trees fit together. They want a project on editor tooling or code analysis.",
+      "profile": {
+        "technologies": [
+          "typescript",
+          "java",
+          "vscode extensions",
+          "lsp"
+        ],
+        "interests": [
+          "ide plugins",
+          "language servers",
+          "static analysis"
+        ],
+        "experience": "experienced",
+        "hours_per_week": 20
+      },
+      "grades": {
+        "Eclipse Foundation": 3,
+        "checkstyle": 3,
+        "JSON Schema": 3,
+        "Swift": 3,
+        "Fortran-lang": 2,
+        "Dart": 2,
+        "Debian": 2,
+        "Open Technologies Alliance - GFOSS": 2,
+        "LLVM Compiler Infrastructure": 2,
+        "Neovim": 2,
+        "Gemini CLI": 2,
+        "The JPF team": 2,
+        "Kotlin Foundation": 1,
+        "Haskell.org": 1,
+        "The Rust Foundation": 1,
+        "St. Jude Children's Research Hospital": 1,
+        "INCF": 1,
+        "Accord Project": 1,
+        "Processing Foundation": 1,
+        "JabRef e.V.": 1,
+        "Jenkins": 1,
+        "webpack": 1,
+        "MIT App Inventor": 1,
+        "Pharo Consortium": 1,
+        "The Julia Language": 1,
+        "GNU Compiler Collection (GCC)": 1
+      },
+      "wrong_top5": [
+        "Zulip",
+        "JdeRobot",
+        "SW360",
+        "OpenMRS",
+        "The Mifos Initiative",
+        "Jitsi",
+        "Kubeflow",
+        "Joplin"
+      ],
+      "judge_notes": "Four strong fits, each confirmed by a 2026 idea. Eclipse has an editor extension idea in TypeScript, work on a TypeScript IDE framework, and Java ideas inside an Eclipse based IDE. checkstyle is static analysis for Java, with ideas on new checks, grammar support and matching IDE formatters. JSON Schema has a 350 hour idea to replace the language service that an editor uses for JSON, asking for language server protocol experience. Swift has two IDE ideas, one in TypeScript for its editor extension and one on its language server. The 2 grades need another language or sit one step away. Fortran-lang has five language server and editor extension ideas, in Python and TypeScript, for a language the person does not use. Dart has an IDE plugin over the language server protocol in Kotlin. Debian has language server and lint ideas in Rust. GFOSS has one editor plugin for a C analyzer. LLVM has language server and static analyzer ideas in C++. Neovim has an idea to embed the editor in an IDE. Gemini CLI is a TypeScript developer tool, graded from the listing because its document points elsewhere. The JPF team does Java program analysis. The 1 grades are compiler, linter or editor adjacent work with a weaker link, including Haskell, whose ideas page was empty when read. Wrong picks share the Java or TypeScript tag or a developer tools phrase but are chat, robotics, licence compliance, medical records, banking, video calls, machine learning pipelines and notes."
+    },
+    {
+      "id": "julia-numerical-optimization",
+      "split": "holdout7",
+      "about": "An applied mathematics student who writes solvers and optimization models for a thesis and has released a small package. They moved from Python to a faster technical language for this work and have had a few pull requests merged in packages they depend on. They want to work on numerical methods full time over the summer.",
+      "profile": {
+        "technologies": [
+          "julia",
+          "python"
+        ],
+        "interests": [
+          "numerical optimization",
+          "differential equations",
+          "scientific computing"
+        ],
+        "experience": "some",
+        "hours_per_week": 30
+      },
+      "grades": {
+        "The Julia Language": 3,
+        "NumFOCUS": 3,
+        "CERN-HSF": 2,
+        "QC-Devs": 2,
+        "OpenAstronomy": 2,
+        "SymPy": 1,
+        "GeomScale": 1,
+        "Gambit: The package for computation in game theory": 1,
+        "Stichting SU2": 1,
+        "GNU Octave": 1,
+        "SageMath": 1,
+        "preCICE": 1,
+        "gprMax": 1,
+        "MDAnalysis": 1,
+        "Open Genome Informatics": 1,
+        "Fortran-lang": 1
+      },
+      "wrong_top5": [
+        "stdlib",
+        "National Resource for Network Biology (NRNB)",
+        "Ste||ar group",
+        "D Language Foundation",
+        "Kornia",
+        "MalariaGEN",
+        "Metaflow"
+      ],
+      "judge_notes": "Two strong fits, both read. The Julia organization lists topology optimisation, finite element and fluid dynamics packages and an optimization based task scheduler. NumFOCUS hosts the Julia optimization modelling project with three 350 hour ideas, the Julia differential equation ecosystem, a Julia finite element package and a Python convex optimization library. The 2 grades have a domain gap. CERN-HSF has two Julia ideas inside particle physics. QC-Devs carries a Julia tag and has numerical ideas on integration grids and a Poisson solver in quantum chemistry. OpenAstronomy carries a Julia tag and is graded from the listing because its project list is drawn by a script and did not load. The 1 grades are numerical or mathematical projects in Python, C++ or Fortran: symbolic and general mathematics libraries, sampling and optimization in C++, game solving, a fluid dynamics code with design optimization, a numerical language, simulation coupling, a wave solver, molecular simulation analysis, one pathway analysis idea that accepts Julia, and an idea to move a Fortran minimization library into a Python library. Wrong picks match the phrases scientific computing, optimization or data science without numerical methods for this person: a JavaScript numerical library, network biology, a C++ parallel runtime, compiler optimizations in D, computer vision, genomics and machine learning pipelines."
+    },
+    {
+      "id": "epidemiology-disease-modelling",
+      "split": "holdout7",
+      "about": "A public health student who cleans surveillance data and fits simple outbreak curves in notebooks for coursework. They can program a little in two data languages but have never contributed to open source. They want to see how software for disease modelling is built.",
+      "profile": {
+        "technologies": [
+          "python",
+          "r"
+        ],
+        "interests": [
+          "epidemology",
+          "public health",
+          "disease modelling"
+        ],
+        "experience": "new",
+        "hours_per_week": 8
+      },
+      "grades": {
+        "HumanAI": 2,
+        "MalariaGEN": 2,
+        "Project Mesa": 2,
+        "NumFOCUS": 1,
+        "R project for statistical computing": 1,
+        "German Center for Open Source AI": 1,
+        "The Julia Language": 1,
+        "Open HealthCare Network": 1,
+        "Data for the Common Good": 1,
+        "PEcAn Project": 1
+      },
+      "wrong_top5": [
+        "OpenMRS",
+        "OpenELIS Global",
+        "cBioPortal for Cancer Genomics",
+        "St. Jude Children's Research Hospital",
+        "Invesalius",
+        "Open Science Initiative for Perfusion Imaging",
+        "Alaska"
+      ],
+      "judge_notes": "The typo is epidemology for epidemiology. No strong fit: no 2026 organization builds epidemic models as its main work, and the person is new with eight hours a week. HumanAI is a 2 for one idea on fitting the parameters of compartmental epidemic models with machine learning, which is the topic but a machine learning project. MalariaGEN is a 2: public health surveillance in Python, but its three ideas are genomics data tooling at medium to hard level, not modelling. Project Mesa is a 2: agent based modelling in Python is a standard way to simulate outbreaks, and one idea on community examples is small, though no idea is about disease. The 1 grades: Bayesian modelling libraries under NumFOCUS, statistics packages in R with no health idea found, time series and causal inference in Python, a health track in Julia that is medical imaging this year, a Django health record system used in public health delivery, a health data commons, and ecological forecasting in R that uses similar methods. Wrong picks are what the word health pulls in: two Java clinical and laboratory record systems, cancer genomics, a research hospital whose ideas are Rust tooling, medical image reconstruction, perfusion imaging and a radiology focused umbrella."
+    },
+    {
+      "id": "messaging-email-protocols",
+      "split": "holdout7",
+      "about": "A hobby system administrator who runs a personal mail server and a small chat server for friends. They have written bots and bridges between chat networks and sent patches to a server plugin. They want to work on communication software that people can run on their own machines.",
+      "profile": {
+        "technologies": [
+          "python",
+          "javascript",
+          "xmpp",
+          "smtp"
+        ],
+        "interests": [
+          "email",
+          "chat protocols",
+          "self hosting"
+        ],
+        "experience": "some",
+        "hours_per_week": 12
+      },
+      "grades": {
+        "GNU Mailman": 3,
+        "Zulip": 3,
+        "rocket.chat": 2,
+        "Jitsi": 2,
+        "Haiku": 1,
+        "KDE Community": 1,
+        "AOSSIE": 1,
+        "Joplin": 1,
+        "OpenWISP": 1
+      },
+      "wrong_top5": [
+        "Submitty",
+        "GNU Radio",
+        "United Nations Office of Information Communication Technology",
+        "The P4 Language Consortium",
+        "The ns-3 Network Simulator Project",
+        "Accord Project",
+        "Internet Archive"
+      ],
+      "judge_notes": "Two strong fits. GNU Mailman is graded 3 from the listing because its wiki returned a server error twice; the listing is clear (a mailing list manager in Python and Django, with email, archives and list management as topics). Zulip is a 3, read: a team chat server in Python and Django that people host themselves, with ideas on integrations, bots, the REST interface and a terminal client at 175 or 350 hours. rocket.chat is a 2: a chat platform in JavaScript, but the 2026 ideas are mostly TypeScript interface and AI tooling work, with federation in only one. Jitsi is a 2: its stack runs on the chat protocol the person typed and has chat moderation and encryption ideas, but the field is video meetings and only titles were listed. The 1 grades: Haiku has an idea to extend a chat client for that same protocol in C++, KDE has one idea for game tournaments over it, AOSSIE has two communication projects on mobile, Joplin is a notes app with a sync server people host, and OpenWISP is Django software for running networks. Wrong picks match the words communication or protocols, or only the Python and JavaScript tags: a homework server, radio engineering, a United Nations technology office, a packet processing language, a network simulator, legal contract tooling and a digital library."
+    }
+  ]
+}

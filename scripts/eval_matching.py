@@ -21,7 +21,9 @@ reading of it decided a change, so it is no longer blind. ``dev2.json`` and
 ``dev3.json`` are more development sets for tuning; ``dev3`` holds common kinds of
 beginners. ``holdout5.json`` is sealed too: common beginners from the same batch as
 ``dev3``, split off by a fixed seed before anyone read them. ``holdout6.json`` is sealed
-as well: specialists the other sets do not cover. All of these are left
+as well: specialists the other sets do not cover. ``holdout7.json`` is the newest sealed
+set, common beginners and specialists the others miss, and the one the next change is
+decided on. All of these are left
 out of ``all`` so the numbers documented for the first 46 personas keep their meaning.
 
 ``completed_grades.json`` holds blind grades for pairs the reviewers never graded,
@@ -29,7 +31,7 @@ from pooling the top ten of compared versions (see evals/README.md). They count 
 with ``--grades completed``; the documented numbers and the floors use the reviewers'
 grades alone. ``judged@10`` says what share of each top ten has any grade at all.
 
-Usage: python scripts/eval_matching.py [--split dev|dev2|dev3|test|holdout2|holdout3|holdout4|holdout5|holdout6|all] [--ranker both|current|baseline] [--grades original|completed] [--json]
+Usage: python scripts/eval_matching.py [--split dev|dev2|dev3|test|holdout2|holdout3|holdout4|holdout5|holdout6|holdout7|all] [--ranker both|current|baseline] [--grades original|completed] [--json]
 """
 
 from __future__ import annotations
@@ -139,7 +141,7 @@ def _dcg(gains: list[int]) -> float:
 
 
 # Splits kept blind for later rounds: only their totals are ever shown.
-SEALED = frozenset({"holdout4", "holdout5", "holdout6"})
+SEALED = frozenset({"holdout4", "holdout5", "holdout6", "holdout7"})
 # Splits shown on their own and left out of `all`.
 OUTSIDE_ALL = SEALED | {"dev2", "dev3", "holdout3"}
 
@@ -156,6 +158,7 @@ def load_personas() -> list[dict[str, Any]]:
         "holdout4.json",
         "holdout5.json",
         "holdout6.json",
+        "holdout7.json",
     ):
         path = EVALS / name
         if path.is_file():
@@ -301,10 +304,11 @@ def main(argv: list[str] | None = None) -> int:
             "holdout4",
             "holdout5",
             "holdout6",
+            "holdout7",
             "all",
         ),
         default="all",
-        help="Which personas and cases to score; holdout4, holdout5 and holdout6 are sealed, so only their totals are shown",
+        help="Which personas and cases to score; holdout4 to holdout7 are sealed, so only their totals are shown",
     )
     parser.add_argument("--ranker", choices=("both", "current", "baseline"), default="both")
     parser.add_argument(
@@ -331,6 +335,7 @@ def main(argv: list[str] | None = None) -> int:
             "holdout4",
             "holdout5",
             "holdout6",
+            "holdout7",
         )
         if x in present
     ]
