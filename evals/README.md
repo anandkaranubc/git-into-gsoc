@@ -30,7 +30,7 @@ This is a fair but strict test: other organizations may suit the same profile ju
 
 ## Dev and test halves
 
-Each dataset has a `split`. Weights in `matching/rank.py` and `matching/orgs.py` were tuned only on the dev half; the test half was looked at only after each round of tuning (three times so far). To keep it honest, tune on `--split dev` and look at `--split test` only to confirm. `holdout2.json` is a newer set of personas from a second blind reviewer, never used for tuning but no longer blind. `holdout3.json` is a third set, sealed until one reading of it decided a change, so it is no longer blind either. `holdout4.json` is a fourth set, sealed for the next round (see below).
+Each dataset has a `split`. Weights in `matching/rank.py` and `matching/orgs.py` were tuned only on the dev half; the test half was looked at only after each round of tuning (three times so far). To keep it honest, tune on `--split dev` and look at `--split test` only to confirm. `holdout2.json` is a newer set of personas from a second blind reviewer, never used for tuning but no longer blind. `holdout3.json` is a third set, sealed until one reading of it decided a change, so it is no longer blind either. `holdout4.json` to `holdout7.json` are later sets, all sealed (see below). The next change is decided on `holdout7`.
 
 | Test half | Keyword ranker | Now |
 |---|---|---|
@@ -167,7 +167,7 @@ The floors stay as they are, on purpose. The usual reset would lower `holdout5` 
 
 Two checks in `tests/unit/test_match_benchmark.py` changed to match the rule. `holdout4` may now tie the keyword ranker on wrong picks, but not exceed it. P@5 is compared with room for rounding, because the mean of ten shares came out 0.45999999999999996 for 0.46.
 
-Still owed: a new sealed set, written before the next change is decided. This read decided on `holdout4`, which had already retired as a deciding set. It was also the second read of `holdout5` and the first of `holdout6` since their first looks.
+Owed after this read: a new sealed set, written before the next change is decided. This read decided on `holdout4`, which had already retired as a deciding set. It was also the second read of `holdout5` and the first of `holdout6` since their first looks. That set is `holdout7.json`, below.
 
 ## `completed_grades.json` (grades for pairs the reviewers never graded)
 
@@ -288,6 +288,34 @@ It is sealed, the way `holdout4` and `holdout5` are, and was added when `holdout
 | wrong@5 | 6 | **5** |
 
 Only 56% of the current ranker's top-ten entries had any grade at that look (judged@10 0.56). The reviewer could not read the ideas pages of 8 organizations (RTEMS Project, preCICE, Metaflow, OpenAFS, Open HealthCare Network, KDE Community, ScummVM, Uramaki LAB) and left them ungraded for every persona. An ungraded organization in a top ten counts as a miss here, so when a change brings one of them, or any other ungraded organization, into a top ten, grade the new pairs blind before calling it a regression. Its floors follow the usual convention: 0.60, 0.43, 6.
+
+## `holdout7.json` (sealed, the deciding set)
+
+15 personas of kinds no earlier set covers. Six are common kinds of beginners: a competitive programmer who typed "algorithms", a capture the flag security student, a web3 learner who writes smart contracts, a Ruby on Rails developer, an Arduino and IoT hobbyist, and an economics student interested in game theory. Nine are specialists: hypervisors and emulators, high performance computing with MPI, software defined radio, reverse engineering and malware analysis, knowledge graphs and the semantic web, language servers and IDE tooling, numerical optimization in Julia, epidemiology and disease modelling, and email and chat software. Two have a typo on purpose, two have 6 hours a week or fewer, and three have no strong fit among the 2026 organizations. Five are `new`, eight `some` and two `experienced`.
+
+An eighth reviewer wrote and graded them, seeing only the official 2026 list and the organizations' own pages, never the code, the other sets, the evidence data, or the tool's output. One thing to know: the reviewer's session was also shown this repository's notes for assistants and one-line summaries of past work. Those name the tool and its commands, and hold no code, personas, grades or output. The reviewer reported it and did not use them.
+
+How it was graded:
+
+- The reviewer was asked to grade every organization with any real fit, so each persona has 5 to 26 graded organizations.
+- About 60 ideas pages were read in full. About 120 organizations were graded from the listing alone, and none of those got a 3.
+- 17 ideas pages could not be read (a bot check, an error, or a page already emptied for 2027). Those organizations were graded from the listing instead of being left out, and the notes say so. Three strong fits rest on the listing for that reason: QEMU, GNU Radio and GNU Mailman.
+- A script checked the file before it was added (names on the official list, grades, no organization both graded and a wrong pick, no dashes, links or personal details) without anyone reading the personas. The file's sha256 at sealing was `20172bc0cf8c61cb714f654fc2b9569c110c18cec24d3b1a5fd986ef9c25dd74`.
+
+It is sealed, the way `holdout4`, `holdout5` and `holdout6` are: only its totals are shown, nobody tunes on it, nobody reads the ranker's output for its personas, and it is read only under a rule written before the reading.
+
+It replaces `holdout4` and `holdout5` as the deciding set. Both of those have been read to decide a change, and both have a floor with no room left (see the 2026-12-13 result above). They stay in the benchmark, sealed, and their floors still guard against regressions, as `holdout6`'s does. The next ranking change or snapshot is decided on `holdout7`. When it has been used to choose between changes, say so here and write a new sealed set.
+
+First look, read once on `main` 2204d67 (release 0.29.3, the snapshot of 2026-12-13), on 2026-12-14 UTC, before any change was made for it:
+
+| `holdout7` | Keyword ranker | Current |
+|---|---|---|
+| nDCG@10 | 0.460 | **0.658** |
+| P@5 | 0.280 | **0.427** |
+| strong@10 | 0.706 | **0.861** |
+| wrong@5 | 7 | **4** |
+
+P@5 is 32 good picks in 75 top-five places. 61% of the current ranker's top-ten entries had a grade at that look (judged@10 0.61). An ungraded organization in a top ten counts as a miss, so when a change brings one into a top ten, grade the new pairs blind before calling it a regression. Its floors follow the usual convention: 0.64, 0.40, 5.
 
 ## Tried and not kept
 

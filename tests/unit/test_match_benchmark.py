@@ -45,6 +45,9 @@ FLOORS = {
     "holdout5": (0.54, 0.46, 6, None),
     # Specialists the other sets do not cover, sealed.
     "holdout6": (0.60, 0.43, 6, None),
+    # Beginners and specialists the other sets miss, sealed. The next change is decided on
+    # this one, since holdout4 and holdout5 have been read to decide before.
+    "holdout7": (0.64, 0.40, 5, None),
     # A second development set from a fourth blind reviewer, used for tuning. Its wrong@5
     # floor and test's P@5 floor were reset around the ideas refresh that the rule in
     # evals/README.md ("Deciding the 2026-10-22 ideas refresh") passed.
@@ -62,6 +65,7 @@ SPLITS = [
     "holdout4",
     "holdout5",
     "holdout6",
+    "holdout7",
 ]
 
 
@@ -119,9 +123,9 @@ def test_benchmark_data_holds_no_personal_details(bench: ModuleType) -> None:
 def test_the_sealed_set_stays_out_of_all_and_shows_totals_only(
     bench: ModuleType, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    sealed_splits = {"holdout4", "holdout5", "holdout6"}
+    sealed_splits = {"holdout4", "holdout5", "holdout6", "holdout7"}
     sealed = [p for p in bench.load_personas() if p["split"] in sealed_splits]
-    assert len(sealed) == 40 and set(bench.SEALED) == sealed_splits
+    assert len(sealed) == 55 and set(bench.SEALED) == sealed_splits
     apart = [p for p in bench.load_personas() if p["split"] in {"dev2", "dev3", "holdout3"}]
     everyone = bench.evaluate("current", "all")["personas"]["personas"]
     assert everyone == len(bench.load_personas()) - len(sealed) - len(apart) == 46
