@@ -412,6 +412,20 @@ def test_the_phone_explorer_is_short_and_keeps_every_organization(browser: Any, 
     page.context.close()
 
 
+def test_the_start_form_never_puts_answers_in_the_address(browser: Any, site: Path) -> None:
+    # With no script, or before it had arrived, Enter sent ?technologies=...&interests=... to
+    # the host, and the counter reads the address. docs/privacy.md says answers stay here.
+    for script in (False, True):
+        page = _open(browser, site, "start/index.html", 1280, 800, java_script_enabled=script)
+        answer = page.locator("#start-form input[type=text]").first
+        answer.fill("python")
+        answer.press("Enter")
+        page.wait_for_timeout(200)
+        assert "python" not in page.url
+        assert page.locator("#start-form [type=submit]").is_disabled() is not script
+        page.context.close()
+
+
 def test_a_wide_table_fits_its_page(browser: Any, site: Path) -> None:
     # The research page's five-column table needed 1296 px on every screen, because an
     # address in a cell could not break; its last column was cut off.
