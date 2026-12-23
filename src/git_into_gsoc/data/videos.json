@@ -71,6 +71,10 @@
     ],
     "iterate": [
       {
+        "video": "what-gsoc-mentors-look-for",
+        "at": "3:55"
+      },
+      {
         "video": "gsoc-rejection-to-mentor",
         "at": "15:10"
       },
@@ -2106,6 +2110,862 @@
       "official": {
         "href": "https://developers.google.com/open-source/gsoc/faq",
         "text": "Official GSoC FAQ"
+      }
+    },
+    {
+      "slug": "recess-1-gunj-joshi-gsoc-mentor",
+      "id": "sJCUbMBxTGg",
+      "kind": "conversation",
+      "title": "GSoC 2027: I Asked My Mentor What Actually Gets You Selected (recess, episode 1)",
+      "label": "A conversation with my GSoC mentor",
+      "description": "My GSoC mentor, Gunj Joshi, on what he asks after reading a proposal, how he stood out as an applicant, and where he draws the line with AI.",
+      "summary": [
+        "In the first episode of recess, I talk with Gunj Joshi, my mentor at stdlib. Gunj was a GSoC contributor in 2024 and a mentor in 2025 and 2026. We go from the poster that got him interested to his first pull requests, his proposal and his move into mentoring.",
+        "Gunj explains what he asks after reading a proposal, how he sees AI-assisted pull requests, and what he would do in December to prepare for GSoC 2027. We share our own experiences, and each organization evaluates proposals differently."
+      ],
+      "outcome": "After this, you know what one GSoC mentor asks about a proposal, and what he would do before the organization list is out.",
+      "for": "Anyone preparing for GSoC 2027, especially if you are choosing an organization or have a proposal in mind.",
+      "published": "2026-12-16T14:30:21+00:00",
+      "seconds": 2367,
+      "thumbnail": "recess-1-gunj-joshi-gsoc-mentor.webp",
+      "transcript": "transcripts/recess-1-gunj-joshi-gsoc-mentor.md",
+      "notes": "notes/recess-1-gunj-joshi-gsoc-mentor.md",
+      "phases": [
+        "proposal",
+        "discover"
+      ],
+      "chapters": [
+        {
+          "at": "0:00",
+          "title": "Why I invited my GSoC mentor",
+          "phase": "learn",
+          "answers": []
+        },
+        {
+          "at": "0:55",
+          "title": "Meet Gunj Joshi",
+          "phase": "learn",
+          "answers": []
+        },
+        {
+          "at": "2:20",
+          "title": "The college poster that got him interested in GSoC",
+          "phase": "learn",
+          "answers": [
+            "how did gunj joshi find out about gsoc"
+          ]
+        },
+        {
+          "at": "3:56",
+          "title": "Hacktoberfest and a practice run at FOSS Overflow",
+          "phase": "learn",
+          "answers": [
+            "does hacktoberfest help you prepare for gsoc",
+            "is there a smaller program to try before gsoc"
+          ]
+        },
+        {
+          "at": "5:53",
+          "title": "What happens if your organization doesn’t get in?",
+          "phase": "discover",
+          "answers": [
+            "what if the organization i contributed to is not in gsoc this year"
+          ],
+          "try": {
+            "href": "orgs/",
+            "text": "Browse every organization"
+          }
+        },
+        {
+          "at": "6:19",
+          "title": "How he made his first pull requests at stdlib",
+          "phase": "contribute",
+          "answers": [
+            "is it normal to not understand everything in my first pr",
+            "can i copy the pattern of merged pull requests"
+          ],
+          "try": {
+            "href": "docs/guide/06-first-contribution/",
+            "text": "Make a first contribution"
+          }
+        },
+        {
+          "at": "8:40",
+          "title": "Why he picked a first-time GSoC organization",
+          "phase": "discover",
+          "answers": [
+            "why did gunj pick a first-time gsoc organization"
+          ]
+        },
+        {
+          "at": "9:30",
+          "title": "How to stand out by helping other applicants",
+          "phase": "community",
+          "answers": [
+            "are other gsoc applicants my competition",
+            "how do i help other gsoc applicants"
+          ],
+          "try": {
+            "href": "docs/guide/05-choose-an-issue/#introduce-yourself-to-the-community",
+            "text": "Introduce yourself"
+          }
+        },
+        {
+          "at": "11:11",
+          "title": "The 80/20 advice behind his GSoC proposal",
+          "phase": "proposal",
+          "answers": [
+            "what matters more, my gsoc proposal or my contributions",
+            "should i list my contributions in my gsoc proposal"
+          ],
+          "try": {
+            "href": "docs/guide/07-prepare-a-proposal/",
+            "text": "Prepare your proposal"
+          }
+        },
+        {
+          "at": "12:43",
+          "title": "Checking the results on a night train",
+          "phase": "track",
+          "answers": [
+            "what time are gsoc results announced in india"
+          ]
+        },
+        {
+          "at": "13:45",
+          "title": "Porting JavaScript math functions to C",
+          "phase": "learn",
+          "answers": [
+            "what is a gsoc project like",
+            "do gsoc projects go exactly as planned"
+          ]
+        },
+        {
+          "at": "15:34",
+          "title": "Why he stayed after the summer ended",
+          "phase": "track",
+          "answers": [
+            "why keep contributing after gsoc ends"
+          ]
+        },
+        {
+          "at": "17:35",
+          "title": "From contributor to GSoC mentor",
+          "phase": "track",
+          "answers": [
+            "how did gunj go from gsoc contributor to mentor"
+          ]
+        },
+        {
+          "at": "20:09",
+          "title": "What mentors ask after reading a proposal",
+          "phase": "proposal",
+          "answers": [
+            "what questions do gsoc mentors ask about my proposal",
+            "do mentors care if i stay after gsoc ends"
+          ],
+          "try": {
+            "href": "docs/guide/07-prepare-a-proposal/",
+            "text": "Prepare your proposal"
+          }
+        },
+        {
+          "at": "23:00",
+          "title": "When trying to get noticed backfires",
+          "phase": "community",
+          "answers": [
+            "does messaging a maintainer every day show i am active",
+            "what mistakes do new gsoc contributors make in the community"
+          ]
+        },
+        {
+          "at": "24:51",
+          "title": "Reviewing AI-assisted pull requests",
+          "phase": "contribute",
+          "answers": [
+            "how do reviewers spot ai-written pull requests"
+          ]
+        },
+        {
+          "at": "25:54",
+          "title": "The “crack GSoC in two months” pitch",
+          "phase": "learn",
+          "answers": [
+            "can i crack gsoc in two months"
+          ]
+        },
+        {
+          "at": "26:33",
+          "title": "Where he draws the line with AI",
+          "phase": "contribute",
+          "answers": [
+            "how much ai is too much in a contribution",
+            "what can ai help with besides writing code"
+          ]
+        },
+        {
+          "at": "28:52",
+          "title": "How he’d learn a new codebase today",
+          "phase": "orient",
+          "answers": [
+            "how do i learn a large new codebase"
+          ]
+        },
+        {
+          "at": "30:18",
+          "title": "GSoC 2027 preparation before the org list is out",
+          "phase": "discover",
+          "answers": [
+            "what should i do in december before the gsoc organizations are announced",
+            "where can i search past gsoc organizations by language"
+          ],
+          "try": {
+            "href": "orgs/",
+            "text": "Browse every organization"
+          },
+          "expires": {
+            "on": "2027-02-18",
+            "note": "Recorded before Google published the GSoC 2027 organizations on 18 February 2027. The new list is on the organizations page.",
+            "href": "orgs/"
+          }
+        },
+        {
+          "at": "32:26",
+          "title": "How open source changed his job interviews",
+          "phase": "learn",
+          "answers": [
+            "does open source help in job interviews",
+            "what does open source give me besides gsoc"
+          ]
+        },
+        {
+          "at": "34:54",
+          "title": "From a project report to a conference talk",
+          "phase": "track",
+          "answers": [
+            "how do i give a conference talk about my gsoc project"
+          ]
+        },
+        {
+          "at": "39:02",
+          "title": "Who should join me next?",
+          "phase": "learn",
+          "answers": []
+        }
+      ]
+    },
+    {
+      "slug": "what-gsoc-mentors-look-for",
+      "id": "WYJJgJzVn-M",
+      "kind": "explainer",
+      "title": "GSoC 2027: What Mentors Actually Look For",
+      "label": "What GSoC mentors look for",
+      "description": "What I look for in GSoC contributors as a mentor: real interest, how you use review feedback and how you treat others, plus four red flags.",
+      "summary": [
+        "I go through three things I look for in a GSoC contributor: real interest in the organization, the quality of your contributions, and how you take part in the community. I also share my own mistake of opening about 20 pull requests before the first one was reviewed.",
+        "Then I cover four red flags, and why being a beginner is not one of them. This is my view as a contributor and mentor at stdlib. Every organization has its own process."
+      ],
+      "outcome": "After this, you know what I look for as a mentor and which habits cost you a reviewer's trust.",
+      "for": "Anyone contributing to an organization before GSoC 2027, best watched before you open your next pull request.",
+      "published": "2026-12-18T15:00:11+00:00",
+      "seconds": 781,
+      "thumbnail": "what-gsoc-mentors-look-for.webp",
+      "transcript": "transcripts/what-gsoc-mentors-look-for.md",
+      "notes": "notes/what-gsoc-mentors-look-for.md",
+      "phases": [
+        "iterate",
+        "community"
+      ],
+      "chapters": [
+        {
+          "at": "0:00",
+          "title": "Why some GSoC contributors get selected",
+          "phase": "learn",
+          "answers": [
+            "why do some gsoc contributors get selected and others not"
+          ]
+        },
+        {
+          "at": "0:32",
+          "title": "Would you still work on this project without GSoC?",
+          "phase": "discover",
+          "answers": [
+            "should i contribute to an organization only for gsoc",
+            "does my interest in an organization matter to gsoc mentors"
+          ],
+          "try": {
+            "href": "start/",
+            "text": "Answer four questions about what you like"
+          }
+        },
+        {
+          "at": "2:41",
+          "title": "How many pull requests do you need?",
+          "phase": "contribute",
+          "answers": [
+            "is there a magic number of prs for gsoc"
+          ],
+          "try": {
+            "href": "docs/guide/06-first-contribution/",
+            "text": "Make a first contribution"
+          }
+        },
+        {
+          "at": "3:55",
+          "title": "What your next PR tells a reviewer",
+          "phase": "iterate",
+          "answers": [
+            "how do i show i learned from review comments",
+            "how do i gain a reviewer's trust"
+          ],
+          "try": {
+            "href": "docs/guide/06-first-contribution/",
+            "text": "Make a first contribution"
+          }
+        },
+        {
+          "at": "6:38",
+          "title": "My mistake with good first issues",
+          "phase": "contribute",
+          "answers": [
+            "should i wait for feedback on one pr before sending similar ones"
+          ],
+          "try": {
+            "href": "docs/guide/06-first-contribution/",
+            "text": "Make a first contribution"
+          }
+        },
+        {
+          "at": "7:29",
+          "title": "Helping someone applying for the same project",
+          "phase": "community",
+          "answers": [
+            "should i help someone applying for the same gsoc project",
+            "is gsoc a competition between contributors"
+          ],
+          "try": {
+            "href": "docs/guide/05-choose-an-issue/#introduce-yourself-to-the-community",
+            "text": "Introduce yourself"
+          }
+        },
+        {
+          "at": "9:30",
+          "title": "Four red flags I look for",
+          "phase": "iterate",
+          "answers": [
+            "what are red flags for gsoc mentors",
+            "what makes gsoc mentors reject a contributor"
+          ]
+        },
+        {
+          "at": "11:59",
+          "title": "Why being a beginner is okay",
+          "phase": "learn",
+          "answers": [
+            "can a beginner get selected for gsoc",
+            "is asking questions a red flag for mentors"
+          ]
+        },
+        {
+          "at": "12:38",
+          "title": "How’s your GSoC prep going?",
+          "phase": "learn",
+          "answers": []
+        }
+      ]
+    },
+    {
+      "slug": "does-gsoc-2027-have-interviews",
+      "id": "nCgWFNCrT-E",
+      "kind": "short",
+      "title": "Does GSoC 2027 Have an Interview Round?",
+      "description": "Google encourages organizations to talk to GSoC 2027 candidates they like. It is a conversation about you and your work, and each organization decides.",
+      "summary": [
+        "Google now encourages organizations to interview candidates who look like a good fit for GSoC 2027. They want to understand where you come from, who you are as a contributor, and that AI agents are not doing most of your work. It is not new: in earlier years, maintainers often reached out to applicants for a discussion, and that is completely normal.",
+        "There is no interview round run by Google. Whether you are asked depends on the organization."
+      ],
+      "label": "Will there be an interview?",
+      "question": "Is there an interview round in GSoC 2027?",
+      "published": "2026-12-14T02:30:38+00:00",
+      "seconds": 31,
+      "thumbnail": "does-gsoc-2027-have-interviews.webp",
+      "phase": "proposal",
+      "transcript": [
+        "Another update is for the organizations to start taking interviews for the candidates who they think are a right fit for GSoC 2027. Again, just to understand where they come from, who they are as a contributor, and if they're not heavily relying on AI agents to do most of the work.",
+        "Earlier in the years as well, if you were planning to become a GSoC contributor, there were high chances that the maintainers would reach out to you and they would have a discussion, which is completely normal."
+      ],
+      "from": {
+        "video": "gsoc-2027-changes",
+        "at": "3:13"
+      },
+      "expires": {
+        "on": "2027-11-10",
+        "note": "This is about GSoC 2027, which has ended. Rules and dates change each year, so check Google's current program pages.",
+        "href": "https://summerofcode.withgoogle.com/rules"
+      },
+      "official": {
+        "href": "https://groups.google.com/g/google-summer-of-code-announce/c/h__Bop_koG0",
+        "text": "Google's announcement to contributors"
+      }
+    },
+    {
+      "slug": "gsoc-2027-google-info-sessions",
+      "id": "hwXMYc-8z7A",
+      "kind": "short",
+      "title": "GSoC 2027: Google’s 4 Info Sessions (Pick Any One)",
+      "description": "Google runs information sessions for people applying to GSoC 2027. Attend at least one to hear from Google what it is looking for.",
+      "summary": [
+        "Google holds official information sessions for contributors, about GSoC 2027 and how to prepare for it. I'd highly encourage you to attend at least one, so you hear from Google's side what they are looking for.",
+        "The sessions are identical, so one is enough. After the first one in December, they are on January 7, 2027 at 14:00 UTC, January 13 at 17:00 UTC, and January 21, which Google writes as \"200 UTC\". I read that as 02:00 UTC, so check it before you join. The joining links are in Google's announcement."
+      ],
+      "label": "Google's info sessions",
+      "question": "Does Google hold information sessions for GSoC 2027?",
+      "published": "2026-12-14T14:30:29+00:00",
+      "seconds": 24,
+      "thumbnail": "gsoc-2027-google-info-sessions.webp",
+      "phase": "learn",
+      "transcript": [
+        "There would also be official contributor information sessions conducted by Google for giving you more information about GSoC 2027 and how you can better prepare for it. I'll also link all of those resources in the description and in the comment as well.",
+        "So you can watch those sessions and I would highly encourage you to attend those sessions, at least one of those sessions, so you can get a good idea from the Google side as well on what they are looking forward to."
+      ],
+      "from": {
+        "video": "gsoc-2027-changes",
+        "at": "5:55"
+      },
+      "official": {
+        "href": "https://groups.google.com/g/google-summer-of-code-announce/c/h__Bop_koG0",
+        "text": "Google's announcement with the joining links"
+      },
+      "expires": {
+        "on": "2027-01-22",
+        "note": "Google's information sessions for GSoC 2027 have ended. The official timeline has the dates that are still to come.",
+        "href": "https://developers.google.com/open-source/gsoc/timeline"
+      }
+    },
+    {
+      "slug": "security-or-ai-orgs-for-better-chances",
+      "id": "wK2hqZ_zekY",
+      "kind": "short",
+      "title": "GSoC 2027: Do AI/ML or Security Orgs Boost Your Chances?",
+      "description": "Google is putting more focus on security and AI/ML organizations. That is no reason to join one if the field doesn't interest you.",
+      "summary": [
+        "Google is again putting a greater focus on organizations in security and AI/ML. That is about which organizations Google accepts, not about how contributors are picked. If you were already planning to go into one of those fields, that is probably good news. If they don't interest you, don't join such an organization just to maximize your chances. Find the organization that matches your area of interest."
+      ],
+      "label": "Security or AI orgs?",
+      "question": "Do security or AI/ML organizations improve my chances?",
+      "published": "2026-12-15T02:30:32+00:00",
+      "seconds": 36,
+      "thumbnail": "security-or-ai-orgs-for-better-chances.webp",
+      "phase": "discover",
+      "transcript": [
+        "Google is again putting a greater focus on organizations which are more dedicated towards security or AI/ML space. So if you're someone who was planning to go into a security field or an AI/ML organization to contribute to, this is probably a good news for you.",
+        "But if you are someone who are not really interested in those categories, I would again not join those organizations or start contributing to those organizations just because I know Google will be putting more emphasis on and I can maximize my chances. That is not how it should work. You should of course find the organization which caters towards your area of interest."
+      ],
+      "from": {
+        "video": "gsoc-2027-changes",
+        "at": "4:21"
+      },
+      "expires": {
+        "on": "2027-11-10",
+        "note": "This is about GSoC 2027, which has ended. Rules and dates change each year, so check Google's current program pages.",
+        "href": "https://summerofcode.withgoogle.com/rules"
+      }
+    },
+    {
+      "slug": "shorter-project-ideas-in-gsoc-2027",
+      "id": "V9CsT__fxR0",
+      "kind": "short",
+      "title": "Why AI Is Changing GSoC 2027 Project Ideas",
+      "description": "Organizations may write shorter project ideas for GSoC 2027, because detailed ones were pasted into AI agents and came back as polished proposals.",
+      "summary": [
+        "Google is now fine with organizations writing shorter, less detailed project ideas. Last year, some contributors put very detailed ideas into AI agents and got rich, great-looking proposals out, but those came from an AI agent, not from the person applying.",
+        "So a short idea is a reason to ask the organization questions in public before you plan."
+      ],
+      "label": "Why ideas are shorter now",
+      "question": "Why are GSoC 2027 project ideas less detailed?",
+      "published": "2026-12-15T14:30:04+00:00",
+      "seconds": 33,
+      "thumbnail": "shorter-project-ideas-in-gsoc-2027.webp",
+      "phase": "learn",
+      "transcript": [
+        "Google is now okay with organizations having their project ideas in a less detailed way, with shorter descriptions and fewer content, because what they realized last year was organizations, they had really good project ideas and they were very detailed.",
+        "Some contributors started to game the system and they dumped all of that context into AI agents and then made proposals out of those which were very rich in content and great proposals, but they were again not coming from the human who was trying to apply to GSoC. They were more coming from an AI agent."
+      ],
+      "from": {
+        "video": "gsoc-2027-changes",
+        "at": "2:10"
+      },
+      "expires": {
+        "on": "2027-11-10",
+        "note": "This is about GSoC 2027, which has ended. Rules and dates change each year, so check Google's current program pages.",
+        "href": "https://summerofcode.withgoogle.com/rules"
+      }
+    },
+    {
+      "slug": "does-google-pick-gsoc-contributors",
+      "id": "nLGz5bL2Qbg",
+      "kind": "short",
+      "title": "Does Google Actually Pick You for GSoC 2027?",
+      "description": "Google doesn't pick each GSoC contributor. Organizations judge and rank applicants their own way, and Google decides how many slots each one gets.",
+      "summary": [
+        "Google does not directly select every contributor. There is no universal Google scoring system. Organizations use their own rubrics, spreadsheets, internal tools or other methods to shortlist strong applications, and they do the ranking. Google makes the final call on how many slots each organization gets."
+      ],
+      "label": "Who picks contributors?",
+      "question": "Who selects GSoC contributors, Google or the organization?",
+      "published": "2026-12-16T02:30:11+00:00",
+      "seconds": 28,
+      "thumbnail": "does-google-pick-gsoc-contributors.webp",
+      "phase": "proposal",
+      "transcript": [
+        "Google does not directly select every contributor. There is no universal Google scoring system here. It's mostly on the organizations itself, where they would use their own rubrics, their spreadsheets, their internal tools, or any evaluation methods that they have to shortlist the strong applications in this case. They are the ones who are doing the ranking. Google just makes the final call about the number of slots that they will allocate to that organization."
+      ],
+      "from": {
+        "video": "how-gsoc-selection-works",
+        "at": "15:42"
+      }
+    },
+    {
+      "slug": "why-good-gsoc-proposals-get-rejected",
+      "id": "qVOKJrreHLk",
+      "kind": "short",
+      "title": "GSoC 2027: Why Good Proposals Still Get Rejected",
+      "description": "An organization can rank seven good GSoC proposals and get only four slots from Google. The three below the line miss out, though they were good.",
+      "summary": [
+        "Say an organization gets 100 proposals. After filtering and evaluation, seven are good, so it ranks them and asks Google for seven slots. Google may give all seven, or only four. With four, the top four proposals in the ranking become funded projects, and the other three miss out.",
+        "The numbers are an example, not statistics."
+      ],
+      "label": "Why good proposals miss out",
+      "question": "Why do good GSoC proposals get rejected?",
+      "published": "2026-12-17T02:30:02+00:00",
+      "seconds": 36,
+      "thumbnail": "why-good-gsoc-proposals-get-rejected.webp",
+      "phase": "proposal",
+      "transcript": [
+        "Let's say I got 100 proposals for my organization. I did my initial filtering and then I eradicated 90% of those proposals. Now I know there are seven good projects for my organization and I've ranked them. I would submit that ranking to Google and then I would request Google for seven slots.",
+        "They can give me seven slots that I asked for, or there are chances that they would only give me four. If they only give me four, it would just mean that the top four proposals that I sent in my ranking would be the ones who would be selected as a funded contributor project."
+      ],
+      "from": {
+        "video": "how-gsoc-selection-works",
+        "at": "13:02"
+      }
+    },
+    {
+      "slug": "how-many-prs-for-gsoc",
+      "id": "neKn0TOvBSU",
+      "kind": "short",
+      "title": "How Many PRs Do You Need for GSoC 2027?",
+      "description": "The contributor with the most pull requests doesn't necessarily win. Quality, community involvement and your experience in the organization count for more.",
+      "summary": [
+        "The contributor with the most pull requests (PRs) does not necessarily win. In my view, quality matters more than quantity, because anybody can make contributions with AI now. What counts is your involvement in the community and your overall experience in that organization, not only the technical side."
+      ],
+      "label": "How many PRs do I need?",
+      "question": "How many pull requests do I need for GSoC?",
+      "published": "2026-12-17T14:30:38+00:00",
+      "seconds": 29,
+      "thumbnail": "how-many-prs-for-gsoc.webp",
+      "phase": "contribute",
+      "transcript": [
+        "The contributor with the most PRs does not necessarily win in this selection process. According to me, the quantity of your contributions do not matter as much as the quality of your contributions, because now in the world of AI, anybody can make contributions.",
+        "It's mostly about your involvement in the open source community and your overall experience in that organization rather than only the technical aspects of your contributions or your project."
+      ],
+      "from": {
+        "video": "how-gsoc-selection-works",
+        "at": "16:02"
+      }
+    },
+    {
+      "slug": "will-last-years-orgs-return",
+      "id": "QHLnHPyrD9c",
+      "kind": "short",
+      "title": "GSoC 2027: Can You Trust Last Year’s Org List?",
+      "description": "Returning organizations have a good chance of being selected for GSoC again, but no guarantee. Last year's list is still a decent place to start.",
+      "summary": [
+        "Returning organizations are not selected automatically. They have a high chance if they took part in earlier years, but there is no guarantee. When you start looking, a decent first strategy is still to look at the organizations selected last year and start contributing there.",
+        "Read an organization's contributing guide and talk to its community before you open a pull request."
+      ],
+      "label": "Will last year's orgs return?",
+      "question": "Will last year's GSoC organizations be selected again?",
+      "published": "2026-12-18T02:30:22+00:00",
+      "seconds": 28,
+      "thumbnail": "will-last-years-orgs-return.webp",
+      "phase": "discover",
+      "transcript": [
+        "Returning organizations are not automatically selected. They of course have high chances of getting selected for the consecutive year as well if they've participated in previous GSoC cycles, but there is no guarantee for an organization to be selected again this year.",
+        "But of course, when contributors start looking for organization, the first decent strategy is to look at the organizations which were selected last year and then start contributing to that."
+      ],
+      "from": {
+        "video": "how-gsoc-selection-works",
+        "at": "4:21"
+      },
+      "expires": {
+        "on": "2027-02-18",
+        "note": "Recorded before Google published the GSoC 2027 organizations on 18 February 2027. The new list is on the organizations page.",
+        "href": "orgs/"
+      }
+    },
+    {
+      "slug": "gsoc-with-no-contributions",
+      "id": "0F_CW-0pj74",
+      "kind": "short",
+      "title": "Can You Get Into GSoC 2027 With Zero Contributions?",
+      "description": "It's possible in theory, but unlikely. Some organizations require at least one contribution, and other applicants will have contributed.",
+      "summary": [
+        "Being selected without any previous contribution to the organization is possible in theory, but the chances are very low. Some organizations want at least one contribution. And with this many applicants, it is very unlikely that nobody else has contributed to the organization you are applying to. It is definitely not the right strategy."
+      ],
+      "label": "Applying with 0 contributions?",
+      "question": "Can I get into GSoC with no previous contributions?",
+      "published": "2026-12-19T02:30:35+00:00",
+      "seconds": 35,
+      "thumbnail": "gsoc-with-no-contributions.webp",
+      "phase": "contribute",
+      "transcript": [
+        "Can I get selected without any previous contribution to the organization? Yes, that's theoretically true, but there are very low chances in this case. Some of the organizations want you to have at least one contribution.",
+        "But if you think about the whole GSoC competition and the number of applicants which apply to GSoC, there would be a very unlikely chance that the project that you're applying for or the organization that you're applying for would not have received any contributions from other contributors in the process. But it is definitely not the right strategy."
+      ],
+      "from": {
+        "video": "how-gsoc-selection-works",
+        "at": "16:36"
+      }
+    },
+    {
+      "slug": "gsoc-proposal-mistakes",
+      "id": "4roBhnj6HJc",
+      "kind": "short",
+      "title": "GSoC 2027: 6 Proposal Mistakes That Can Get You Rejected",
+      "description": "Six things that get a GSoC proposal filtered out early, from spam and AI-written text to skipped tasks and a plan that isn't realistic.",
+      "summary": [
+        "Organizations filter proposals before they read them in detail. They remove the ones that are spam or too AI-generated, ignore the published guidelines, break the organization's AI usage policy, skip its mandatory qualification tasks, are technically unrealistic, or are poorly scoped."
+      ],
+      "label": "6 proposal mistakes",
+      "question": "What gets a GSoC proposal rejected early?",
+      "published": "2026-12-19T14:30:27+00:00",
+      "seconds": 30,
+      "thumbnail": "gsoc-proposal-mistakes.webp",
+      "phase": "proposal",
+      "transcript": [
+        "So they would go over an initial filtering criteria where they would filter out the proposals which were either spam or too AI generated. Also the proposals that do not follow their published guidelines. The proposals which either violate the organization's AI usage policy or fail to complete the mandatory qualification tasks that were mentioned by the organizations, or are just technically unrealistic or poorly scoped."
+      ],
+      "from": {
+        "video": "how-gsoc-selection-works",
+        "at": "9:57"
+      },
+      "official": {
+        "href": "https://developers.google.com/open-source/gsoc/help/student-advice",
+        "text": "Google's advice for applicants"
+      }
+    },
+    {
+      "slug": "what-matters-more-than-your-proposal",
+      "id": "5Ko7tU1Wej0",
+      "kind": "short",
+      "title": "GSoC 2027: What Matters More Than Your Proposal?",
+      "description": "My mentor Gunj Joshi heard that a proposal is 20% and the work before it 80%. It's advice, not a Google rule. Gunj listed every contribution in the proposal.",
+      "summary": [
+        "Gunj Joshi, who mentored me at stdlib, treated the proposal as 20% of the decision and the work done before it as 80%. So Gunj focused mostly on contributions, listed all of them in the proposal, and made sure not to make a big mistake in the proposal itself.",
+        "The 80/20 split is advice Gunj had heard as an applicant. Google publishes no such weights, and each organization evaluates in its own way."
+      ],
+      "label": "Work before the proposal",
+      "question": "Do contributions matter more than the GSoC proposal?",
+      "published": "2026-12-20T02:30:20+00:00",
+      "seconds": 30,
+      "thumbnail": "what-matters-more-than-your-proposal.webp",
+      "phase": "contribute",
+      "transcript": [
+        "Your proposal's weightage is just 20% and 80% weightage is your actual work that you put before that proposal. And if that 80% part is sorted, I just have to be confident enough in my proposal and make sure that I don't do a very big blunder in that.",
+        "I just focused mostly on my contributions, listed down all of them in the proposal. This is the time of you making up that 80 of your selection chances that you have to lock in in this period."
+      ],
+      "from": {
+        "video": "recess-1-gunj-joshi-gsoc-mentor",
+        "at": "11:11"
+      },
+      "official": {
+        "href": "https://developers.google.com/open-source/gsoc/faq",
+        "text": "Official GSoC FAQ"
+      }
+    },
+    {
+      "slug": "open-source-after-a-layoff",
+      "id": "aGU9lCywbpE",
+      "kind": "short",
+      "title": "Can Open Source Help You Get Hired After a Layoff?",
+      "description": "Gunj Joshi on why open source helps if you lose your job: it gives you an identity outside that job.",
+      "summary": [
+        "If you were laid off tomorrow, what would you do the day after? Gunj Joshi thinks that continuously working on something in open source would really help you find a job. Gunj says most people are known only through their job, and open source gives you an identity outside it, so Gunj thinks you would have better chances than your peers."
+      ],
+      "label": "Open source after a layoff",
+      "question": "Can open source help me find a job after a layoff?",
+      "published": "2026-12-20T14:30:19+00:00",
+      "seconds": 27,
+      "thumbnail": "open-source-after-a-layoff.webp",
+      "phase": "track",
+      "transcript": [
+        "What if you get laid off tomorrow from your day job? What are your plans for day after tomorrow? If you are continuously actively developing something in open source, that would really help you in getting a job.",
+        "For most of the people, if they have a job, they are nothing outside of their job. Open source will give you that identity of what you are outside of your job. If you get laid off, you will have better chances than your peers."
+      ],
+      "from": {
+        "video": "recess-1-gunj-joshi-gsoc-mentor",
+        "at": "32:26"
+      }
+    },
+    {
+      "slug": "open-source-in-job-interviews",
+      "id": "R8x1F8ad9jk",
+      "kind": "short",
+      "title": "Does Open Source Actually Help in Job Interviews?",
+      "description": "Gunj Joshi's final-year job interviews were largely about the open source contributions on the resume, more than data structures questions.",
+      "summary": [
+        "When Gunj Joshi interviewed for jobs in the final year of college, the open source contributions were on the resume. A very big part of the interviews was about them, and Gunj felt much stronger there than on data structures and algorithms (DSA) problems such as reversing a linked list. Gunj thinks this gives you an edge over most of the crowd."
+      ],
+      "label": "Open source in job interviews",
+      "question": "Does open source help in job interviews?",
+      "published": "2026-12-21T02:30:29+00:00",
+      "seconds": 30,
+      "thumbnail": "open-source-in-job-interviews.webp",
+      "phase": "track",
+      "transcript": [
+        "While I was interviewing for a job in my college during my final year, I had all these open source contributions listed in my resume. A very big part of my interviews were concentrated around these open source contributions, where I felt that I was very good at as compared to those DSA problems and those, you know, reversing a linked list and all. This will really give you an edge over the majority of the crowd."
+      ],
+      "from": {
+        "video": "recess-1-gunj-joshi-gsoc-mentor",
+        "at": "32:26"
+      }
+    },
+    {
+      "slug": "if-your-org-is-not-selected",
+      "id": "aBQUCzQbGyE",
+      "kind": "short",
+      "title": "GSoC 2027: What If Your Org Doesn’t Get Selected?",
+      "description": "Gunj Joshi contributed a lot to one organization before the list was out. It wasn't accepted that year, so Gunj moved to stdlib, a first-time organization.",
+      "summary": [
+        "Before the organizations are announced, we all try to guess which ones will take part. Gunj Joshi did that too, and contributed heavily to one organization that was not accepted that year. Gunj then moved to stdlib, which was new to the program. In this clip Gunj calls the early bet a first mistake; in the full episode, Gunj adds that it wasn't really one.",
+        "Until Google publishes the list, no organization is certain. Ask its maintainers whether they plan to apply."
+      ],
+      "label": "If your org isn't selected",
+      "question": "What if my organization is not selected for GSoC?",
+      "published": "2026-12-21T14:30:08+00:00",
+      "seconds": 31,
+      "thumbnail": "if-your-org-is-not-selected.webp",
+      "phase": "discover",
+      "transcript": [
+        "KARAN: But do you make any mistakes?",
+        "GUNJ: Yeah, the first mistake was to start contributing immensely to an organization which didn't even came for GSoC. Before the actual organizations are announced, we try to find the organizations that have a good probability of coming into next year.",
+        "I did the same and I contributed to one organization which was eventually not accepted that year, and then I had to look over to first-time organizations, which was stdlib."
+      ],
+      "from": {
+        "video": "recess-1-gunj-joshi-gsoc-mentor",
+        "at": "5:53"
+      }
+    },
+    {
+      "slug": "maintainers-hope-you-stay",
+      "id": "aW6XHO_NwuE",
+      "kind": "short",
+      "title": "GSoC 2027: One Thing GSoC Maintainers Don’t Want",
+      "description": "Maintainers put months of reviews and explanations into a contributor. They hope that some of the people they help will stay in the community.",
+      "summary": [
+        "No maintainer wants a contributor who comes for three months and then leaves. Maintainers spend that time reviewing, helping and explaining, so Gunj Joshi says it is natural for them to expect that at least some contributors stick around and help the community. Gunj wanted to stay with the organization even without becoming a mentor."
+      ],
+      "label": "Maintainers hope you stay",
+      "question": "What do maintainers want from GSoC contributors?",
+      "published": "2026-12-22T02:30:38+00:00",
+      "seconds": 25,
+      "thumbnail": "maintainers-hope-you-stay.webp",
+      "phase": "track",
+      "transcript": [
+        "No maintainer would want a contributor to come, stay for three months and then leave. If there's a contributor with whom the maintainers are spending this much time in reviews and helping them out and explaining everything, it would be natural for them to expect that at least some of those contributors stick around and help the community.",
+        "I would be fine even if I was not a mentor, but I just wanted to stick around with the organization."
+      ],
+      "from": {
+        "video": "recess-1-gunj-joshi-gsoc-mentor",
+        "at": "20:09"
+      }
+    },
+    {
+      "slug": "dont-let-ai-open-prs-for-you",
+      "id": "UIj89ngUw_k",
+      "kind": "short",
+      "title": "GSoC 2027: The AI Mistake My Mentor Warns Against",
+      "description": "Asking an AI tool to open five pull requests while you sleep is the line my mentor draws. If you use AI, understand every line and every decision.",
+      "summary": [
+        "Don't tell Claude before bed to open five pull requests by morning. On your personal project you can, but not on an established organization. Gunj Joshi is fine with AI writing code as long as you understand every line and every decision in it.",
+        "Some organizations allow no AI at all, so read your organization's AI policy first."
+      ],
+      "label": "Don't let AI open your PRs",
+      "question": "Can I let an AI agent open pull requests for me?",
+      "published": "2026-12-22T14:30:10+00:00",
+      "seconds": 27,
+      "thumbnail": "dont-let-ai-open-prs-for-you.webp",
+      "phase": "contribute",
+      "transcript": [
+        "GUNJ: Before going to bed, giving Claude the prompt that these are the five issues, by morning just open five PRs on my behalf. Don't do all those kinds of things.",
+        "KARAN: Yeah, you can very well do it on your personal project, but just don't do it on an established organization.",
+        "GUNJ: Use AI, use AI to write code, but make sure that you understand each and every line of it. You understand each and every decision. It shouldn't be that multiple lines of code that you are pushing, you didn't even look at it once."
+      ],
+      "from": {
+        "video": "recess-1-gunj-joshi-gsoc-mentor",
+        "at": "26:33"
+      },
+      "official": {
+        "href": "https://developers.google.com/open-source/gsoc/resources/ai_guidance",
+        "text": "Google's GSoC AI guidance"
+      }
+    },
+    {
+      "slug": "the-moment-gsoc-results-come-out",
+      "id": "nWHp5FCaucM",
+      "kind": "short",
+      "title": "GSoC 2027: When GSoC Results Finally Drop",
+      "description": "GSoC results came out at 11:30 p.m. in India. Gunj Joshi was asleep on a train home, woke up to an alarm, and saw the word everyone waits for.",
+      "summary": [
+        "Gunj Joshi was on a train from college to home the night the results came out, at 11:30 p.m. in India. Gunj had set an alarm, woke up, kept refreshing the phone, and saw the result: selected.",
+        "For GSoC 2027, Google lists April 29 at 18:00 UTC, which is 11:30 p.m. in India."
+      ],
+      "label": "The night results came out",
+      "question": "What time do GSoC results come out in India?",
+      "published": "2026-12-23T02:30:34+00:00",
+      "seconds": 25,
+      "thumbnail": "the-moment-gsoc-results-come-out.webp",
+      "phase": "track",
+      "transcript": [
+        "I still remember the moment when I was traveling from train from my college to my hometown. On Indian time, the results come out at 11:30 p.m. at the night. So I was sleeping in the train, but I had put an alarm of 11:30.",
+        "I was like, while sleeping, I just took a sneak peek of my phone. I was just refreshing everything and then I saw that, yeah, I'm selected."
+      ],
+      "from": {
+        "video": "recess-1-gunj-joshi-gsoc-mentor",
+        "at": "12:43"
+      },
+      "official": {
+        "href": "https://developers.google.com/open-source/gsoc/timeline",
+        "text": "Official GSoC timeline"
+      },
+      "expires": {
+        "on": "2027-04-30",
+        "note": "This mentions the GSoC 2027 results date, which has passed. The official timeline has the dates that are still to come.",
+        "href": "https://developers.google.com/open-source/gsoc/timeline"
+      }
+    },
+    {
+      "slug": "stop-pinging-maintainers",
+      "id": "J0ECDFbumeQ",
+      "kind": "short",
+      "title": "GSoC 2027: Stop Doing This!",
+      "description": "My mentor Gunj Joshi on why pinging a maintainer five times a day doesn't show that you are active, and what to do instead.",
+      "summary": [
+        "Gunj Joshi, my GSoC mentor, says that pinging a maintainer five times a day does not show that you are active. It shows that you are bothering them. Take responsibility for what you are working on, and try to finish things on your end instead of asking again and again. Maintainers have a lot of work too."
+      ],
+      "label": "Don't ping five times a day",
+      "question": "How often should I ping a maintainer?",
+      "published": "2026-12-23T14:30:30+00:00",
+      "seconds": 22,
+      "thumbnail": "stop-pinging-maintainers.webp",
+      "phase": "community",
+      "transcript": [
+        "If you are pinging any maintainer like five times a day, that doesn't show that you are active. That just shows that you are bothering the maintainer.",
+        "You should be able to take the responsibility of what you are working on yourself and then try to finish up things on your end and not try to ping him again and again. They also have a lot of work."
+      ],
+      "from": {
+        "video": "recess-1-gunj-joshi-gsoc-mentor",
+        "at": "23:00"
       }
     }
   ]

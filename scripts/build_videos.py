@@ -69,11 +69,15 @@ KIND_GROUPS = {
     "walkthrough": "More walkthroughs",
     "explainer": "More explainers",
     "update": "Program news",
-    "conversation": "Conversations",
+    "conversation": "recess with Karan Anand, the podcast",
 }
 # The site speaks as the person in the videos; the CLI and MCP say the same in NOTE.
 PAGE_NOTE = (
     "My experience as a contributor and mentor, not program rules: Google's pages decide those."
+)
+# A guest speaks for themselves, not as "my experience".
+CONVERSATION_NOTE = (
+    "Our experience as contributors and mentors, not program rules: Google's pages decide those."
 )
 KIND_WORDS = {
     "story": "A story",
@@ -404,7 +408,7 @@ def video_page(video: dict[str, Any], registry: dict[str, Any], transcript: str,
 {notes}
         <p class="ask-yt">A question this video did not answer? <a href="{escape(watch_url(video["id"]))}" data-out="video/comment">Ask it under the video on YouTube</a>.</p>
         {following(video, registry, root)}
-        <p class="note">{PAGE_NOTE} <a href="https://summerofcode.withgoogle.com/rules">Program rules</a></p>
+        <p class="note">{CONVERSATION_NOTE if video["kind"] == "conversation" else PAGE_NOTE} <a href="https://summerofcode.withgoogle.com/rules">Program rules</a></p>
       </div>
 {quick}{transcript_block}      </div>
     </div>
@@ -459,6 +463,8 @@ def short_page(video: dict[str, Any], registry: dict[str, Any]) -> str:
     html += _crumbs(video) + json_ld(video_object(video))
     answer = "".join(f"<p>{escape(p)}</p>" for p in video["summary"])
     origin = video.get("from")
+    # A clip from the podcast is mostly or only the guest speaking.
+    guest = bool(origin) and slugs[origin["video"]]["kind"] == "conversation"
     deeper = ""
     if origin:
         long = slugs[origin["video"]]
@@ -469,7 +475,7 @@ def short_page(video: dict[str, Any], registry: dict[str, Any]) -> str:
         )
     official = video.get("official")
     rule = (
-        f'<p class="note">The rule itself is Google\'s: <a href="{escape(official["href"])}">{escape(official["text"])}</a>.</p>'
+        f'<p class="note">Google\'s own page: <a href="{escape(official["href"])}">{escape(official["text"])}</a>.</p>'
         if official
         else ""
     )
@@ -483,7 +489,7 @@ def short_page(video: dict[str, Any], registry: dict[str, Any]) -> str:
     )
     spoken = "".join(f"<p>{escape(p)}</p>" for p in video.get("transcript", []))
     words = (
-        f'<details class="said"><summary>What I say in it</summary>{spoken}</details>'
+        f'<details class="said"><summary>{"What is said in it" if guest else "What I say in it"}</summary>{spoken}</details>'
         if spoken
         else ""
     )
@@ -546,7 +552,7 @@ def search_index(registry: dict[str, Any]) -> list[dict[str, Any]]:
         if video["kind"] == "short":
             out.append(
                 {
-                    "t": " ".join((video["title"], video["question"], video["label"])),
+                    "t": [video["title"], video["question"], video["label"]],
                     "n": video["label"],
                     "v": "Short",
                     "l": clock(video["seconds"]),
@@ -563,7 +569,7 @@ def search_index(registry: dict[str, Any]) -> list[dict[str, Any]]:
                 continue
             out.append(
                 {
-                    "t": " ".join((chapter["title"], *chapter.get("answers", []))),
+                    "t": [chapter["title"], *chapter.get("answers", [])],
                     "n": chapter["title"],
                     "v": video["title"],
                     "l": clock(end - at),

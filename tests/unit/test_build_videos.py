@@ -22,12 +22,24 @@ import build_videos  # noqa: E402
 
 from git_into_gsoc import videos as registry_module  # noqa: E402
 
+DAY = datetime.date(2026, 12, 13)
+# The scripts run as their own process, so they are told the day too. On the real one, tests
+# that count what a page lists would have failed on 18 February 2027.
+ON_THE_DAY = f"""
+import datetime, runpy, sys
+from git_into_gsoc import videos
+videos.today = lambda: datetime.date.fromisoformat("{DAY}")
+sys.argv = sys.argv[1:]
+sys.path[0] = sys.argv[0].rpartition("/")[0]
+runpy.run_path(sys.argv[0], run_name="__main__")
+"""
+
 
 @pytest.fixture(autouse=True)
 def a_fixed_day(monkeypatch: pytest.MonkeyPatch) -> None:
     """Code run inside these tests sees one day. The registry has entries that stop being
     recommended on 2027-02-18 and 2027-11-10, and the expected answers were written before then."""
-    monkeypatch.setattr(registry_module, "today", lambda: datetime.date(2026, 12, 13))
+    monkeypatch.setattr(registry_module, "today", lambda: DAY)
 
 
 PAGE = "videos/gsoc-rejection-to-mentor/index.html"
@@ -37,7 +49,11 @@ YOUTUBE = re.compile(r"youtube|ytimg|ggpht")
 def _site(out: Path) -> Path:
     for script in ("build_site.py", "build_docs.py", "build_videos.py"):
         subprocess.run(
-            [sys.executable, str(ROOT / "scripts" / script), "--out", str(out)], check=True
+            [
+                *(sys.executable, "-c", ON_THE_DAY),
+                *((ROOT / "scripts" / script).as_posix(), "--out", str(out)),
+            ],
+            check=True,
         )
     return out
 
@@ -121,17 +137,23 @@ def test_a_short_page_answers_in_words_and_leads_deeper(site: Path) -> None:
     assert 'class="said"' in page
 
 
+def test_a_podcast_clip_does_not_put_the_guests_words_in_my_mouth(site: Path) -> None:
+    # Eight Shorts of a guest speaking had their transcript under "What I say in it".
+    clip = (site / "videos/stop-pinging-maintainers/index.html").read_text(encoding="utf-8")
+    own = (site / "videos/how-many-prs-for-gsoc/index.html").read_text(encoding="utf-8")
+    assert "What is said in it" in clip and "What I say in it" not in clip
+    assert "What I say in it" in own
+
+
 def test_the_index_lists_every_short_once_and_can_search_every_chapter(site: Path) -> None:
     registry = build_videos.load()
     index = (site / "videos/index.html").read_text(encoding="utf-8")
-    # The site fixture was built by a subprocess on the real day, so this one test reads the
-    # real clock: a Short past its date is not listed.
     listed = [
         v
         for v in registry["videos"]
         if v["kind"] == "short"
         and not v.get("same_as")
-        and v.get("expires", {}).get("on", "9999-12-31") > datetime.date.today().isoformat()
+        and v.get("expires", {}).get("on", "9999-12-31") > DAY.isoformat()
     ]
     questions = index.split('id="questions"')[1]
     assert questions.count("data-short=") == len(listed)
@@ -139,7 +161,13 @@ def test_the_index_lists_every_short_once_and_can_search_every_chapter(site: Pat
     chapters = sum(len(v.get("chapters", [])) for v in registry["videos"])
     assert len(moments) == chapters + len(listed)
     # the numbered path, then the story as a card of its own
-    assert index.count('class="video-path"') == 2 and "The story behind these lessons" in index
+    kinds = {
+        v["kind"]
+        for v in registry["videos"]
+        if v["kind"] != "short" and v["slug"] not in registry["start_here"]
+    }
+    assert index.count('class="video-path"') == 1 + len(kinds)
+    assert "The story behind these lessons" in index
     assert questions.count('class="shelf"') == 5
     for slug in registry["start_here"]:
         assert f'<h3><a href="{slug}/">' in index
@@ -313,7 +341,7 @@ def _gold(entry: str) -> str:
 def test_search_finds_the_right_moment_for_differently_worded_questions() -> None:
     # 94 questions written from the transcripts by a reviewer who had not seen the
     # chapters' answer lists: keyword queries, typos, Indian English, synonyms, and 15
-    # that no video answers. The floor is what the search scored on 2026-12-13.
+    # that no video answers. The floor is what the search scored on 2026-12-23.
     from git_into_gsoc import videos
 
     first = three = silent = answerable = 0
@@ -326,7 +354,7 @@ def test_search_finds_the_right_moment_for_differently_worded_questions() -> Non
         good = {_gold(case["best"]), *(_gold(a) for a in case["alts"])}
         first += bool(found) and found[0] in good
         three += any(f in good for f in found)
-    assert (answerable, first, three, silent) >= (79, 71, 75, 11), (first, three, silent)
+    assert (answerable, first, three, silent) >= (79, 74, 76, 12), (first, three, silent)
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs Node to run site/video.js")

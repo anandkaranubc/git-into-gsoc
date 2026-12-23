@@ -150,6 +150,8 @@ class Moment:
     phase: str
     answers: tuple[str, ...] = ()
     keys: frozenset[str] = field(default=frozenset(), repr=False)
+    # The words of each title and question on its own; `keys` is all of them together.
+    phrases: tuple[frozenset[str], ...] = field(default=(), repr=False)
     expires: str = ""
 
     def current(self) -> bool:
@@ -290,7 +292,7 @@ def moments() -> tuple[Moment, ...]:
             # The same clip posted twice: one answer, so search shows it once.
             continue
         if video["kind"] == "short":
-            text = " ".join([video["title"], video["question"], video["label"]])
+            phrases = _phrases(video["title"], video["question"], video["label"])
             out.append(
                 Moment(
                     video["slug"],
@@ -302,7 +304,8 @@ def moments() -> tuple[Moment, ...]:
                     "short",
                     video["phase"],
                     (video["question"],),
-                    frozenset(words(text)),
+                    frozenset().union(*phrases),
+                    phrases,
                     video.get("expires", {}).get("on", ""),
                 )
             )
@@ -311,6 +314,7 @@ def moments() -> tuple[Moment, ...]:
         ends = [seconds(c["at"]) for c in chapters[1:]] + [video["seconds"]]
         for chapter, end in zip(chapters, ends, strict=True):
             answers = tuple(chapter.get("answers", ()))
+            phrases = _phrases(chapter["title"], *answers)
             out.append(
                 Moment(
                     video["slug"],
@@ -322,7 +326,8 @@ def moments() -> tuple[Moment, ...]:
                     video["kind"],
                     chapter["phase"],
                     answers,
-                    frozenset(words(" ".join((chapter["title"], *answers)))),
+                    frozenset().union(*phrases),
+                    phrases,
                     # A chapter can date before its video does; the earlier date wins.
                     min(
                         d
@@ -338,6 +343,10 @@ def moments() -> tuple[Moment, ...]:
     return tuple(out)
 
 
+def _phrases(*texts: str) -> tuple[frozenset[str], ...]:
+    return tuple(frozenset(words(text)) for text in texts)
+
+
 def search_tables() -> dict[str, Any]:
     """The word tables search folds with, for the website's copy of the same ranking."""
     return {"stop": sorted(_STOP), "same": dict(_SAME)}
@@ -347,8 +356,8 @@ def find(question: str = "", phase: str = "", limit: int = 3) -> list[dict[str, 
     """The moments that best answer ``question``, optionally inside one journey ``phase``.
 
     A moment ranks by how many of the question's words its chapter title or the questions
-    it answers contain. A long video's chapter beats a Short on a tie, because it goes
-    deeper. With no question, the phase's chosen moment comes first, then the rest of it.
+    it answers contain, then by how close one of those titles or questions comes to the words
+    asked. A long video's chapter beats a Short on a tie, because it goes deeper. With no question, the phase's chosen moment comes first, then the rest of it.
     """
     pool = [m for m in moments() if m.current() and (not phase or m.phase == phase)]
     asked = words(_spell(question))
@@ -372,13 +381,18 @@ def find(question: str = "", phase: str = "", limit: int = 3) -> list[dict[str, 
     for moment in pool:
         hits = sorted(asked & moment.keys)
         if hits:
-            # Share of the question matched first; on a tie, the moment matching rarer words
-            # ("claim" beats "org"), then a long video's chapter, which goes deeper.
+            # Share of the question matched first. On a tie, the moment with a title or question
+            # closest to those words: the newest video's chapters matched "good first issue"
+            # across several answers and hid the Short that is about nothing else. Then the
+            # rarer words ("claim" beats "org"), then a long video's chapter, which goes deeper.
+            matched = set(hits)
+            close = max(len(p & matched) / len(p | matched) for p in moment.phrases)
             weight = sum(rare.get(w, 0.0) for w in hits)
-            scored.append((len(hits) / len(asked), weight, moment.kind != "short", moment, hits))
-    scored.sort(key=lambda row: row[:3], reverse=True)
+            rank = (len(hits) / len(asked), close, weight, moment.kind != "short")
+            scored.append((rank, moment))
+    scored.sort(key=lambda row: row[0], reverse=True)
     # Half the words, or the only word, must match: one shared word in a long question is noise.
-    return [m.to_dict() for score, _, _, m, _ in scored if score >= 0.5][:limit]
+    return [m.to_dict() for rank, m in scored if rank[0] >= 0.5][:limit]
 
 
 def _rarity() -> dict[str, float]:
