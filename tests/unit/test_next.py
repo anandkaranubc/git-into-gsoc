@@ -417,7 +417,9 @@ def test_next_saves_a_gitlab_issue_status_and_reports_its_change(
     ProgressStore().track_issue(link)
     api.get(f"{GH}/search/issues").mock(return_value=httpx.Response(200, json={"items": []}))
     api.get(f"{gitlab}/related_merge_requests").mock(return_value=httpx.Response(200, json=[]))
-    issue = {"iid": 494, "state": "opened", "assignees": [], "labels": [], "updated_at": _iso(1)}
+    # The status check reads the real clock, not NOW: by late 2027 NOW itself is "stale".
+    lately = datetime.now(UTC).isoformat()
+    issue = {"iid": 494, "state": "opened", "assignees": [], "labels": [], "updated_at": lately}
     api.get(gitlab).mock(return_value=httpx.Response(200, json=issue))
     assert GSoCToolkit().next_steps(now=NOW)["tracked_issues"][0]["changed"] is False
     assert ProgressStore().load().issue_status[link] == "available"
