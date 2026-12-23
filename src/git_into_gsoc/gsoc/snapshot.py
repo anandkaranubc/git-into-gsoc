@@ -204,11 +204,16 @@ def main(argv: list[str] | None = None) -> int:
     from git_into_gsoc.http_client import CachedHttpClient
 
     args = list(sys.argv[1:] if argv is None else argv)
-    year = int(args[0]) if args else LATEST_ARCHIVED_YEAR
     settings = get_settings()
     http = CachedHttpClient(settings)
     client = OfficialGSoCClient(settings, http)
-    official = client.organizations(year)
+    # With no year, the newest list Google has published. A fixed year would answer the
+    # first refresh after 18 February 2027 with the 2026 list, and its weekly pull request
+    # would undo a refresh someone had run by hand for 2027.
+    years = [int(args[0])] if args else [LATEST_ARCHIVED_YEAR + 1, LATEST_ARCHIVED_YEAR]
+    for year in years:
+        if official := client.organizations(year):
+            break
     if not official:
         print(f"No official organization list published for {year}", file=sys.stderr)
         return 1
@@ -229,8 +234,12 @@ def main(argv: list[str] | None = None) -> int:
     archive = http.get_json(f"{settings.gsoc_orgs_api_url.rstrip('/')}/organizations.json", ttl=0)
     if isinstance(archive, dict):
         archive = archive.get("organizations")
+    if not archive:
+        # An empty answer once wrote a history of no organizations and still exited 0.
+        print("The community archive answered with no organizations", file=sys.stderr)
+        return 1
     history_path, official_path = write_snapshot(
-        archive=list(archive or []), official=official, year=year, out=_data_dir()
+        archive=list(archive), official=official, year=year, out=_data_dir()
     )
     print(f"wrote {history_path} ({history_path.stat().st_size // 1024} KiB)")
     print(f"wrote {official_path} ({official_path.stat().st_size // 1024} KiB)")

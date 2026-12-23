@@ -91,6 +91,32 @@ def test_snapshot_refresh_command_writes_files(
     assert programs["programs"]["2026"]["milestones"] == program["milestones"]
     respx.get(f"{OFFICIAL}/2031/organizations/").mock(return_value=httpx.Response(404))
     assert snapshot.main(["2031"]) == 1
+    # An empty archive must not replace every organization's history with nothing.
+    before = (tmp_path / snapshot.HISTORY_FILE).read_bytes()
+    respx.get(f"{ARCHIVE}/organizations.json").mock(return_value=httpx.Response(200, json=[]))
+    assert snapshot.main(["2026"]) == 1
+    assert (tmp_path / snapshot.HISTORY_FILE).read_bytes() == before
+
+
+@respx.mock
+@pytest.mark.parametrize("published", [2026, 2027])
+def test_the_scheduled_refresh_takes_the_newest_published_list(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, published: int
+) -> None:
+    # The weekly run names no year. It read 2026 whatever Google had published, so from
+    # 18 February 2027 its pull request would have put the 2026 list back.
+    orgs = load_fixture("official_orgs_2026.json")
+    respx.get(f"{ARCHIVE}/organizations.json").mock(
+        return_value=httpx.Response(200, json=load_fixture("archive_organizations.json"))
+    )
+    for year in (2026, 2027):
+        found = httpx.Response(200, json=orgs) if year <= published else httpx.Response(404)
+        respx.get(f"{OFFICIAL}/{year}/organizations/").mock(return_value=found)
+    respx.get(url__startswith=f"{OFFICIAL}/").mock(return_value=httpx.Response(404))
+    monkeypatch.setattr(snapshot, "_data_dir", lambda: tmp_path)
+    assert snapshot.main([]) == 0
+    saved = json.loads((tmp_path / snapshot.OFFICIAL_FILE).read_text(encoding="utf-8"))
+    assert saved["year"] == published
 
 
 def test_program_dates_gain_a_year_keep_the_others_and_do_not_churn(tmp_path: Path) -> None:

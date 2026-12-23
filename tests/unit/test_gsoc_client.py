@@ -165,7 +165,10 @@ def test_snapshot_files_are_fresh_and_complete() -> None:
     official = load_official()
     assert len(history["organizations"]) > 400
     assert len(official["organizations"]) > 100
-    assert str(official["year"]) in history["organizations"]["SymPy"]["years"]
+    # The archive adds a year weeks after Google publishes its list, so the newest list may
+    # be one year ahead of every organization's history.
+    known = {int(y) for o in history["organizations"].values() for y in o["years"]}
+    assert official["year"] - 1 <= max(known) <= official["year"]
     compact = build_history(load_fixture("archive_organizations.json"))
     assert set(compact["SymPy"]["years"]["2026"]) == {"num_projects"}
     assert compact["SymPy"]["years"]["2026"]["num_projects"] >= 1

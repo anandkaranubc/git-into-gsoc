@@ -12,9 +12,11 @@ git add src/git_into_gsoc/data/org_history.json src/git_into_gsoc/data/official_
 git commit -m "chore(data): refresh the organization snapshot"
 ```
 
-Pass a year to pin which official list is embedded, for example `python -m git_into_gsoc.gsoc.snapshot 2027` once that year's organizations are announced.
+With no year it embeds the newest list Google has published. Pass a year to pin one, for example `python -m git_into_gsoc.gsoc.snapshot 2026`.
 
-A scheduled workflow (`snapshot-refresh.yml`, Mondays) runs the same refresher and opens a pull request when the data changed, so a release rarely needs a manual refresh; close and reopen that pull request to run CI, then squash-merge it.
+On the day Google announces a year's organizations, run the **Refresh organization snapshot** workflow by hand from the Actions tab. A run by hand also reads the new organizations' ideas pages, which otherwise waits for the first Monday of the month. Expect the ranking benchmark to need a look before you merge: its expected answers come from the year before.
+
+A scheduled workflow (`snapshot-refresh.yml`, Mondays) runs the same refresher and opens a pull request when the data changed, so a release rarely needs a manual refresh; press **Approve workflows to run** on that pull request to start CI, then squash-merge it. A later run updates the same pull request.
 
 Once a month the workflow also refreshes the evidence used to rank organizations: ideas pages, repository languages, how many beginner-labelled issues each organization opened, and what organizations said about taking part. The last two come from GitHub searches with an OR group, which the built-in Actions token answers wrongly. A check before those searches (the canary) compares one label alone with that label OR another. When the answer cannot be right, it keeps last month's counts and statements instead of writing zeros, and the log says so. To let those searches run, give the workflow a read-only token of its own, the `SNAPSHOT_READ_TOKEN` secret:
 

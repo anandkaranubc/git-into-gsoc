@@ -392,8 +392,8 @@
           },
           "expires": {
             "on": "2027-02-18",
-            "note": "Recorded before Google published the GSoC 2027 organizations on 18 February 2027. The new list is on the organizations page.",
-            "href": "orgs/"
+            "note": "Recorded before Google published the GSoC 2027 organizations on 18 February 2027. The new list is on Google's program site.",
+            "href": "https://summerofcode.withgoogle.com/programs/2027/organizations"
           }
         },
         {
@@ -1456,8 +1456,8 @@
       },
       "expires": {
         "on": "2027-02-18",
-        "note": "Recorded before Google published the GSoC 2027 organizations on 18 February 2027. The new list is on the organizations page.",
-        "href": "orgs/"
+        "note": "Recorded before Google published the GSoC 2027 organizations on 18 February 2027. The new list is on Google's program site.",
+        "href": "https://summerofcode.withgoogle.com/programs/2027/organizations"
       }
     },
     {
@@ -1878,8 +1878,8 @@
       "same_as": "look-at-returning-organizations",
       "expires": {
         "on": "2027-02-18",
-        "note": "Recorded before Google published the GSoC 2027 organizations on 18 February 2027. The new list is on the organizations page.",
-        "href": "orgs/"
+        "note": "Recorded before Google published the GSoC 2027 organizations on 18 February 2027. The new list is on Google's program site.",
+        "href": "https://summerofcode.withgoogle.com/programs/2027/organizations"
       }
     },
     {

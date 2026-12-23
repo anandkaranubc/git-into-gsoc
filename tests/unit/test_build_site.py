@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import sys
 import zipfile
 from pathlib import Path
@@ -26,6 +27,7 @@ from scripts.build_site import (  # noqa: E402
     build,
     history_for,
     ideas_line,
+    plan_page,
     related_orgs,
 )
 
@@ -207,6 +209,40 @@ def test_plan_page_calls_published_dates_official(tmp_path: Path) -> None:
     )
     assert "<td>Program Announce Date</td><td>9 Dec 2026</td>" in page
     assert "stimate" not in page
+
+
+def test_plan_page_links_the_new_list_only_once_the_site_has_it() -> None:
+    # Built on 19 February 2027 it said "Google named the 2027 organizations: see them"
+    # over a link to the 2026 list.
+    program = {
+        "milestones": [
+            {
+                "name": "org_announce_public",
+                "label": "Accepted Orgs Announced",
+                "datetime": "2020-02-18T18:00:00Z",
+            }
+        ]
+    }
+    behind = plan_page(2020, {2020: program}, [], {}, listed=2019)
+    assert "programs/2020/organizations" in behind
+    assert '<a href="../orgs/">see them</a>' not in behind
+    current = plan_page(2020, {2020: program}, [], {}, listed=2020)
+    assert '<a href="../orgs/">see them</a>' in current
+
+
+def test_an_organization_page_dates_its_ideas_by_when_they_were_read(tmp_path: Path) -> None:
+    # A new list arrives weekly but ideas are read monthly, so for a while the pages would
+    # have called 2026 ideas "its 2027 ideas page".
+    data = tmp_path / "data"
+    shutil.copytree(ROOT / "src/git_into_gsoc/data", data)
+    path = data / "official_orgs.json"
+    official = json.loads(path.read_text(encoding="utf-8"))
+    path.write_text(json.dumps(official | {"year": official["year"] + 1}), encoding="utf-8")
+    build(tmp_path, data)
+    page = (tmp_path / "orgs/sympy/index.html").read_text(encoding="utf-8")
+    read = json.loads((data / "org_signals.json").read_text(encoding="utf-8"))["year"]
+    assert f"GSoC {official['year'] + 1}" in page
+    assert f"on its {read} ideas page" in page
 
 
 def test_an_organization_page_quotes_its_ai_rules_escaped(tmp_path: Path) -> None:

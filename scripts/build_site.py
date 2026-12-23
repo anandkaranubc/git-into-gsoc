@@ -581,7 +581,10 @@ def org_page(
     years: dict[int, int],
     year: int,
     related: list[dict[str, Any]] = (),  # type: ignore[assignment]
+    ideas_year: int | None = None,
 ) -> str:
+    """One organization's page. ``ideas_year`` is the year its ideas were read, which stays
+    behind ``year`` for a while after Google publishes a new list."""
     name = str(org["name"])
     tagline = str(org.get("tagline") or "")
     description = str(org.get("description") or "")
@@ -619,7 +622,9 @@ def org_page(
     all_ideas = list(ideas.get("ideas") or [])
     # the first ten, the rest folded: a 38-idea list was a wall of text beside an empty column
     shown, more = all_ideas[:10], all_ideas[10:]
-    ideas_block = f"<p>{escape(ideas_line(ideas, year))}</p>" if ideas.get("count") else ""
+    ideas_block = (
+        f"<p>{escape(ideas_line(ideas, ideas_year or year))}</p>" if ideas.get("count") else ""
+    )
     if shown:
         ideas_block += f'<ol class="ideas">{"".join(idea_item(i) for i in shown)}</ol>'
     if more:
@@ -741,6 +746,10 @@ issues are still free?"</span></pre>
     return html + '<script src="../../short.js" defer></script>\n' + FOOT
 
 
+def _official_list(year: int) -> str:
+    return f"https://summerofcode.withgoogle.com/programs/{year}/organizations"
+
+
 def index_page(
     orgs: list[dict[str, Any]],
     signals: dict[str, Any],
@@ -830,7 +839,7 @@ def index_page(
       <div class="explorer-find">
       <div class="section-head page-head">
         <h1 id="orgs-title" class="pixel">which door is yours?</h1>
-        <p>Every GSoC {year} organization from the <a href="https://summerofcode.withgoogle.com/programs/{year}/organizations">official list</a>. Until Google names the {year + 1} organizations, this year's are the best guide to who returns.</p>
+        <p>Every GSoC {year} organization from the <a href="{_official_list(year)}">official list</a>. The {year + 1} list replaces it here once Google publishes it. Until then, these are the best guide to who returns.</p>
       </div>
       <form class="filters" role="search" aria-label="Filter organizations" onsubmit="return false">
         <div class="row">
@@ -1315,9 +1324,11 @@ def plan_page(
     programs: dict[int, dict[str, Any]],
     orgs: list[dict[str, Any]],
     history: dict[str, Any],
+    listed: int = 0,
 ) -> str:
     """The page for the program year people are preparing for, before and after Google
-    publishes its dates. Dates come from the same code as the ``program`` command."""
+    publishes its dates. Dates come from the same code as the ``program`` command.
+    ``listed`` is the year of the organization list this site shows."""
     official = year in programs
     program = programs.get(year) or estimate_program(year, programs) or {}
     # organization-side dates (their applications, ranking deadlines) are not a contributor's to act on
@@ -1338,7 +1349,9 @@ def plan_page(
     elif reveal.status == "upcoming":
         announced = f"Google names the {year} organizations on {_day(reveal.at)}."
     else:
-        announced = f'Google named the {year} organizations on {_day(reveal.at)}: <a href="../orgs/">see them</a>.'
+        # This site gets the new list a few days after Google publishes it.
+        names = "../orgs/" if listed >= year else _official_list(year)
+        announced = f'Google named the {year} organizations on {_day(reveal.at)}: <a href="{names}">see them</a>.'
     marks = [
         m
         for m in build_timeline(program, official=official)
@@ -1459,6 +1472,7 @@ def build(out: Path, data: Path = DATA) -> list[str]:
     year = int(official.get("year") or 0)
     generated = str(official.get("generated") or "unknown date")
     by_slug = signals.get("organizations") or {}
+    ideas_year = int(signals.get("year") or year)
     orgs = sorted(
         (
             o
@@ -1479,6 +1493,7 @@ def build(out: Path, data: Path = DATA) -> list[str]:
             history_for(str(org["name"]), history),
             year,
             similar[slug],
+            ideas_year,
         )
         (orgs_dir / slug).mkdir(exist_ok=True)
         (orgs_dir / slug / "index.html").write_text(page, encoding="utf-8")
@@ -1488,7 +1503,7 @@ def build(out: Path, data: Path = DATA) -> list[str]:
     )
     (out / PLAN_PATH).mkdir(exist_ok=True)
     (out / PLAN_PATH / "index.html").write_text(
-        plan_page(PLAN_YEAR, load_history(), orgs, history), encoding="utf-8"
+        plan_page(PLAN_YEAR, load_history(), orgs, history, listed=year), encoding="utf-8"
     )
     (out / "sitemap.xml").write_text(sitemap(slugs), encoding="utf-8")
     build_start(out, official, signals)
