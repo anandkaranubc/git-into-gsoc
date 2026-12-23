@@ -223,6 +223,7 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 .hero h1 { font-size: clamp(var(--px-2), 6.4vw, 7.5rem); line-height: 1; margin: 0 0 1.25rem; max-width: 12ch; }
 .hero .lede { font-size: clamp(1.05rem, 1.35vw, 1.2rem); line-height: 1.5; max-width: 44ch; margin-bottom: 1.625rem; color: var(--gig-paper); }
 .hero .lede .mute { color: var(--gig-mute-on-ink); }
+.hero .after a:not([class]) { color: var(--gig-paper); }
 .hero .term { border: 1.5px solid var(--gig-ink-3); box-shadow: 0 1.5rem 3.75rem -1.875rem rgba(0, 0, 0, 0.8); }
 .hero .fine { font-size: 0.9rem; color: var(--gig-mute-on-ink); margin: 1rem 0 0; max-width: 56ch; }
 .hero .fine a { color: var(--gig-paper); font-weight: 600; }
@@ -989,7 +990,8 @@ svg.mark .cursor { fill: var(--gig-open); }
    wrappers only exist for the wide layout, so here they step aside and the order is set below. */
 .stage { display: flex; flex-direction: column; }
 .stage .screen, .stage .video-body { display: contents; }
-.stage .player { order: 1; max-width: calc((var(--svh) - 6rem) * 16 / 9); }
+/* the width is said, because a centred item in a column shrinks to its content, which is all absolute */
+.stage .player { order: 1; width: 100%; max-width: calc((var(--svh) - 6rem) * 16 / 9); }
 /* on a tablet the picture leaves room for its title and the first lines under it */
 @media (min-width: 48em) { .stage .player { max-width: calc((var(--svh) - 19rem) * 16 / 9); margin-inline: auto; } .stage .player + .watch-links { justify-content: center; } }
 .stage .watch-links { order: 2; }
@@ -1092,7 +1094,8 @@ svg.mark .cursor { fill: var(--gig-open); }
 .doc .answers { list-style: none; padding: 0; margin: 0.625rem 0 0; }
 .answers:empty { display: none; }
 .answers li { max-width: none; margin: 0; border-top: 1px solid var(--gig-ink-3); }
-.answers a { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); gap: 0 0.75rem; padding: 0.5625rem 0.25rem; color: var(--gig-paper); text-decoration: none; }
+.answers .none a { color: var(--gig-paper); }
+.answers li:not(.none) a { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); gap: 0 0.75rem; padding: 0.5625rem 0.25rem; color: var(--gig-paper); text-decoration: none; }
 .answers a:hover .name, .answers a:focus-visible .name { color: var(--gig-open); text-decoration: underline; }
 .answers .at { font-family: var(--gig-font-mono); font-size: 0.9rem; color: var(--gig-open); }
 .answers .name { font-weight: 600; }
@@ -1160,14 +1163,22 @@ svg.mark .cursor { fill: var(--gig-open); }
 .find-moment .tries button { border-bottom-color: var(--gig-mute-on-ink); padding-block: 2px; }
 .find input { border-color: var(--fg-2); }
 .find-moment input { border-color: var(--gig-mute-on-ink); }
+/* forced colours drop backgrounds, which are how a chosen button differs from the rest */
+@media (forced-colors: active) {
+  [aria-pressed="true"]:not(.theme-toggle), [aria-selected="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; }
+}
 html:not(.js) .chapters .share, html:not(.js) .code .copy { display: none; }
 .chapters .share, .code .copy { min-height: 1.5rem; }
 
 /* the docked player (site/video.js): the frame leaves its box and keeps playing in a corner */
 .player.docked iframe { position: fixed; inset: auto 1rem 1rem auto; width: min(22.5rem, calc(100vw - 2rem)); height: auto; aspect-ratio: 16 / 9; z-index: 30; border-radius: var(--gig-radius-lg); box-shadow: 0 0.5rem 1.75rem rgb(0 0 0 / 0.45); }
 .player .undock { display: none; }
-.player.docked .undock { display: block; position: fixed; right: 1rem; bottom: calc(1rem + min(22.5rem, calc(100vw - 2rem)) * 9 / 16 + 0.5rem); z-index: 30; font: inherit; font-size: 0.85rem; color: var(--gig-paper); background: var(--gig-ink); border: 1.5px solid var(--gig-ink-3); border-radius: var(--gig-radius); padding: 3px 0.625rem; cursor: pointer; }
-.player.docked .undock:hover, .player.docked .undock:focus-visible { color: var(--gig-ink); background: var(--gig-open); }
+.player.docked .undock { display: flex; gap: 0.5rem; position: fixed; right: 1rem; bottom: calc(1rem + min(22.5rem, calc(100vw - 2rem)) * 9 / 16 + 0.5rem); z-index: 30; }
+/* what the docked player covers is kept clear, or it hid the focused link and the footer's last links */
+html:has(.player.docked) { scroll-padding-bottom: calc(min(22.5rem, 100vw - 2rem) * 9 / 16 + 4rem); }
+body:has(.player.docked) { padding-bottom: calc(min(22.5rem, 100vw - 2rem) * 9 / 16 + 4rem); }
+.undock button { font: inherit; font-size: 0.85rem; color: var(--gig-paper); background: var(--gig-ink); border: 1.5px solid var(--gig-ink-3); border-radius: var(--gig-radius); padding: 3px 0.625rem; cursor: pointer; }
+.undock button:hover, .undock button:focus-visible { color: var(--gig-ink); background: var(--gig-open); }
 .player.docked::after { content: "Playing in the corner"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--gig-mute-on-ink); font-size: 0.95rem; }
 .up { margin: 1.4em 0 0; padding: 0.75rem 1rem; border: 1.5px solid var(--line); border-radius: var(--gig-radius); max-width: var(--measure); }
 .up span { display: block; font-size: 0.85rem; color: var(--fg-2); }

@@ -29,7 +29,8 @@
   said.setAttribute("role", "status");
   document.body.append(said);
   function copy(text, button, done) {
-    var old = button.textContent;
+    // Kept once: a second press within the reset time took "copied" for the button's own name.
+    var old = button._name = button._name || button.textContent;
     (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(
       function () {
         button.textContent = done;
@@ -75,8 +76,14 @@
     var frame = null;
     var marks = Array.prototype.slice.call(document.querySelectorAll("[data-at]"));
 
+    // YouTube drops a command sent before its player is ready, so a chapter pressed just after
+    // Play was lost and the video ran from the start. The last one waits for the first answer.
+    var ready = false, wanted = null, pressed = null;
     function play(at) {
       if (frame) {
+        closed = false;
+        settle();
+        if (!ready) { wanted = at; return; }
         // Already playing: move the player instead of reloading it.
         send("seekTo", [at, true]);
         send("playVideo", []);
@@ -103,20 +110,39 @@
     }
     // While it plays and its place has scrolled away, the player docks in a corner, so a time
     // clicked deep in the notes seeks it there instead of jumping the reader back up the page.
-    var docked = false;
+    var docked = false, away = false, closed = false;
+    function settle() {
+      docked = away && !closed;
+      box.classList.toggle("docked", docked);
+    }
     function dock() {
       if (!window.IntersectionObserver || box.classList.contains("vertical")) return;
-      var undock = document.createElement("button");
-      undock.type = "button";
+      var undock = document.createElement("div");
       undock.className = "undock";
-      undock.textContent = "back to the player";
-      undock.addEventListener("click", function () {
+      function tool(text, act) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.textContent = text;
+        button.addEventListener("click", act);
+        undock.append(button);
+      }
+      tool("back to the player", function () {
         box.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "center" });
+      });
+      // Closed until its place is back in view, or a time in the notes is pressed.
+      tool("pause and close", function () {
+        send("pauseVideo", []);
+        wanted = null;
+        closed = true;
+        // The pressed button is about to vanish, and focus would fall back to the page's top.
+        (pressed || frame).focus({ preventScroll: true });
+        settle();
       });
       box.append(undock);
       new IntersectionObserver(function (entries) {
-        docked = !entries[0].isIntersecting;
-        box.classList.toggle("docked", docked);
+        away = !entries[0].isIntersecting;
+        if (!away) closed = false;
+        settle();
       }, { threshold: 0.25 }).observe(box);
     }
     function send(func, args) {
@@ -128,6 +154,11 @@
       if (!frame || event.source !== frame.contentWindow) return;
       var data;
       try { data = JSON.parse(event.data); } catch (e) { return; }
+      if (!ready && data && (data.event === "onReady" || data.info)) {
+        ready = true;
+        if (closed) send("pauseVideo", []);
+        else if (wanted !== null) play(wanted);
+      }
       var time = data && data.info && data.info.currentTime;
       if (typeof time !== "number") return;
       var now = Math.floor(time);
@@ -184,6 +215,7 @@
       var link = event.target.closest ? event.target.closest("a[data-seek]") : null;
       if (!link || !plain(event)) return;
       event.preventDefault();
+      pressed = link;
       play(Number(link.getAttribute("data-seek")) || 0);
       if (!docked) box.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "nearest" });
     });
@@ -193,7 +225,7 @@
     var holder = input.closest(".find");
     var details = input.closest("details");
     var found = holder.querySelector(".found");
-    var rows = Array.prototype.slice.call(details.querySelectorAll("p[data-at]"));
+    var rows = Array.prototype.slice.call(details.querySelectorAll("h3, p[data-at]"));
     holder.hidden = false;
     var wait;
     input.addEventListener("input", function () {
@@ -202,11 +234,14 @@
     });
     function filter() {
       var q = input.value.trim().toLowerCase();
-      var shown = 0;
+      var shown = 0, heading = null;
       rows.forEach(function (row) {
+        // A heading shows with the first match under it: all 14 once stayed and hid the match.
+        if (row.tagName === "H3") { heading = row; row.hidden = !!q; return; }
         var hit = !q || row.textContent.toLowerCase().indexOf(q) > -1;
         row.hidden = !hit;
         if (hit) shown++;
+        if (hit && heading) heading.hidden = false;
       });
       found.textContent = q ? shown + (shown === 1 ? " paragraph" : " paragraphs") : "";
     }

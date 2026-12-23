@@ -63,14 +63,14 @@ git-into-gsoc orgs --tech python --topics science
 
 ## Official sources
 
-- Google's GSoC 2027 announcement: https://opensource.googleblog.com/2026/12/collaborate-code-create-gsoc-2027-is-here.html
-- Official timeline: https://developers.google.com/open-source/gsoc/timeline
-- Eligibility and FAQ, including the proposal limit: https://developers.google.com/open-source/gsoc/faq
-- Program rules: https://summerofcode.withgoogle.com/rules
-- AI guidance for contributors: https://developers.google.com/open-source/gsoc/resources/ai_guidance
-- Information session announcement with joining links: https://groups.google.com/g/google-summer-of-code-announce/c/h__Bop_koG0
-- Official GSoC calendar: https://calendar.google.com/calendar/embed?src=gsummerofcode%40gmail.com
-- Contributor guide: https://google.github.io/gsocguides/student/
+- Google's GSoC 2027 announcement: <https://opensource.googleblog.com/2026/12/collaborate-code-create-gsoc-2027-is-here.html>
+- Official timeline: <https://developers.google.com/open-source/gsoc/timeline>
+- Eligibility and FAQ, including the proposal limit: <https://developers.google.com/open-source/gsoc/faq>
+- Program rules: <https://summerofcode.withgoogle.com/rules>
+- AI guidance for contributors: <https://developers.google.com/open-source/gsoc/resources/ai_guidance>
+- Information session announcement with joining links: <https://groups.google.com/g/google-summer-of-code-announce/c/h__Bop_koG0>
+- Official GSoC calendar: <https://calendar.google.com/calendar/embed?src=gsummerofcode%40gmail.com>
+- Contributor guide: <https://google.github.io/gsocguides/student/>
 
 ## Mentioned in the video
 
