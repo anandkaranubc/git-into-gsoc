@@ -110,9 +110,9 @@ jobs:
             echo "nothing to commit after download"
             exit 0
           fi
-          # One branch for every week, so a refresh nobody merged is updated, not joined by
-          # another. A dated name left two open pull requests holding the same data.
-          branch="chore/snapshot"
+          # A new name each day. One shared name would let Monday's run, which reads no ideas
+          # pages, overwrite a fuller refresh run by hand and any commit added to it.
+          branch="chore/snapshot-$(date -u +%Y-%m-%d)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"

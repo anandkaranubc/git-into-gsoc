@@ -12,7 +12,7 @@ import respx
 from conftest import ARCHIVE, OFFICIAL, archive_year_json, load_fixture, mock_catalog
 from git_into_gsoc.gsoc.client import GSoCClient, github_refs
 from git_into_gsoc.gsoc.names import normalize_name
-from git_into_gsoc.gsoc.snapshot import build_official
+from git_into_gsoc.gsoc.snapshot import build_official, load_official
 from git_into_gsoc.scoring.org_match import expand_terms
 
 
@@ -102,7 +102,8 @@ def test_past_project_search(api: respx.MockRouter) -> None:
     assert all("astropy" in (p.title + p.summary).lower() for p in projects)
 
 
-def test_archive_fallback_when_official_site_down() -> None:
+def test_archive_fallback_when_official_site_down(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("git_into_gsoc.gsoc.client.load_official", lambda: {"year": 2026})
     with respx.mock(assert_all_called=False) as router:
         router.get(url__startswith=OFFICIAL).mock(return_value=httpx.Response(503))
         router.get(f"{ARCHIVE}/organizations.json").mock(
@@ -144,6 +145,22 @@ def test_catalog_uses_embedded_history_without_fetching_the_archive() -> None:
     sympy = next(o for o in orgs if o.name == "SymPy")
     assert len(sympy.years_active) >= 10  # from the embedded snapshot
     assert not archive.called
+
+
+def test_a_newer_list_on_disk_beats_the_archives_older_one(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # With the 2027 list in the package and Google's site down, the archive's 2026 list won
+    # and the note said the 2027 organizations were not announced yet.
+    newer = {**load_official(), "year": 2027}
+    monkeypatch.setattr("git_into_gsoc.gsoc.client.load_official", lambda: newer)
+    with respx.mock(assert_all_called=False) as router:
+        router.get(url__startswith=OFFICIAL).mock(return_value=httpx.Response(503))
+        router.get(f"{ARCHIVE}/2026.json").mock(
+            return_value=httpx.Response(200, json=archive_year_json(2026))
+        )
+        catalog, _ = GSoCClient().catalog(2027)
+    assert (catalog.source, catalog.year) == ("snapshot", 2027)
 
 
 def test_snapshot_serves_catalog_when_every_source_is_down() -> None:

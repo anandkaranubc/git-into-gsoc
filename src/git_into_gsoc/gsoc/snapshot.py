@@ -196,6 +196,19 @@ def write_programs(programs: dict[int, dict[str, Any]], out: Path) -> Path:
     return path
 
 
+def _shrunken(organizations: int, year: int, archived: int) -> str | None:
+    """Why a live answer must not replace the lists on file, or None. A cut-off answer
+    exits like a good one, and its pull request looks like any other week's."""
+    on_file = load_official()
+    if year < int(on_file.get("year") or 0):
+        return f"Google answered with the {year} list, older than the one on file"
+    if organizations * 2 < len(on_file.get("organizations") or []):
+        return f"Google answered with only {organizations} organizations for {year}"
+    if archived * 2 < len(load_history()["organizations"]):
+        return f"the community archive answered with only {archived} organizations"
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     """Refresh the embedded snapshot from live sources (maintainers only)."""
     from git_into_gsoc.config import LATEST_ARCHIVED_YEAR, get_settings
@@ -211,6 +224,7 @@ def main(argv: list[str] | None = None) -> int:
     # first refresh after 18 February 2027 with the 2026 list, and its weekly pull request
     # would undo a refresh someone had run by hand for 2027.
     years = [int(args[0])] if args else [LATEST_ARCHIVED_YEAR + 1, LATEST_ARCHIVED_YEAR]
+    # An error here stops the run. Falling back would put last year's list back.
     for year in years:
         if official := client.organizations(year):
             break
@@ -237,6 +251,9 @@ def main(argv: list[str] | None = None) -> int:
     if not archive:
         # An empty answer once wrote a history of no organizations and still exited 0.
         print("The community archive answered with no organizations", file=sys.stderr)
+        return 1
+    if not args and (reason := _shrunken(len(official), year, len(archive))):
+        print(f"Kept the lists on file: {reason}", file=sys.stderr)
         return 1
     history_path, official_path = write_snapshot(
         archive=list(archive), official=official, year=year, out=_data_dir()

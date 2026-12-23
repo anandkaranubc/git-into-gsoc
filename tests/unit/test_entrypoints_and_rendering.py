@@ -114,9 +114,27 @@ def test_the_scheduled_refresh_takes_the_newest_published_list(
         respx.get(f"{OFFICIAL}/{year}/organizations/").mock(return_value=found)
     respx.get(url__startswith=f"{OFFICIAL}/").mock(return_value=httpx.Response(404))
     monkeypatch.setattr(snapshot, "_data_dir", lambda: tmp_path)
+    snapshot.load_official.cache_clear()
+    snapshot.load_history.cache_clear()
     assert snapshot.main([]) == 0
     saved = json.loads((tmp_path / snapshot.OFFICIAL_FILE).read_text(encoding="utf-8"))
     assert saved["year"] == published
+
+
+def test_a_cut_off_answer_does_not_replace_the_lists_on_file(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # One organization for 2027 was written over 183 and the run ended as a success.
+    monkeypatch.setattr(
+        snapshot, "load_official", lambda: {"year": 2027, "organizations": [{}] * 180}
+    )
+    monkeypatch.setattr(
+        snapshot, "load_history", lambda: {"organizations": {str(n): {} for n in range(500)}}
+    )
+    assert snapshot._shrunken(185, 2028, 510) is None
+    assert "only 1 organizations" in (snapshot._shrunken(1, 2028, 510) or "")
+    assert "only 3 organizations" in (snapshot._shrunken(185, 2028, 3) or "")
+    assert "older" in (snapshot._shrunken(185, 2026, 510) or "")
 
 
 def test_program_dates_gain_a_year_keep_the_others_and_do_not_churn(tmp_path: Path) -> None:

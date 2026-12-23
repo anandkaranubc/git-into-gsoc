@@ -703,6 +703,13 @@ def org_page(
     # SymPy's tagline is the first sentence of its description, word for word.
     repeats = description.lower().startswith(tagline.lower().rstrip(".")) if tagline else True
     lede_html = "" if repeats else f'<p class="lede">{escape(tagline)}</p>'
+    # Said here because most people reach this page from a search, not from orgs/, which says it.
+    this_year = (
+        f'<p class="fine">This is from the GSoC {year} list. It does not mean the organization is '
+        f'in GSoC {PLAN_YEAR}: <a href="../../{PLAN_PATH}">see when that list comes out</a>.</p>'
+        if year < PLAN_YEAR
+        else ""
+    )
     html += f"""  <section class="section org" aria-labelledby="org-title">
     <div class="wrap org-grid">
       <header class="org-head">
@@ -710,6 +717,7 @@ def org_page(
         <h1 id="org-title" class="org-name">{escape(name)}</h1>
         {lede_html}
         {description_html(name, description)}
+        {this_year}
         {org_video_card(str(org["slug"]))}
         {_tags(org.get("tech_tags") or [], "Technologies")}
         {_tags(org.get("topic_tags") or [], "Topics")}
@@ -839,7 +847,7 @@ def index_page(
       <div class="explorer-find">
       <div class="section-head page-head">
         <h1 id="orgs-title" class="pixel">which door is yours?</h1>
-        <p>Every GSoC {year} organization from the <a href="{_official_list(year)}">official list</a>. The {year + 1} list replaces it here once Google publishes it. Until then, these are the best guide to who returns.</p>
+        <p>Every GSoC {year} organization from the <a href="{_official_list(year)}">official list</a>. The {year + 1} list replaces it here once Google publishes it. Until then, this list is a good place to start: most organizations return, but none is certain to.</p>
       </div>
       <form class="filters" role="search" aria-label="Filter organizations" onsubmit="return false">
         <div class="row">
@@ -1346,7 +1354,7 @@ def plan_page(
     # Said in the tense that is true on the day the page is built (it rebuilds weekly).
     if reveal is None:
         announced = f"Google names the {year} organizations on the date above."
-    elif reveal.status == "upcoming":
+    elif reveal.status in {"upcoming", "today"}:  # "today" starts hours before the list is out
         announced = f"Google names the {year} organizations on {_day(reveal.at)}."
     else:
         # This site gets the new list a few days after Google publishes it.
