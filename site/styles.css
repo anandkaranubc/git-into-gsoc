@@ -833,9 +833,10 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 .plan-dates :is(td, th):last-child { white-space: nowrap; }
 /* the dates stay beside what to do about them; a wide screen adds the organizations as a third column */
 @media (min-width: 64em) {
-  .plan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem); grid-template-areas: "head head" "todo dates" "orgs dates"; column-gap: clamp(2rem, 4vw, 4.5rem); align-items: start; }
+  .plan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem); grid-template-areas: "head head" "todo dates" "rules dates" "orgs dates"; column-gap: clamp(2rem, 4vw, 4.5rem); align-items: start; }
   .plan-head { grid-area: head; }
   .plan-todo { grid-area: todo; }
+  .plan-rules { grid-area: rules; }
   .plan-orgs { grid-area: orgs; }
   .plan-dates { grid-area: dates; position: sticky; top: 1rem; }
   .plan-orgs ul { columns: 2; column-gap: 2.5rem; }
@@ -843,7 +844,7 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
   .plan-orgs li:first-child { margin-top: 0; }
 }
 @media (min-width: 100em) {
-  .plan { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(18rem, 26rem); grid-template-areas: "head head head" "todo orgs dates"; }
+  .plan { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(18rem, 26rem); grid-template-areas: "head head head" "todo orgs dates" "rules orgs dates"; }
   .plan-orgs ul { columns: 1; }
 }
 

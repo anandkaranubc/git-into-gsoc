@@ -18,12 +18,13 @@ import json
 import re
 import zipfile
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
 from typing import Any
 
 from git_into_gsoc import videos
+from git_into_gsoc.coach import GSOC_FAQ_URL, GSOC_LENGTH_URL, GSOC_RULES_URL
 from git_into_gsoc.gsoc.names import core_key
 from git_into_gsoc.gsoc.timeline import build_timeline, estimate_program, load_history
 from git_into_gsoc.install.distribution import REPO_URL, SITE_URL
@@ -1246,7 +1247,7 @@ def start_page(year: int, generated: str, *, download_mb: int = DOWNLOAD_MB) -> 
       </form>
       <noscript><p>This page needs JavaScript. Without it, run <code>git-into-gsoc start</code> in a terminal.</p></noscript>
       <div id="start-results" class="results" hidden></div>
-      <template id="start-watch"><p class="watch">Not sure which one to keep? Try a first issue in all three, then choose. {watch_link("start_results", "../", "start")}</p></template>
+      <template id="start-watch"><p class="watch">Not sure which one to keep? Say hello in all three and try a first issue in each, then choose. {watch_link("start_results", "../", "start")}</p></template>
     </div>
   </section>
 """
@@ -1310,6 +1311,37 @@ def _day(at: Any) -> str:
     return f"{at.day} {at:%b %Y}"
 
 
+# Many contributors apply from India, which has one time zone and no summer time, so the page
+# can say its hour without a script; everyone else's is filled in by the browser.
+INDIA = timezone(timedelta(hours=5, minutes=30))
+
+
+def _deadline_note(at: datetime) -> str:
+    """The proposal deadline to the minute. "30 Mar" in a UTC column reads as the whole day,
+    but the form closes at 18:00 UTC."""
+    india = at.astimezone(INDIA)
+    return (
+        f"<p><strong>Proposals close at {at:%H:%M} UTC on {_day(at)}.</strong> "
+        f"That is {india:%H:%M} on {_day(india)} in India"
+        f'<span data-local="{at:%Y-%m-%dT%H:%M:%SZ}" hidden>, and <b></b> where you are</span>. '
+        "Submit days before, not hours.</p>"
+    )
+
+
+LOCAL_TIME_SCRIPT = """<script>
+  (function () {
+    var spot = document.querySelector("[data-local]");
+    if (!spot) return;
+    var at = new Date(spot.getAttribute("data-local"));
+    // India's time is in the sentence already.
+    if (at.getTimezoneOffset() === -330) return;
+    spot.querySelector("b").textContent = at.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    spot.hidden = false;
+  })();
+</script>
+"""
+
+
 def plan_page(
     year: int,
     programs: dict[int, dict[str, Any]],
@@ -1344,7 +1376,15 @@ def plan_page(
         for m in build_timeline(program, official=official)
         if m.project_size is None and m.label not in org_side
     ]
-    rows = "".join(f"<tr><td>{escape(m.label)}</td><td>{_day(m.at)}</td></tr>" for m in marks)
+    # Google's milestones fall at a time of day; an estimate is only good to the day.
+    rows = "".join(
+        f"<tr><td>{escape(m.label)}</td><td>{_day(m.at)}{f', {m.at:%H:%M}' if official else ''}</td></tr>"
+        for m in marks
+    )
+    closes = next(
+        (m.at for m in marks if m.key == "proposal_deadline" and m.status != "past"), None
+    )
+    deadline = _deadline_note(closes) if official and closes else ""
     windows = sorted({m.window_days for m in marks if m.window_days})
     spread = (
         f"Each estimate is give or take {windows[0]} days"
@@ -1401,7 +1441,7 @@ def plan_page(
   <article class="doc plan">
     <header class="plan-head">
     <h1>{escape(title)}</h1>
-    <p>{escape(lede)}{escape(pattern)} {"" if official else "The source of truth is "}<a href="https://developers.google.com/open-source/gsoc/timeline">{"timeline page" if official else "Google's timeline page"}</a>.</p>
+    <p>{escape(lede)}{escape(pattern)} {"" if official else "The source of truth is "}<a href="https://developers.google.com/open-source/gsoc/timeline">{"timeline page" if official else "Google's timeline page"}</a>{f' and <a href="https://summerofcode.withgoogle.com/programs/{year}">program site</a>' if official else ""}.</p>
     </header>
     <section class="plan-dates">
     <h2>{"Dates" if official else "Estimated dates"}</h2>
@@ -1410,16 +1450,28 @@ def plan_page(
       <tbody>{rows}</tbody>
     </table>
     {f'<p class="fine">{escape(spread)}</p>' if spread else ""}
+    {deadline}
+    {_final_work_note(program) if official else ""}
     </section>
     <section class="plan-todo">
-    <h2>What to do before applications open</h2>
+    <h2>How to prepare</h2>
     <ol>
       <li>Learn how the program works: <a href="../docs/guide/01-understand-gsoc/">what GSoC is and who can join</a>. {watch_link("learn", "../", "2027")}</li>
       <li>Pick two or three organizations. <a href="../start/">Answer four questions in your browser</a> or <a href="../orgs/">browse all {len(orgs)}</a>. {short_link("gsoc-choose-organizations", "../", "2027")}</li>
+      <li>Read each organization's contributor guide and its AI policy, then <a href="../docs/guide/05-choose-an-issue/#introduce-yourself-to-the-community">say hello in its public channel</a>. Do this before you open a pull request: <a href="https://developers.google.com/open-source/gsoc/help/student-advice">Google's advice to applicants</a> says never to send one without contacting the organization first. Some organizations do not want messages months before applications open, so follow what the guide says about when.</li>
       <li>Land one small pull request on a beginner issue nobody has claimed (<a href="../docs/guide/05-choose-an-issue/">how</a>).</li>
-      <li>Read each organization's contributor guide and its AI policy, then say hello in its public channel before you propose anything.</li>
       <li>Start your proposal early. <a href="../docs/guide/07-prepare-a-proposal/">The guide has a checklist</a>.</li>
     </ol>
+    </section>
+    <section class="plan-rules">
+    <h2>Rules to know before you plan</h2>
+    <ul>
+      <li><strong>You can submit two proposals at most, and only one can be accepted.</strong> The two count across all organizations (<a href="{GSOC_RULES_URL}">program rules</a>).</li>
+      <li><strong>There are <a href="https://developers.google.com/open-source/gsoc/help/student-advice">no extensions</a>, for any reason.</strong> You upload the proposal as a PDF, and you can edit it until the deadline (<a href="https://google.github.io/gsocguides/student/writing-a-proposal.html">Google's proposal guide</a>).</li>
+      <li><strong>Check that you can take part.</strong> You must be 18 when you register, a student or a beginner to open source, and eligible to work in the country you live in. You cannot have been accepted twice before, or have been a GSoC mentor or organization admin (<a href="{GSOC_FAQ_URL}#eligibility">Google's FAQ</a>). You cannot live in a country under a US embargo, or in Russia or Belarus. You also cannot be close family of a mentor in the same organization. The <a href="{GSOC_RULES_URL}">program rules</a> have the full list.</li>
+      <li><strong>Pick a size you have the hours for.</strong> Projects take about 90, 175 or 350 hours. A 90-hour project runs 8 weeks, or 12 at most. The others run 12, or 22 at most. A longer one needs your mentor and the organization admin to agree (<a href="{GSOC_LENGTH_URL}">project length</a>).</li>
+      <li><strong>Write the proposal yourself.</strong> Google says not to use AI for it, and many mentors reject one at once if you do. For code, each organization sets its own AI policy (<a href="{GSOC_FAQ_URL}#gsoc_contributor_applicants">Google's FAQ</a>).</li>
+    </ul>
     </section>
     <section class="plan-orgs">
     <h2>Organizations to look at first</h2>
@@ -1430,7 +1482,24 @@ def plan_page(
   </div>
 <script src="../short.js" defer></script>
 """
-    return html + FOOT
+    return html + FOOT + (LOCAL_TIME_SCRIPT if deadline else "")
+
+
+def _final_work_note(program: dict[str, Any]) -> str:
+    """When a contributor's own work is due. The table's last row is the end of the whole
+    program, months later, and read alone it looks like the contributor's date."""
+    due = {
+        m["project_size"]: _parse_at(m)
+        for m in program["milestones"]
+        if m["name"] == "final_submission_deadline" and m.get("project_size")
+    }
+    if not {"small", "large"} <= set(due):
+        return ""
+    return (
+        f'<p class="fine">Your final work is due earlier than the program ends: on '
+        f"{_day(due['small'])} for a standard small project, and on {_day(due['large'])} for a "
+        f"standard medium or large one. An approved longer project ends later.</p>"
+    )
 
 
 def _parse_at(milestone: dict[str, Any]) -> Any:

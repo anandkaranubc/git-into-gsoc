@@ -73,8 +73,9 @@ _PHASES: list[tuple[str, str, str, str]] = [
         "program_end",
         "complete",
         "Program complete",
-        "Write up your work and plan your next step: keep contributing, mentor, or "
-        "apply again next year.",
+        "Write up your work and plan your next step: keep contributing, become a mentor, or "
+        "apply once more. Google accepts a contributor at most twice, and a mentor or organization admin cannot go "
+        "back to being a contributor.",
     ),
 ]
 

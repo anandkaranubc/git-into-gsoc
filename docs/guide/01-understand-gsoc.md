@@ -6,10 +6,10 @@
 
 ## What applying involves
 
-1. Check the official eligibility requirements for your application year.
+1. Check the [official eligibility requirements](https://developers.google.com/open-source/gsoc/faq#eligibility) for your application year: your age, where you live and may work, whether you count as a student or a beginner, and how often you have taken part. The [program rules](https://summerofcode.withgoogle.com/rules) have the full list, including who is excluded.
 2. Find participating organizations and read their project ideas and application instructions.
 3. Get to know a project, try its software, and discuss an idea with the community.
-4. Write a **proposal**, a plan explaining what you want to build and how you will do it.
+4. Write a **proposal**, a plan explaining what you want to build and how you will do it. You can submit two at most, and only one can be accepted.
 5. Submit through the official GSoC website before its deadline.
 
 Organizations may ask for contributions or other preparation before applying. Follow their requirements rather than aiming for a particular number of changes. A useful contribution is a way to learn whether you enjoy the project; it does not guarantee selection.
@@ -42,7 +42,7 @@ Starting before the program is announced gives you time to learn a project and g
 
 ## AI assistance
 
-Before using AI for a contribution or proposal, read [Google's AI guidance](https://developers.google.com/open-source/gsoc/resources/ai_guidance) and the organization's own policy. Ask if the policy is unclear. You are responsible for understanding and checking anything you submit. Some organizations allow no AI tools at all, even for writing a proposal, and the [GSoC FAQ](https://developers.google.com/open-source/gsoc/faq) warns that using AI to write your proposal could mean automatic rejection. Write your proposal in your own words.
+Before using AI for a contribution or proposal, read [Google's AI guidance](https://developers.google.com/open-source/gsoc/resources/ai_guidance) and the organization's own policy. Ask if the policy is unclear. You are responsible for understanding and checking anything you submit. Some organizations allow no AI tools at all, even for writing a proposal, and the [GSoC FAQ](https://developers.google.com/open-source/gsoc/faq) says not to use AI to write your proposal: many mentors reject one at once. Write your proposal in your own words.
 
 **Ready to move on:** you can describe GSoC, know where to check the rules, and have written down your interests.
 
