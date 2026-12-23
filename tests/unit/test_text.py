@@ -101,9 +101,9 @@ def test_clean_untrusted_stays_fast_on_hostile_markup() -> None:
         "<" + "a" * 20_000,
         "<p " + "a" * 65_536,
     ):
-        start = time.perf_counter()
+        start = time.process_time()
         clean_untrusted(hostile, limit=10**9)
-        assert time.perf_counter() - start < 1.0, hostile[:10]
+        assert time.process_time() - start < 1.0, hostile[:10]
 
 
 def test_strip_hidden_drops_variation_selectors_that_can_carry_hidden_bytes() -> None:

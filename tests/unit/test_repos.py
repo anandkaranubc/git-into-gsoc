@@ -169,9 +169,9 @@ def test_to_text_keeps_links() -> None:
 def test_to_text_finishes_on_a_page_of_unterminated_anchors() -> None:
     # The regex this replaced took 10 s on 1,000 of these and hours on a real-sized
     # page (health audit, 2026-11-05).
-    started = time.perf_counter()
+    started = time.process_time()
     text = to_text('<a href="' * 20_000 + "https://github.com/org/repo")
-    assert time.perf_counter() - started < 2
+    assert time.process_time() - started < 2
     assert "https://github.com/org/repo" in text
 
 
@@ -1056,9 +1056,9 @@ def test_to_text_finishes_on_one_long_unterminated_tag() -> None:
     # "<" then 100,000 letters with no ">" took 29 s: the tag name and the attributes
     # could split the same run of letters at every position (health audit, 2026-12-09).
     page = "<" + "a" * 100_000
-    started = time.perf_counter()
+    started = time.process_time()
     text = to_text(page)
-    assert time.perf_counter() - started < 2
+    assert time.process_time() - started < 2
     assert text == page  # nothing closed the tag, so it is text
 
 

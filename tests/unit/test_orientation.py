@@ -889,10 +889,10 @@ def test_policy_quotes_read_hostile_markdown_in_linear_time() -> None:
     # " *a" repeated 21,845 times took 7: every "[" or "*" was read as the start of a
     # link or of emphasis that ran to the end of the line (audit, 2026-12-09). The bound
     # is loose for a slow CI machine.
-    start = time.perf_counter()
+    start = time.process_time()
     for text in ("[" * 200_000, " *a" * 5_000, "[a](" * 5_000, "__a **b " * 2_000):
         assert policy_quotes({"CONTRIBUTING.md": text}) == []
-    assert time.perf_counter() - start < 2
+    assert time.process_time() - start < 2
     # Links and emphasis are still reduced to their words.
     text = "Please **do not** use [AI tools](https://example.org/ai) to *write* your pull request."
     assert [q["text"] for q in policy_quotes({"CONTRIBUTING.md": text})] == [
