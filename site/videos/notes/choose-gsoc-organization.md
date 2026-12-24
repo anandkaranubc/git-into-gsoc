@@ -15,6 +15,8 @@
 
 ## Key takeaways
 
+**Say hello before your first pull request.** [Google's advice to applicants](https://developers.google.com/open-source/gsoc/help/student-advice) is never to send one without first contacting the organization and reading its guide. [How to introduce yourself](https://gitintogsoc.me/docs/guide/05-choose-an-issue/#introduce-yourself-to-the-community) takes a few lines.
+
 **Don't choose an organization just because it is new to GSoC.** Some people look for organizations selected for the first time, hoping fewer contributors know about them ([0:00](#t-0)). I think this might work for a few people, but it is risky and not a long-term way into open source ([0:25](#t-25)).
 
 **The people are what make you stay.** I have contributed to stdlib for over two years. The tasks interest me, but the deciding factor is the community: office hours, talking to maintainers, and the discussions in the community channel ([1:34](#t-94)). I am clear that every organization Google selects is a good one. The goal is to find the one where you feel you belong ([3:04](#t-184)).

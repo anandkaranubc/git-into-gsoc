@@ -392,8 +392,8 @@
           },
           "expires": {
             "on": "2027-02-18",
-            "note": "Recorded before Google published the GSoC 2027 organizations on 18 February 2027. The new list is on the organizations page.",
-            "href": "orgs/"
+            "note": "Recorded before Google published the GSoC 2027 organizations on 18 February 2027. The new list is on Google's program site.",
+            "href": "https://summerofcode.withgoogle.com/programs/2027/organizations"
           }
         },
         {
@@ -1211,7 +1211,8 @@
       "title": "How to choose organizations for GSoC 2027",
       "description": "Don't commit to one GSoC organization. Try a good first issue in a few, and see how fast maintainers respond and review.",
       "summary": [
-        "Don't commit to just one organization. Before I picked mine, I tried a good first issue in several. How fast do maintainers respond? How long do reviews take? Is the organization active, or too overwhelmed to give feedback?"
+        "Don't commit to just one organization. Before I picked mine, I tried a good first issue in several. How fast do maintainers respond? How long do reviews take? Is the organization active, or too overwhelmed to give feedback?",
+        "Introduce yourself in each community before you open a pull request there: Google's advice to applicants is never to send one without contacting the organization first."
       ],
       "label": "Try a few orgs first",
       "question": "Should I contribute to only one GSoC organization?",
@@ -1456,8 +1457,8 @@
       },
       "expires": {
         "on": "2027-02-18",
-        "note": "Recorded before Google published the GSoC 2027 organizations on 18 February 2027. The new list is on the organizations page.",
-        "href": "orgs/"
+        "note": "Recorded before Google published the GSoC 2027 organizations on 18 February 2027. The new list is on Google's program site.",
+        "href": "https://summerofcode.withgoogle.com/programs/2027/organizations"
       }
     },
     {
@@ -1512,9 +1513,10 @@
       "id": "JdxOaY1e6Qw",
       "kind": "short",
       "title": "Don't pick your GSoC 2027 org before trying this",
-      "description": "With three organizations shortlisted, spend a week or two contributing to all of them: open PRs, join the community, watch the response. Then pick one.",
+      "description": "With three organizations shortlisted, spend a week or two contributing to all of them: join the community, open PRs, watch the response. Then pick one.",
       "summary": [
-        "Once you have your top three organizations, go all in. Spend a week or two contributing to all three: create pull requests (PRs), get involved in the community, and see how much response you get. I call this the vibe-matching phase. You'll get a good sense of which organization matches you. Once you've picked it, I'd stop looking at others, because the groundwork is done."
+        "Once you have your top three organizations, go all in. Spend a week or two contributing to all three: create pull requests (PRs), get involved in the community, and see how much response you get. I call this the vibe-matching phase. You'll get a good sense of which organization matches you. Once you've picked it, I'd stop looking at others, because the groundwork is done.",
+        "Introduce yourself in each community before you open a pull request there: Google's advice to applicants is never to send one without contacting the organization first."
       ],
       "label": "Try your top three for a week",
       "question": "How do I choose between my top three organizations?",
@@ -1661,9 +1663,10 @@
       "id": "mti8C60mm2w",
       "kind": "short",
       "title": "Best GSoC 2027 advice",
-      "description": "Pick one subfield in your organization that you enjoy and become its expert. You secure your spot, review others' work, and help newcomers get started.",
+      "description": "Pick one subfield in your organization that you enjoy and become its expert. You stand out, can review others' work, and can help newcomers get started.",
       "summary": [
-        "The most important thing is to become the subject-matter expert in your area. Your organization may work on many subfields, so pick one you enjoy and become its expert for your organization. That secures your spot, makes you one of the best people to review others' work, and lets you help newcomers get started in open source. That is how you become a very strong candidate for Google Summer of Code."
+        "The most important thing is to become the subject-matter expert in your area. Your organization may work on many subfields, so pick one you enjoy and become its expert for your organization. That secures your spot, makes you one of the best people to review others' work, and lets you help newcomers get started in open source. That is how you become a very strong candidate for Google Summer of Code.",
+        "No contribution guarantees a place: organizations rank proposals, and Google decides how many each one can accept."
       ],
       "label": "Own one subfield",
       "question": "How do I become a strong GSoC candidate in my organization?",
@@ -1859,7 +1862,7 @@
       "description": "The 2027 list isn't out. Start with organizations selected in 2026, or every year since 2024, and ask maintainers if they plan to apply for 2027.",
       "summary": [
         "The 2027 organization list isn't out yet, so don't wait for it. Start with organizations selected in 2026, or, to improve your odds, ones selected consistently for the last three years. No organization selected this year is guaranteed to be selected again, so ask the maintainers whether they plan to take part in GSoC 2027.",
-        "Of the 183 organizations on the 2026 list, 145 were also on the 2025 list."
+        "More than 140 of the 183 organizations on the 2026 list were also on the 2025 list."
       ],
       "label": "Don't wait for the org list",
       "question": "Should I wait for the GSoC 2027 organization list?",
@@ -1878,8 +1881,8 @@
       "same_as": "look-at-returning-organizations",
       "expires": {
         "on": "2027-02-18",
-        "note": "Recorded before Google published the GSoC 2027 organizations on 18 February 2027. The new list is on the organizations page.",
-        "href": "orgs/"
+        "note": "Recorded before Google published the GSoC 2027 organizations on 18 February 2027. The new list is on Google's program site.",
+        "href": "https://summerofcode.withgoogle.com/programs/2027/organizations"
       }
     },
     {
@@ -1965,7 +1968,7 @@
       "title": "GSoC 2027 Timeline: All the Important Dates You Need to Know",
       "description": "Google's GSoC 2027 dates: organizations announced Feb 18, idea talks to Mar 14, applications Mar 15 to 30, accepted projects announced Apr 29.",
       "summary": [
-        "Google has published the official GSoC 2027 timeline. Accepted organizations are announced on February 18. From February 18 to March 14, you can discuss project ideas with the organizations. Contributor applications run from March 15 to March 30. Accepted contributor projects are announced on April 29. These are Google's dates, so check the official timeline for exact times."
+        "Google has published the official GSoC 2027 timeline. Accepted organizations are announced on February 18. From February 18 to March 14, you can discuss project ideas with the organizations. Contributor applications run from March 15 to March 30. Accepted contributor projects are announced on April 29. Applications close at 18:00 UTC on March 30, which is 23:30 that night in India."
       ],
       "label": "GSoC 2027 key dates",
       "question": "What are the GSoC 2027 dates?",
@@ -2022,7 +2025,8 @@
       "title": "Is AI Banned in GSoC 2027?",
       "description": "Google now requires every organization applying to GSoC 2027 to define its own AI usage policy, so what is allowed depends on the organization.",
       "summary": [
-        "The biggest changes for GSoC 2027 are about AI. Google is asking organizations to think about AI contributions and to find people who have technical skills and also care about the open source community. So Google now requires every organization applying to GSoC to clearly define its AI usage policy: what is acceptable for any contributor who comes to it. What you may do depends on that organization's policy."
+        "The biggest changes for GSoC 2027 are about AI. Google is asking organizations to think about AI contributions and to find people who have technical skills and also care about the open source community. So Google now requires every organization applying to GSoC to clearly define its AI usage policy: what is acceptable for any contributor who comes to it. What you may do depends on that organization's policy.",
+        "Your proposal is a separate question. Google's FAQ says not to use AI to write it, and that many mentors reject such a proposal at once."
       ],
       "label": "Is AI banned in GSoC 2027?",
       "question": "Is AI allowed in GSoC 2027?",

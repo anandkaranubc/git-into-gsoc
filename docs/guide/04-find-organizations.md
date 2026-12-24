@@ -23,7 +23,7 @@ git-into-gsoc orgs --query "symbolic math" -n 5
 git-into-gsoc org "SymPy"
 ```
 
-`org` shows one organization's links (ideas page, contributor guide, code, website, chat), technologies, projects per year, and recent accepted project titles. Those titles are there to help you understand the scope organizations fund; never copy a past proposal. SymPy is only an example. In October 2026 its maintainers wrote that, after a flood of low-quality AI pull requests, it will likely not take part in GSoC 2027 ([SymPy issue 30671](https://github.com/sympy/sympy/issues/30671)); the official 2027 list is the final word.
+`org` shows one organization's links (ideas page, contributor guide, code, website, chat), technologies, projects per year, and recent accepted project titles. Those titles are there to help you understand the scope organizations fund; never copy a past proposal. SymPy is only an example. In October 2026 a contributor there reported that, after a flood of low-quality AI pull requests, SymPy will likely not take part in GSoC 2027 ([SymPy issue 30671](https://github.com/sympy/sympy/issues/30671)); the official 2027 list is the final word.
 
 ## Read the ideas page as a list
 
@@ -52,7 +52,7 @@ For each interesting result:
 3. Find the community's preferred discussion channel and read recent conversations.
 4. Keep a brief note about why it fits you and what remains unclear.
 
-Start with two or three organizations. It is fine to keep only one if you already have a clear fit. [Lesson 3 of From GSoC Rejection to Mentor](https://gitintogsoc.me/videos/gsoc-rejection-to-mentor/) (6:05) explains why testing a few organizations with a small pull request beats committing to one early.
+Start with two or three organizations. It is fine to keep only one if you already have a clear fit. [Lesson 3 of From GSoC Rejection to Mentor](https://gitintogsoc.me/videos/gsoc-rejection-to-mentor/) (6:05) explains why testing a few organizations with a small pull request beats committing to one early. [Introduce yourself](05-choose-an-issue.md#introduce-yourself-to-the-community) in each one before you open it.
 
 ```bash
 git-into-gsoc org "SymPy" --shortlist           # same details, and adds it to your shortlist

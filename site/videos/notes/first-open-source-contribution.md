@@ -26,6 +26,8 @@
 
 ## Key takeaways
 
+**Say hello before your first pull request.** [Google's advice to applicants](https://developers.google.com/open-source/gsoc/help/student-advice) is never to send one without first contacting the organization and reading its guide. [How to introduce yourself](https://gitintogsoc.me/docs/guide/05-choose-an-issue/#introduce-yourself-to-the-community) takes a few lines.
+
 **Shortlist a few organizations instead of trying them all.** GSoC 2026 had about 180 organizations, which is too many to try. Pick your top three, contribute to each, and one will become your main organization for GSoC 2027 ([3:14](#t-194)).
 
 **Read the AI policy before you write any code.** At recording, MDAnalysis asked contributors to declare any AI use and did not allow fully AI-generated code ([15:47](#t-947)). The video description notes that the policy was updated after recording, so always read the current version.

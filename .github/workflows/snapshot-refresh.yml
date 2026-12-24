@@ -110,6 +110,8 @@ jobs:
             echo "nothing to commit after download"
             exit 0
           fi
+          # A new name each day. One shared name would let Monday's run, which reads no ideas
+          # pages, overwrite a fuller refresh run by hand and any commit added to it.
           branch="chore/snapshot-$(date -u +%Y-%m-%d)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -124,4 +126,4 @@ jobs:
           fi
           gh pr create --base main --head "$branch" \
             --title "chore(data): refresh the organization snapshot and evidence" \
-            --body "Weekly refresh of the embedded organization list and history from the official site and the community archive, the official program dates, and (on the first Monday of each month) the ideas-page and repository evidence used to rank matches. Close and reopen this pull request to run CI (bot-created pull requests do not trigger workflows); CI also runs the ranking benchmark (tests/unit/test_match_benchmark.py), so a red benchmark means the new data made recommendations worse. Then squash-merge."
+            --body "Weekly refresh of the embedded organization list and history from the official site and the community archive, the official program dates, and (on the first Monday of each month) the ideas-page and repository evidence used to rank matches. Press Approve workflows to run to start CI (GitHub holds the checks of a pull request a workflow opened until someone with write access approves them); CI also runs the ranking benchmark (tests/unit/test_match_benchmark.py), so a red benchmark means the new data made recommendations worse. Then squash-merge."

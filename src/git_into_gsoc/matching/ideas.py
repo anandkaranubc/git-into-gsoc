@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from git_into_gsoc.coach import LONGEST_CODING_WEEKS, PROJECT_HOURS
+from git_into_gsoc.coach import PROJECT_HOURS, longest_weeks
 from git_into_gsoc.matching.concepts import (
     DOMAIN,
     GENERIC_PARENTS,
@@ -251,7 +251,7 @@ def fit_idea(
         hours = hours or PROJECT_HOURS.get(size)
         notes.append(f"{size} ({hours} hours)" if hours else size)
         if person.hours_per_week and hours:
-            if hours > person.hours_per_week * LONGEST_CODING_WEEKS:
+            if hours > person.hours_per_week * longest_weeks(hours):
                 score -= 0.3
                 too_big = True
                 notes.append(f"too big for {person.hours_per_week} hours a week")

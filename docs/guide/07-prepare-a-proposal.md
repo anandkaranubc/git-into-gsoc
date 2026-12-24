@@ -19,7 +19,7 @@ git-into-gsoc contributions --org "SymPy"
 
 It needs your GitHub username: if you did not save it in step 1, run `git-into-gsoc profile --github YOUR_USERNAME` first, or add `--github YOUR_USERNAME` to this command. It lists your pull requests, issues, and reviews in the organization's repositories with their state, ready to paste into the "about you" and "prior contributions" sections. The proposal check below verifies those links again.
 
-Check the organization's requested project size against your availability. Projects are about 90 hours (small), 175 hours (medium), or 350 hours (large), and the coding period runs 8 to 22 weeks ([GSoC FAQ](https://developers.google.com/open-source/gsoc/faq)). If you saved your hours with `profile --hours`, `next` tells you which sizes fit.
+Check the organization's requested project size against your availability. Projects are about 90 hours (small), 175 hours (medium), or 350 hours (large), and [each size has its own longest coding period](../recommendations.md#experience-and-hours). If you saved your hours with `profile --hours`, `next` tells you which sizes fit.
 
 To see how big accepted projects have been and what the organization values:
 
@@ -61,9 +61,11 @@ The check never rewrites anything. Fix the failures, then the warnings, in your 
 2. Ask focused questions about your approach and schedule.
 3. Revise based on feedback and check every required section.
 4. Follow the organization's AI policy, including any disclosure requirements.
-5. Submit through the [official GSoC site](https://summerofcode.withgoogle.com) and check that the submission is recorded before the official deadline.
+5. Export your proposal as a PDF, upload it to the [official GSoC site](https://summerofcode.withgoogle.com), and check that the submission is recorded. Do this days before the deadline: Google gives no extensions.
 
-Sending a document to a mentor is not the formal submission. Verify the deadline and time zone on the [official timeline](https://developers.google.com/open-source/gsoc/timeline); the tool's estimates are not deadlines.
+You can submit [two proposals at most](https://summerofcode.withgoogle.com/rules), counted across all organizations, and only one can be accepted.
+
+Sending a document to a mentor is not the formal submission. The deadline is one moment worldwide, given in UTC, so check what time that is where you live: `git-into-gsoc program` shows it on your clock. Confirm it on the [official timeline](https://developers.google.com/open-source/gsoc/timeline); the tool's estimates are not deadlines.
 
 Read [Google's proposal guidance](https://google.github.io/gsocguides/student/writing-a-proposal.html). Specific evidence and a realistic plan matter more than elaborate wording.
 
