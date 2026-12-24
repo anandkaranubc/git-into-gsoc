@@ -16,11 +16,12 @@ from __future__ import annotations
 import math
 import re
 import statistics
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Any
 
-from git_into_gsoc.coach import LONGEST_CODING_WEEKS, PROJECT_HOURS
+from git_into_gsoc.coach import PROJECT_HOURS, longest_weeks, standard_weeks
 from git_into_gsoc.matching.concepts import (
     CONCEPTS,
     GENERIC_PARENTS,
@@ -82,7 +83,6 @@ MIN_LABELLED = 3
 SPECIFIC_POWER = 1.0
 FIT_STRONG, FIT_GOOD, FIT_MIN = 0.7, 0.45, 0.12
 DIVERSITY = 0.08
-STANDARD_WEEKS = 12
 # From this many matching organizations, a word is broad enough to suggest narrower ones.
 SHARPEN_AT = 25
 # "music notation" reads as music: an organization whose own text never names
@@ -319,19 +319,23 @@ def _time_fit(hours: int | None, sizes: dict[str, int]) -> tuple[bool | None, st
     sized = sum(sizes.values())
     if not hours or sized < 3:
         return None, None
-    fits = [s for s in sizes if PROJECT_HOURS.get(s, 10**6) <= hours * LONGEST_CODING_WEEKS]
+
+    def within(size: str, limit: Callable[[int], int]) -> bool:
+        total = PROJECT_HOURS.get(size, 10**6)
+        return total <= hours * limit(total)
+
+    fits = [s for s in sizes if within(s, longest_weeks)]
     if not fits:
         biggest = min((PROJECT_HOURS[s] for s in sizes if s in PROJECT_HOURS), default=350)
         return False, (
             f"Its ideas that state a size are all {'/'.join(sorted(sizes))}; at {hours} hours a "
-            f"week the smallest ({biggest} hours) takes more than {LONGEST_CODING_WEEKS} weeks"
+            f"week the smallest ({biggest} hours) takes more than {longest_weeks(biggest)} weeks, the longest allowed"
         )
-    comfortable = [s for s in sizes if PROJECT_HOURS.get(s, 10**6) <= hours * STANDARD_WEEKS]
-    if comfortable:
+    if any(within(s, standard_weeks) for s in sizes):
         return True, None
     return True, (
         f"At {hours} hours a week its {'/'.join(sorted(fits))} ideas need a longer coding "
-        "period than the standard 12 weeks; ask the mentors early"
+        "period than the standard one (8 weeks for small, 12 for the rest); ask the mentors early"
     )
 
 

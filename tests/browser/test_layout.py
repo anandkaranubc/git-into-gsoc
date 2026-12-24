@@ -7,6 +7,7 @@ Each test names the page and the size that made the rule necessary.
 
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 import sys
@@ -179,6 +180,18 @@ def test_a_player_is_never_taller_than_the_window(browser: Any, site: Path, page
         assert heights, f"{page_path} has no player"
         tallest = max(heights)
         assert tallest <= height, f"{page_path} at {width}x{height}: player is {tallest:.0f} px"
+        page.context.close()
+
+
+def test_a_long_video_player_can_be_seen_at_every_size(browser: Any, site: Path) -> None:
+    # From 768 px up, and narrower than 1024 or shorter than 600, the player was 0 x 0 on
+    # every long video: a tablet held upright showed no picture and no play button. The
+    # "never taller" test above passed, because nothing is shorter than nothing (2026-12-23).
+    page_path = "videos/first-open-source-contribution/index.html"
+    for width, height in (*SIZES, (820, 1180), (1023, 900), (1280, 577), (1366, 599), (1920, 560)):
+        page = _open(browser, site, page_path, width, height)
+        seen = page.evaluate("document.querySelector('.player').getBoundingClientRect().width")
+        assert seen >= 200, f"{width}x{height}: player is {seen:.0f} px wide"
         page.context.close()
 
 
@@ -436,4 +449,148 @@ def test_the_film_shows_its_poster_until_play(browser: Any, site: Path) -> None:
     )
     # more than nothing: film.js has shown the button; a small part: the poster is in view
     assert 0 < covered < 0.2, covered
+    page.context.close()
+
+
+LONG_VIDEO = "videos/gsoc-2027-changes/index.html"
+# Stands in for YouTube: says it is ready when told to, and notes what it was asked to do.
+STAND_IN = """<script>
+  window.got = [];
+  addEventListener("message", e => { const m = JSON.parse(e.data); if (m.func) got.push([m.func, m.args]); });
+  window.answer = () => parent.postMessage(JSON.stringify({event: "onReady"}), "*");
+</script>"""
+
+
+def _playing(browser: Any, site: Path, width: int, height: int) -> tuple[Any, Any]:
+    """A long video's page after Play, with the stand-in player's frame."""
+    # Smooth scrolling would still be on its way when a position is read.
+    page = _open(browser, site, LONG_VIDEO, width, height, reduced_motion="reduce")
+    page.context.route(
+        "https://www.youtube-nocookie.com/**",
+        lambda route: route.fulfill(content_type="text/html", body=STAND_IN),
+    )
+    with page.expect_event("framenavigated", lambda f: "youtube-nocookie" in f.url) as loaded:
+        page.locator(".player a").first.click()
+    frame = loaded.value
+    frame.wait_for_function("'answer' in window")
+    return page, frame
+
+
+def test_a_chapter_pressed_while_the_player_loads_is_not_lost(browser: Any, site: Path) -> None:
+    # YouTube drops commands until it is ready: pressing Play and then 1:43 within a second and
+    # a half played from 0:00 (2026-12-23).
+    page, frame = _playing(browser, site, 1366, 768)
+    page.locator(".chapters a[data-seek]").nth(1).click()
+    page.locator(".chapters a[data-seek]").nth(2).click()
+    assert frame.evaluate("got") == []
+    wanted = int(page.locator(".chapters a[data-seek]").nth(2).get_attribute("data-seek"))
+    frame.evaluate("answer()")
+    frame.wait_for_function("got.length === 2")
+    assert frame.evaluate("got") == [["seekTo", [wanted, True]], ["playVideo", []]]
+    page.context.close()
+
+
+def test_a_player_closed_while_it_loads_stays_closed(browser: Any, site: Path) -> None:
+    # The pause was sent too early and dropped, and a waiting chapter opened it again.
+    page, frame = _playing(browser, site, 1366, 768)
+    chapter = page.locator(".chapters a[data-seek]").nth(2)
+    chapter.click()
+    page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+    page.wait_for_selector(".player.docked")
+    page.get_by_role("button", name="pause and close").click()
+    assert chapter.evaluate("link => link === document.activeElement")
+    frame.evaluate("got.length = 0; answer()")
+    frame.wait_for_function("got.length > 0")
+    assert frame.evaluate("got") == [["pauseVideo", []]]
+    assert not page.locator(".player.docked").count()
+    page.context.close()
+
+
+@pytest.mark.parametrize(("width", "height"), [(390, 844), (820, 1180), (1366, 768)])
+def test_the_docked_player_covers_no_focused_link_and_can_be_closed(
+    browser: Any, site: Path, width: int, height: int
+) -> None:
+    # On a phone the docked player covered 28 of 72 focused links and the last six links of the
+    # footer, and nothing closed it (WCAG 2.4.11).
+    page, frame = _playing(browser, site, width, height)
+    frame.evaluate("answer()")
+    page.locator(".notes a").first.focus()
+    page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+    page.wait_for_selector(".player.docked")
+    page.locator(".notes a").first.focus()
+    hidden = """() => {
+      const link = document.activeElement, box = link.getBoundingClientRect();
+      if (!box.width || link.closest(".player")) return "";
+      const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      return top && top.closest(".player") ? link.textContent.trim() : "";
+    }"""
+    covered = []
+    for _ in range(60):
+        page.keyboard.press("Tab")
+        if name := page.evaluate(hidden):
+            covered.append(name)
+    assert covered == [], f"{width}x{height}: under the player: {covered}"
+    # The room under the footer comes with docking, so the end is further down once it has.
+    page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+    page.wait_for_selector(".player.docked")
+    page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+    last = page.locator("footer a").last.bounding_box()
+    assert last["y"] + last["height"] <= page.locator(".undock").bounding_box()["y"]
+    page.get_by_role("button", name="pause and close").click()
+    assert not page.locator(".player.docked").count()
+    assert ["pauseVideo", []] in frame.evaluate("got")
+    # A time in the notes opens it again. Pressed without scrolling to it, which on a wide
+    # page could bring the player's own place back into view.
+    page.locator(".notes a[data-seek]").last.evaluate("link => link.click()")
+    page.wait_for_selector(".player.docked")
+    page.context.close()
+
+
+def test_a_transcript_search_shows_only_the_headings_of_its_matches(
+    browser: Any, site: Path
+) -> None:
+    # One paragraph matched and all 14 headings stayed, so the match was off the screen.
+    page = _open(browser, site, LONG_VIDEO, 1366, 768)
+    page.locator("details.transcript summary").click()
+    headings = page.locator("details.transcript h3:visible")
+    every = headings.count()
+    page.locator("[data-find]").fill("mentor")
+    page.wait_for_function("document.querySelector('.found').textContent")
+    found = page.locator("details.transcript p[data-at]:visible").count()
+    assert 0 < headings.count() <= found < every
+    page.locator("[data-find]").fill("")
+    page.wait_for_function("!document.querySelector('.found').textContent")
+    assert headings.count() == every
+    page.context.close()
+
+
+def test_a_chosen_button_differs_from_the_rest_in_forced_colours(browser: Any, site: Path) -> None:
+    # High contrast mode drops backgrounds, which was the whole difference.
+    page = _open(browser, site, "orgs/index.html", 1280, 900, forced_colors="active")
+    chips = page.locator("[data-tech-chip]")
+    chips.first.click()
+    look = "e => getComputedStyle(e).backgroundColor + getComputedStyle(e).color"
+    assert chips.first.evaluate(look) != chips.nth(1).evaluate(look)
+    page.context.close()
+
+
+def test_searching_for_a_one_letter_language_finds_it(browser: Any, site: Path) -> None:
+    # "c" and "r" matched the letter in every organization's text, so all of them stayed.
+    page = _open(browser, site, "orgs/index.html", 1280, 900)
+    page.locator("#org-search").fill("R")
+    cards = page.locator(".org-card:visible")
+    tags = cards.evaluate_all("els => els.map(e => e.dataset.search)")
+    assert 0 < len(tags) < 60 and all(re.search(r"(?<![a-z])r(?![a-z])", t) for t in tags)
+    page.context.close()
+
+
+def test_copying_twice_quickly_keeps_the_buttons_name(browser: Any, site: Path) -> None:
+    page = _open(browser, site, "videos/first-open-source-contribution/index.html", 1366, 768)
+    page.evaluate("navigator.clipboard.writeText = () => Promise.resolve()")
+    button = page.locator("[data-copy-code]").first
+    button.click()
+    page.wait_for_function("document.querySelector('[data-copy-code]').textContent === 'copied'")
+    button.click()
+    page.wait_for_timeout(1800)
+    assert button.text_content() == "copy"
     page.context.close()

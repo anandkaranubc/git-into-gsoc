@@ -49,7 +49,7 @@ git-into-gsoc program --year 2027
 git-into-gsoc start
 
 # Check a proposal draft against the checklist before you share it
-git-into-gsoc proposal-check proposal.md
+git-into-gsoc proposal proposal.md
 ```
 
 ## Official sources

@@ -16,8 +16,10 @@ from urllib.parse import quote, urlparse
 
 from git_into_gsoc.coach import (
     GSOC_FAQ_URL,
-    LONGEST_CODING_WEEKS,
+    GSOC_LENGTH_URL,
+    GSOC_RULES_URL,
     hours_note,
+    longest_weeks,
     plan_actions,
     time_budget,
     upcoming_deadlines,
@@ -368,19 +370,18 @@ def _mark_ideas_too_big(ideas: list[dict[str, Any]], hours_per_week: Any) -> str
         return None
     if hours <= 0:
         return None
-    capacity = hours * LONGEST_CODING_WEEKS
     too_big = 0
     for idea in ideas:
-        idea["too_big_for_your_hours"] = bool(idea.get("hours") and idea["hours"] > capacity)
+        needs = idea.get("hours")
+        idea["too_big_for_your_hours"] = bool(needs and needs > hours * longest_weeks(needs))
         too_big += idea["too_big_for_your_hours"]
     if not too_big:
         return None
     ideas.sort(key=lambda idea: idea["too_big_for_your_hours"])  # stable: fit order kept
     return (
-        f"At {hours} hours a week you have about {capacity} hours in the longest coding "
-        f"period ({LONGEST_CODING_WEEKS} weeks, only if your mentor agrees). {too_big} idea(s) "
-        "here need more than that and are listed last. Ask a mentor whether a smaller version "
-        f"would work. Source: {GSOC_FAQ_URL}"
+        f"At {hours} hours a week, {too_big} idea(s) here need longer than Google allows (12 "
+        "weeks for a small project, 22 for a medium or large one, with approval) and are listed "
+        f"last. Ask a mentor whether a smaller version would work. Source: {GSOC_LENGTH_URL}"
     )
 
 
@@ -2355,7 +2356,7 @@ class GSoCToolkit:
         notes = self._coverage(person)
         if level == "experienced":
             notes.append(
-                'GSoC is for students and beginners to open source. The FAQ says: "GSoC is '
+                'GSoC is for students or beginners to open source. The FAQ says: "GSoC is '
                 'not for experienced open source developers" and "Regular contributors to an '
                 f'open source project are not beginners." Source: {GSOC_FAQ_URL}'
             )
@@ -2372,8 +2373,11 @@ class GSoCToolkit:
                 f"way to start in a community, but a proposal needs code. Source: {GSOC_FAQ_URL}"
             )
         notes.append(
-            "To take part you must be 18 or older when you register, and a student or a "
-            f"beginner to open source. Source: {GSOC_FAQ_URL}"
+            "To take part you must be 18 or older when you register, a student or a beginner "
+            "to open source, and eligible to work in the country you live in. You cannot take part "
+            "if you have been accepted twice, have been a GSoC mentor or organization admin, or "
+            "live in a country under a US embargo, or in Russia or Belarus. The program rules "
+            f"list the rest: {GSOC_RULES_URL}. Source: {GSOC_FAQ_URL}"
         )
         return notes
 

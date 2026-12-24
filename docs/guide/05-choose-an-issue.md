@@ -67,7 +67,7 @@ git-into-gsoc progress complete_phase --phase orient
 
 ## Introduce yourself to the community
 
-Before you claim an issue, say hello in the organization's public channel: the chat or mailing list that `org` lists. A short introduction that mentions something concrete you read or ran with `orient` makes your later comment on an issue land better, and the [official contributor guide](https://google.github.io/gsocguides/student/) asks for public contact first.
+Before you claim an issue, say hello in the organization's public channel: the chat or mailing list that `org` lists. A short introduction that mentions something concrete you read or ran with `orient` makes your later comment on an issue land better, and [Google's advice to applicants](https://developers.google.com/open-source/gsoc/help/student-advice) is never to open a pull request without contacting the organization first. Some organizations do not want messages months before applications open, and their guide says when to start. Do not write to mentors on private channels such as LinkedIn ([GSoC FAQ](https://developers.google.com/open-source/gsoc/faq)).
 
 ```bash
 git-into-gsoc draft intro --org "SymPy"
