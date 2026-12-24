@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import sys
 import zipfile
 from pathlib import Path
@@ -13,6 +14,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
+from scripts import build_site  # noqa: E402
 from scripts.build_site import (  # noqa: E402
     ANALYTICS,
     KEEP_ANSWER_LOCAL,
@@ -462,3 +464,53 @@ def test_the_privacy_page_names_every_other_site_the_pages_load_from(tmp_path: P
         assert host in website, host
     # the one request that can carry an answer: the home page's form, submitted early
     assert "GitHub, which hosts the site, receives it in that one request" in website
+
+
+def test_an_organization_page_from_an_older_list_says_so() -> None:
+    # Someone who came from a search saw "GSoC 2026" and nothing about 2027 being undecided.
+    org = {"name": "Example", "slug": "example", "description": "Tools."}
+    plan = build_site.PLAN_YEAR
+    before = build_site.org_page(org, {}, {}, plan - 1)
+    assert f"does not mean the organization is in GSoC {plan}" in before
+    assert "does not mean" not in build_site.org_page(org, {}, {}, plan)
+
+
+def test_plan_page_links_the_new_list_only_once_the_site_has_it() -> None:
+    # Built on 19 February 2027 it said "Google named the 2027 organizations: see them"
+    # over a link to the 2026 list.
+    program = {
+        "milestones": [
+            {
+                "name": "org_announce_public",
+                "label": "Accepted Orgs Announced",
+                "datetime": "2020-02-18T18:00:00Z",
+            }
+        ]
+    }
+    behind = plan_page(2020, {2020: program}, [], {}, listed=2019)
+    assert "programs/2020/organizations" in behind
+    assert '<a href="../orgs/">see them</a>' not in behind
+    current = plan_page(2020, {2020: program}, [], {}, listed=2020)
+    assert '<a href="../orgs/">see them</a>' in current
+
+
+def test_an_organization_page_dates_its_ideas_by_when_they_were_read(tmp_path: Path) -> None:
+    # A new list arrives weekly but ideas are read monthly, so for a while the pages would
+    # have called 2026 ideas "its 2027 ideas page".
+    data = tmp_path / "data"
+    shutil.copytree(ROOT / "src/git_into_gsoc/data", data)
+    path = data / "official_orgs.json"
+    official = json.loads(path.read_text(encoding="utf-8"))
+    path.write_text(json.dumps(official | {"year": official["year"] + 1}), encoding="utf-8")
+    build(tmp_path, data)
+    signals = json.loads((data / "org_signals.json").read_text(encoding="utf-8"))
+    read = signals["year"]
+    # Any organization on the list with ideas: a named one may sit a year out.
+    slug = next(
+        o["slug"]
+        for o in official["organizations"]
+        if ((signals["organizations"].get(o["slug"]) or {}).get("ideas") or {}).get("count")
+    )
+    page = (tmp_path / "orgs" / slug / "index.html").read_text(encoding="utf-8")
+    assert f"GSoC {official['year'] + 1}" in page
+    assert f"on its {read} ideas page" in page

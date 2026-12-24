@@ -32,8 +32,8 @@ runner = CliRunner()
         ("someone already opened a PR for my issue", "first-open-source-contribution/?t=1568"),
         ("how do mentors rank proposals", "how-gsoc-selection-works/?t=727"),
         ("how can I tell if an organization is still active", "is-the-repository-still-active/"),
-        ("can I use ChatGPT for my contribution", "first-open-source-contribution/?t=2086"),
-        ("how many pull requests do I need", "how-gsoc-selection-works/?t=962"),
+        ("can I use ChatGPT for my contribution", "using-ai-for-open-source-contributions/"),
+        ("how many pull requests do I need", "what-gsoc-mentors-look-for/?t=161"),
     ],
 )
 def test_a_question_finds_the_moment_that_answers_it(question: str, page: str) -> None:

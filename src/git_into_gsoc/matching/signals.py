@@ -422,11 +422,13 @@ def write_signals(payload: dict[str, Any], out: Path) -> Path:
 
 def main(argv: list[str] | None = None) -> int:
     """Refresh ``data/org_signals.json`` from live sources (maintainers only)."""
-    from git_into_gsoc.config import LATEST_ARCHIVED_YEAR, get_settings
+    from git_into_gsoc.config import get_settings
+    from git_into_gsoc.gsoc.snapshot import load_official
     from git_into_gsoc.service import GSoCToolkit
 
     args = list(sys.argv[1:] if argv is None else argv)
-    year = int(args[0]) if args else LATEST_ARCHIVED_YEAR
+    # Evidence belongs to the embedded list, which the workflow has just refreshed.
+    year = int(args[0]) if args else int(load_official()["year"])
     # One search per organization for its posts about the coming year: stay a little
     # under GitHub's 30 searches a minute, so the whole list gets checked.
     os.environ.setdefault("GIG_SEARCH_MIN_INTERVAL_SECONDS", "2.5")

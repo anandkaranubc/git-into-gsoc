@@ -49,7 +49,9 @@ DOWNLOAD_MB = 8
 # Page views only, so the project can tell whether anyone finds the site. GoatCounter sets no
 # cookies and stores no IP address, which is what docs/privacy.md promises; keep it the one
 # script shared with site/index.html, brand.html and 404.html (a test checks the four agree).
-ANALYTICS = '<script data-goatcounter="https://gitintogsoc.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>'
+# These pages show commands to paste into a terminal, so the browser refuses a changed script.
+# GoatCounter keeps each numbered file as it is: https://www.goatcounter.com/help/countjs-versions
+ANALYTICS = '<script data-goatcounter="https://gitintogsoc.goatcounter.com/count" async src="https://gc.zgo.at/count.v5.js" crossorigin="anonymous" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>'
 # A slug becomes a folder name, so anything else from the data is refused.
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]*")
 TECH_CHIPS = 18
@@ -585,7 +587,10 @@ def org_page(
     years: dict[int, int],
     year: int,
     related: list[dict[str, Any]] = (),  # type: ignore[assignment]
+    ideas_year: int | None = None,
 ) -> str:
+    """One organization's page. ``ideas_year`` is the year its ideas were read, which stays
+    behind ``year`` for a while after Google publishes a new list."""
     name = str(org["name"])
     tagline = str(org.get("tagline") or "")
     description = str(org.get("description") or "")
@@ -623,7 +628,9 @@ def org_page(
     all_ideas = list(ideas.get("ideas") or [])
     # the first ten, the rest folded: a 38-idea list was a wall of text beside an empty column
     shown, more = all_ideas[:10], all_ideas[10:]
-    ideas_block = f"<p>{escape(ideas_line(ideas, year))}</p>" if ideas.get("count") else ""
+    ideas_block = (
+        f"<p>{escape(ideas_line(ideas, ideas_year or year))}</p>" if ideas.get("count") else ""
+    )
     if shown:
         ideas_block += f'<ol class="ideas">{"".join(idea_item(i) for i in shown)}</ol>'
     if more:
@@ -702,6 +709,13 @@ def org_page(
     # SymPy's tagline is the first sentence of its description, word for word.
     repeats = description.lower().startswith(tagline.lower().rstrip(".")) if tagline else True
     lede_html = "" if repeats else f'<p class="lede">{escape(tagline)}</p>'
+    # Said here because most people reach this page from a search, not from orgs/, which says it.
+    this_year = (
+        f'<p class="fine">This is from the GSoC {year} list. It does not mean the organization is '
+        f'in GSoC {PLAN_YEAR}: <a href="../../{PLAN_PATH}">see when that list comes out</a>.</p>'
+        if year < PLAN_YEAR
+        else ""
+    )
     html += f"""  <section class="section org" aria-labelledby="org-title">
     <div class="wrap org-grid">
       <header class="org-head">
@@ -709,6 +723,7 @@ def org_page(
         <h1 id="org-title" class="org-name">{escape(name)}</h1>
         {lede_html}
         {description_html(name, description)}
+        {this_year}
         {org_video_card(str(org["slug"]))}
         {_tags(org.get("tech_tags") or [], "Technologies")}
         {_tags(org.get("topic_tags") or [], "Topics")}
@@ -743,6 +758,10 @@ issues are still free?"</span></pre>
   </section>
 """
     return html + '<script src="../../short.js" defer></script>\n' + FOOT
+
+
+def _official_list(year: int) -> str:
+    return f"https://summerofcode.withgoogle.com/programs/{year}/organizations"
 
 
 def index_page(
@@ -834,7 +853,7 @@ def index_page(
       <div class="explorer-find">
       <div class="section-head page-head">
         <h1 id="orgs-title" class="pixel">which door is yours?</h1>
-        <p>Every GSoC {year} organization from the <a href="https://summerofcode.withgoogle.com/programs/{year}/organizations">official list</a>. Until Google names the {year + 1} organizations, this year's are the best guide to who returns.</p>
+        <p>Every GSoC {year} organization from the <a href="{_official_list(year)}">official list</a>. The {year + 1} list replaces it here once Google publishes it. Until then, this list is a good place to start: most organizations return, but none is certain to.</p>
       </div>
       <form class="filters" role="search" aria-label="Filter organizations" onsubmit="return false">
         <div class="row">
@@ -1169,6 +1188,9 @@ START_SCRIPT = """<script>
         chip.setAttribute("aria-pressed", chip.getAttribute("aria-pressed") === "true" ? "false" : "true");
       });
     });
+    // Sent before this script runs, the form would put the answers in the address, where the
+    // counter reads them. A disabled button also stops the Enter key.
+    form.querySelector("[type=submit]").disabled = false;
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       var given = answers();
@@ -1253,7 +1275,7 @@ def start_page(year: int, generated: str, *, download_mb: int = DOWNLOAD_MB) -> 
         <div class="q">
           <span class="n" aria-hidden="true"></span>
           <div class="actions">
-            <button type="submit" class="go">Show organizations that fit me</button>
+            <button type="submit" class="go" disabled>Show organizations that fit me</button>
             <p id="start-status" class="fine" role="status" aria-live="polite"><span class="loading" aria-hidden="true" data-loading hidden><i></i><i></i><i></i><i></i></span><span data-status-text></span></p>
           </div>
         </div>
@@ -1360,9 +1382,11 @@ def plan_page(
     programs: dict[int, dict[str, Any]],
     orgs: list[dict[str, Any]],
     history: dict[str, Any],
+    listed: int = 0,
 ) -> str:
     """The page for the program year people are preparing for, before and after Google
-    publishes its dates. Dates come from the same code as the ``program`` command."""
+    publishes its dates. Dates come from the same code as the ``program`` command.
+    ``listed`` is the year of the organization list this site shows."""
     official = year in programs
     program = programs.get(year) or estimate_program(year, programs) or {}
     # organization-side dates (their applications, ranking deadlines) are not a contributor's to act on
@@ -1380,10 +1404,12 @@ def plan_page(
     # Said in the tense that is true on the day the page is built (it rebuilds weekly).
     if reveal is None:
         announced = f"Google names the {year} organizations on the date above."
-    elif reveal.status == "upcoming":
+    elif reveal.status in {"upcoming", "today"}:  # "today" starts hours before the list is out
         announced = f"Google names the {year} organizations on {_day(reveal.at)}."
     else:
-        announced = f'Google named the {year} organizations on {_day(reveal.at)}: <a href="../orgs/">see them</a>.'
+        # This site gets the new list a few days after Google publishes it.
+        names = "../orgs/" if listed >= year else _official_list(year)
+        announced = f'Google named the {year} organizations on {_day(reveal.at)}: <a href="{names}">see them</a>.'
     marks = [
         m
         for m in build_timeline(program, official=official)
@@ -1541,6 +1567,7 @@ def build(out: Path, data: Path = DATA) -> list[str]:
     year = int(official.get("year") or 0)
     generated = str(official.get("generated") or "unknown date")
     by_slug = signals.get("organizations") or {}
+    ideas_year = int(signals.get("year") or year)
     orgs = sorted(
         (
             o
@@ -1561,6 +1588,7 @@ def build(out: Path, data: Path = DATA) -> list[str]:
             history_for(str(org["name"]), history),
             year,
             similar[slug],
+            ideas_year,
         )
         (orgs_dir / slug).mkdir(exist_ok=True)
         (orgs_dir / slug / "index.html").write_text(page, encoding="utf-8")
@@ -1570,7 +1598,7 @@ def build(out: Path, data: Path = DATA) -> list[str]:
     )
     (out / PLAN_PATH).mkdir(exist_ok=True)
     (out / PLAN_PATH / "index.html").write_text(
-        plan_page(PLAN_YEAR, load_history(), orgs, history), encoding="utf-8"
+        plan_page(PLAN_YEAR, load_history(), orgs, history, listed=year), encoding="utf-8"
     )
     (out / "sitemap.xml").write_text(sitemap(slugs), encoding="utf-8")
     build_start(out, official, signals)
