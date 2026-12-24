@@ -13,11 +13,12 @@ from typing import Any
 
 from git_into_gsoc.coach import (
     GSOC_FAQ_URL,
-    LONGEST_CODING_WEEKS,
-    STANDARD_CODING_WEEKS,
+    PROJECT_HOURS,
     fitting_size,
+    longest_weeks,
     project_weeks,
     quoted,
+    standard_weeks,
 )
 from git_into_gsoc.matching.profile import ContributorProfile
 
@@ -29,27 +30,31 @@ def _pace(hours: int) -> str:
     weeks = project_weeks(hours)
     fit = fitting_size(hours)
     small, medium = weeks["small"], weeks["medium"]
-    longer = (
-        f"longer than the standard {STANDARD_CODING_WEEKS}, which your mentor has to agree "
-        f"to; GSoC allows at most {LONGEST_CODING_WEEKS} weeks"
-    )
+
+    def stretch(size: str) -> str:
+        standard, longest = (f(PROJECT_HOURS[size]) for f in (standard_weeks, longest_weeks))
+        if weeks[size] <= standard:
+            return ""
+        return (
+            f", longer than the standard {standard}, which your mentor and the organization "
+            f"admin have to approve; GSoC allows at most {longest} weeks for a {size} project"
+        )
+
     if "medium" in fit["comfortable"]:
-        if medium <= STANDARD_CODING_WEEKS:
-            return f"a 175-hour project fits the standard {STANDARD_CODING_WEEKS} weeks (about {medium})"
-        return f"a 175-hour project fits in about {medium} weeks, {longer}"
-    if "small" in fit["comfortable"]:
-        stretch = f", {longer}" if small > STANDARD_CODING_WEEKS else ""
+        if not stretch("medium"):
+            return f"a 175-hour project fits the standard 12 weeks (about {medium})"
+        return f"a 175-hour project fits in about {medium} weeks{stretch('medium')}"
+    if "small" not in fit["too_long"]:
         where = "too close to the limit" if "medium" in fit["tight"] else "past the limit"
         return (
-            f"plan for a 90-hour project (about {small} weeks{stretch}); a 175-hour one would "
-            f"take about {medium}, {where}"
+            f"plan for a 90-hour project (about {small} weeks{stretch('small')}); a 175-hour one "
+            f"would take about {medium}, {where}"
         )
-    where = (
-        f"longer than the {LONGEST_CODING_WEEKS}-week limit"
-        if "small" in fit["too_long"]
-        else f"too close to the {LONGEST_CODING_WEEKS}-week limit"
+    return (
+        f"even a 90-hour project would take about {small} weeks, longer than the "
+        f"{longest_weeks(PROJECT_HOURS['small'])}-week limit for a small project, so find more "
+        "hours before you apply"
     )
-    return f"even a 90-hour project would take about {small} weeks, {where}, so find more hours before you apply"
 
 
 def learning_path(
@@ -117,7 +122,7 @@ def learning_path(
         )
     if level == "experienced":
         add(
-            "Check that you can take part: GSoC is for students and beginners to open source, "
+            "Check that you can take part: GSoC is for students or beginners to open source, "
             "and you must be 18 when you register.",
             "Its FAQ says regular open source contributors are not beginners; check before you "
             "put in the time.",

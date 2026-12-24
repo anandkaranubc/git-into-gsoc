@@ -129,8 +129,8 @@ def test_ideas_that_fit_say_what_you_have_and_what_you_would_learn() -> None:
     assert first["you_have"] == ["CSS", "HTML"] and first["you_would_learn"] == ["Vue"]
     assert first["matches_interests"] == ["Accessibility"]
     assert "stated difficulty: easy" in first["stated"] and first["year"] == 2026
-    # 175 hours do not fit in 22 weeks at 6 hours a week, so the medium idea drops out.
-    assert [i["title"] for i in pick(6)] == ["Accessible dropdown"]
+    # At 6 hours a week 175 hours do not fit in 22 weeks, nor 90 in the 12 a small project gets.
+    assert pick(6) == []
 
 
 def test_rank_ideas_matches_concepts_not_letters() -> None:
@@ -195,12 +195,12 @@ def test_learning_path_changes_with_experience_and_hours() -> None:
     orgs = [{"name": 'Star "Lab"', "skills_to_learn": ["C++ (3 of 9 ideas)"]}]
     fitting = [{"org": 'Star "Lab"', "ideas": [{"you_would_learn": ["C++", "CMake"]}]}]
     new = learning_path(
-        build_profile(technologies=["python"], experience="new", hours_per_week=5), orgs, fitting
+        build_profile(technologies=["python"], experience="new", hours_per_week=8), orgs, fitting
     )
     steps = [s["step"] for s in new]
-    # At 5 hours a week the pace comes first, with the weeks worked out.
-    assert steps[0].startswith("Plan around 5 hours a week: plan for a 90-hour project")
-    assert "about 18 weeks" in steps[0] and "at most 22 weeks" in steps[0]
+    # At 8 hours a week the pace comes first, with the weeks worked out.
+    assert steps[0].startswith("Plan around 8 hours a week: plan for a 90-hour project")
+    assert "about 12 weeks" in steps[0] and "at most 12 weeks for a small project" in steps[0]
     assert steps[1].startswith("Practise the pull request routine")
     assert any("documentation, test, or small bug" in s for s in steps)
     assert any(s.startswith("Learn the basics of C++") for s in steps)
@@ -380,7 +380,8 @@ def test_an_accepted_beginner_rfc_is_a_task_but_other_rfcs_are_not() -> None:
     # stdlib files every planned change as "[RFC]: Add C implementation for ...".
     found = _candidate_from_search(load_fixture("github_issue_stdlib_accepted_rfc.json"))
     assert found is not None
-    issue = found.model_dump()
+    # Filed in December 2024: with its real date it became an "old" issue on 1 January 2027.
+    issue = found.model_dump() | {"created_at": datetime.now(UTC).isoformat()}
     assert issue["title"].startswith("[RFC]: Add C implementation for `@stdlib/")
     assert starter_problem(issue, c_dev) is None
     not_a_task = "an announcement, roadmap, tracker, or call for testing rather than a task"
@@ -650,20 +651,21 @@ def test_too_few_hours_for_any_project_is_said_plainly() -> None:
 def test_the_pace_leaves_room_and_says_when_the_mentor_must_agree() -> None:
     from git_into_gsoc.matching.path import _pace
 
-    # 8 hours: 175 hours is 22 weeks, the very limit, so plan for 90 (12 weeks).
-    assert _pace(8).startswith("plan for a 90-hour project (about 12 weeks)")
+    # 8 hours: 175 hours is 22 weeks, the very limit, so plan for 90 (12 weeks, which is
+    # past a small project's standard 8).
+    assert _pace(8).startswith("plan for a 90-hour project (about 12 weeks, longer than the")
     # 10 hours: 175 hours in 18 weeks fits, but only with a longer timeline.
     assert _pace(10).startswith("a 175-hour project fits in about 18 weeks")
-    assert "your mentor has to agree to" in _pace(10)
+    assert "your mentor and the organization admin have to approve" in _pace(10)
     assert _pace(15).startswith("a 175-hour project fits the standard 12 weeks")
     assert "find more hours" in _pace(4)
-    # 4 and 3 hours: 23 and 30 weeks are past the limit, not merely close to it.
-    assert "longer than the 22-week limit" in _pace(4) and "longer than" in _pace(3)
+    # Under 8 hours, 90 hours no longer fit in the 12 weeks a small project can have.
+    assert all("longer than the 12-week limit" in _pace(hours) for hours in (3, 4, 5, 7))
 
 
 def test_an_experienced_person_is_asked_to_check_eligibility_first() -> None:
     path = learning_path(build_profile(technologies=["go"], experience="experienced"), [])
-    assert any("GSoC is for students and beginners to open source" in s["step"] for s in path)
+    assert any("GSoC is for students or beginners to open source" in s["step"] for s in path)
     newcomer = learning_path(build_profile(technologies=["go"], experience="new"), [])
     assert not any("Check that you can take part" in s["step"] for s in newcomer)
 

@@ -1190,10 +1190,12 @@ def test_a_plan_heading_padded_with_spaces_is_read_quickly() -> None:
     # once made the heading pattern backtrack over every split of the spaces.
     import time
 
-    start = time.perf_counter()
+    # Processor time, here and in the other slow-reader tests: on a busy machine the clock on
+    # the wall failed them with nothing wrong.
+    start = time.process_time()
     assert not is_claim("## Plan" + " " * 50_000 + "x")
     assert not is_claim("## Plan" + " " * 50_000 + ":" + " " * 50_000 + "x")
-    assert time.perf_counter() - start < 1.0
+    assert time.process_time() - start < 1.0
     assert is_claim("## Plan:  \n\nShip the fix in one file.")
 
 
@@ -1205,10 +1207,10 @@ def test_a_comment_of_blank_lines_is_read_quickly(line_end: str) -> None:
     import time
 
     body = "a" + line_end * (65_000 // len(line_end)) + "/assign\n"
-    start = time.perf_counter()
+    start = time.process_time()
     assert is_claim(body)
     found = assess_issue(_issue(), [_comment("dana", body, 2)], now=NOW)
-    assert time.perf_counter() - start < 2.0
+    assert time.process_time() - start < 2.0
     assert found.availability == Availability.CLAIMED
     # Blank lines above a quoted line or a command change nothing about how it reads.
     assert not is_claim("\n\n  > I would like to work on this\n\nWho said that?")

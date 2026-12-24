@@ -88,15 +88,30 @@ def upcoming_deadlines(
 
 BUDGET_HORIZON_DAYS = 120
 
-# From the GSoC FAQ: projects are about 90, 175, or 350 hours, and the coding
-# period runs 8 to 22 weeks (past the standard end only if the mentor agrees).
+# From the GSoC FAQ: projects are about 90, 175, or 350 hours.
 PROJECT_HOURS = {"small": 90, "medium": 175, "large": 350}
-LONGEST_CODING_WEEKS = 22
-STANDARD_CODING_WEEKS = 12
 GSOC_FAQ_URL = "https://developers.google.com/open-source/gsoc/faq"
-# Our advice, not a GSoC rule: leave this many weeks before the longest period for
-# exams and setbacks.
-SPARE_WEEKS = 4
+GSOC_RULES_URL = "https://summerofcode.withgoogle.com/rules"
+# Google's page on project length. The FAQ says only "up to 22 weeks total", and read alone
+# it had `start` tell someone with 5 hours a week that a small project fits in 18 weeks.
+GSOC_LENGTH_URL = "https://developers.google.com/open-source/gsoc/help/accepted-students"
+
+
+def standard_weeks(project_hours: int) -> int:
+    """The coding period a project gets by default: 8 weeks for a small one, else 12."""
+    return 8 if project_hours <= PROJECT_HOURS["small"] else 12
+
+
+def longest_weeks(project_hours: int) -> int:
+    """The longest coding period, with the mentor's and the organization admin's approval:
+    12 weeks for a small project, 22 for a medium or large one."""
+    return 12 if project_hours <= PROJECT_HOURS["small"] else 22
+
+
+def _spare_weeks(project_hours: int) -> int:
+    # Our advice, not a GSoC rule: weeks to leave before the longest period for exams
+    # and setbacks.
+    return 2 if project_hours <= PROJECT_HOURS["small"] else 4
 
 
 def project_weeks(hours: int) -> dict[str, int]:
@@ -105,17 +120,18 @@ def project_weeks(hours: int) -> dict[str, int]:
 
 
 def fitting_size(hours: int) -> dict[str, list[str]]:
-    """Project sizes by how they fit these hours: `comfortable` (with SPARE_WEEKS to
-    spare), `tight` (within the longest period but with no room left), `too_long`.
+    """Project sizes by how they fit these hours: `comfortable` (with weeks to spare),
+    `tight` (within the longest period but with little room left), `too_long`.
 
     One rule for `start`'s hours note and the learning path, so one person never gets
     two answers.
     """
     out: dict[str, list[str]] = {"comfortable": [], "tight": [], "too_long": []}
     for size, weeks in project_weeks(hours).items():
-        if weeks > LONGEST_CODING_WEEKS:
+        longest = longest_weeks(PROJECT_HOURS[size])
+        if weeks > longest:
             out["too_long"].append(size)
-        elif weeks > LONGEST_CODING_WEEKS - SPARE_WEEKS:
+        elif weeks > longest - _spare_weeks(PROJECT_HOURS[size]):
             out["tight"].append(size)
         else:
             out["comfortable"].append(size)
@@ -139,9 +155,10 @@ def hours_note(hours_per_week: Any) -> str | None:
     if "small" in too_long:
         return (
             f"At {hours} hours a week, even a small project (about 90 hours) takes about "
-            f"{small} weeks, longer than the longest coding period ({LONGEST_CODING_WEEKS} "
-            "weeks). You can still contribute now and apply when you have more time. "
-            f"Source: {GSOC_FAQ_URL}"
+            f"{small} weeks, and Google allows a small project at most "
+            f"{longest_weeks(PROJECT_HOURS['small'])}. You can still contribute now, and apply "
+            "when you have about 12 hours a week, or at least 8 if your mentor and the "
+            f"organization admin approve 12 weeks. Source: {GSOC_LENGTH_URL}"
         )
     # What fits first, then what would only just fit (advice), then what does not
     # (Google's limit).
@@ -149,29 +166,33 @@ def hours_note(hours_per_week: Any) -> str | None:
     for size in fit["comfortable"]:
         lead = "a small project" if size == "small" else f"a {size} one"
         clause = f"{lead} (about {PROJECT_HOURS[size]} hours) fits in about {weeks[size]} weeks"
-        if weeks[size] > STANDARD_CODING_WEEKS:
-            # Past the standard period only on a longer timeline the mentor agrees to.
+        standard = standard_weeks(PROJECT_HOURS[size])
+        if weeks[size] > standard:
+            # Past the standard period only on a longer timeline both of them approve.
             clause += (
-                f", longer than the standard {STANDARD_CODING_WEEKS}, so agree a longer "
-                "timeline with your mentor"
+                f", longer than the standard {standard}, so agree a longer timeline with your "
+                "mentor and the organization admin"
             )
         parts.append(clause)
     for size in fit["tight"]:
         lead = "a small project" if size == "small" else f"a {size} one"
         parts.append(
-            f"{lead} (about {PROJECT_HOURS[size]} hours) would take about {weeks[size]} weeks, "
-            "the longest period allowed, which leaves no room for exams or setbacks"
+            f"{lead} (about {PROJECT_HOURS[size]} hours) would take about {weeks[size]} weeks "
+            f"of the {longest_weeks(PROJECT_HOURS[size])} Google allows at most, which leaves "
+            "little room for exams or setbacks"
         )
     if too_long:
         sizes = " and ".join(too_long)
         parts.append(
             f"{sizes} projects would not fit in the longest coding period "
-            f"({LONGEST_CODING_WEEKS} weeks, and only if your mentor agrees)"
+            f"({longest_weeks(PROJECT_HOURS['large'])} weeks, and only if your mentor and the "
+            "organization admin approve)"
         )
-    choose = " or ".join(fit["comfortable"] or fit["tight"])
+    # When every size that fits is tight, only the smallest is worth advising.
+    choose = " or ".join(fit["comfortable"] or fit["tight"][:1])
     return (
         f"At {hours} hours a week, " + "; ".join(parts) + f". Choose a {choose} idea and "
-        f"state your hours in your proposal. Source: {GSOC_FAQ_URL}"
+        f"state your hours in your proposal. Source: {GSOC_LENGTH_URL}"
     )
 
 
@@ -487,7 +508,9 @@ def plan_actions(
                 _action(
                     "Draft with the organization's template, in your own words",
                     "git-into-gsoc proposal",
-                    "Submit only on the official site, before the deadline in your timezone.",
+                    "Submit only on the official site, days before the deadline. It is one moment "
+                    "worldwide (`git-into-gsoc program` shows it on your clock), and Google gives no "
+                    "extensions.",
                 )
             )
 

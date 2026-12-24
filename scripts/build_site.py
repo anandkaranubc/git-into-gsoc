@@ -18,12 +18,13 @@ import json
 import re
 import zipfile
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
 from typing import Any
 
 from git_into_gsoc import videos
+from git_into_gsoc.coach import GSOC_FAQ_URL, GSOC_LENGTH_URL, GSOC_RULES_URL
 from git_into_gsoc.gsoc.names import core_key
 from git_into_gsoc.gsoc.timeline import build_timeline, estimate_program, load_history
 from git_into_gsoc.install.distribution import REPO_URL, SITE_URL
@@ -48,7 +49,9 @@ DOWNLOAD_MB = 8
 # Page views only, so the project can tell whether anyone finds the site. GoatCounter sets no
 # cookies and stores no IP address, which is what docs/privacy.md promises; keep it the one
 # script shared with site/index.html, brand.html and 404.html (a test checks the four agree).
-ANALYTICS = '<script data-goatcounter="https://gitintogsoc.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>'
+# These pages show commands to paste into a terminal, so the browser refuses a changed script.
+# GoatCounter keeps each numbered file as it is: https://www.goatcounter.com/help/countjs-versions
+ANALYTICS = '<script data-goatcounter="https://gitintogsoc.goatcounter.com/count" async src="https://gc.zgo.at/count.v5.js" crossorigin="anonymous" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>'
 # A slug becomes a folder name, so anything else from the data is refused.
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]*")
 TECH_CHIPS = 18
@@ -394,7 +397,10 @@ FILTER_SCRIPT = """<script>
       var shown = 0;
       cards.forEach(function (card) {
         var text = card.getAttribute("data-search");
-        var ok = words.every(function (w) { return text.indexOf(w) !== -1; })
+        // "c" and "r" are languages, and every card has those letters somewhere.
+        var ok = words.every(function (w) {
+          return w.length > 1 ? text.indexOf(w) !== -1 : text.split(/[^a-z0-9+#]+/).indexOf(w) !== -1;
+        })
           && (!cat || (card.getAttribute("data-categories").split("|")[0] || "Other") === cat)
           && tech.every(function (t) { return card.getAttribute("data-tech").split("|").indexOf(t) !== -1; });
         card.hidden = !ok;
@@ -581,7 +587,10 @@ def org_page(
     years: dict[int, int],
     year: int,
     related: list[dict[str, Any]] = (),  # type: ignore[assignment]
+    ideas_year: int | None = None,
 ) -> str:
+    """One organization's page. ``ideas_year`` is the year its ideas were read, which stays
+    behind ``year`` for a while after Google publishes a new list."""
     name = str(org["name"])
     tagline = str(org.get("tagline") or "")
     description = str(org.get("description") or "")
@@ -619,7 +628,9 @@ def org_page(
     all_ideas = list(ideas.get("ideas") or [])
     # the first ten, the rest folded: a 38-idea list was a wall of text beside an empty column
     shown, more = all_ideas[:10], all_ideas[10:]
-    ideas_block = f"<p>{escape(ideas_line(ideas, year))}</p>" if ideas.get("count") else ""
+    ideas_block = (
+        f"<p>{escape(ideas_line(ideas, ideas_year or year))}</p>" if ideas.get("count") else ""
+    )
     if shown:
         ideas_block += f'<ol class="ideas">{"".join(idea_item(i) for i in shown)}</ol>'
     if more:
@@ -698,6 +709,13 @@ def org_page(
     # SymPy's tagline is the first sentence of its description, word for word.
     repeats = description.lower().startswith(tagline.lower().rstrip(".")) if tagline else True
     lede_html = "" if repeats else f'<p class="lede">{escape(tagline)}</p>'
+    # Said here because most people reach this page from a search, not from orgs/, which says it.
+    this_year = (
+        f'<p class="fine">This is from the GSoC {year} list. It does not mean the organization is '
+        f'in GSoC {PLAN_YEAR}: <a href="../../{PLAN_PATH}">see when that list comes out</a>.</p>'
+        if year < PLAN_YEAR
+        else ""
+    )
     html += f"""  <section class="section org" aria-labelledby="org-title">
     <div class="wrap org-grid">
       <header class="org-head">
@@ -705,6 +723,7 @@ def org_page(
         <h1 id="org-title" class="org-name">{escape(name)}</h1>
         {lede_html}
         {description_html(name, description)}
+        {this_year}
         {org_video_card(str(org["slug"]))}
         {_tags(org.get("tech_tags") or [], "Technologies")}
         {_tags(org.get("topic_tags") or [], "Topics")}
@@ -739,6 +758,10 @@ issues are still free?"</span></pre>
   </section>
 """
     return html + '<script src="../../short.js" defer></script>\n' + FOOT
+
+
+def _official_list(year: int) -> str:
+    return f"https://summerofcode.withgoogle.com/programs/{year}/organizations"
 
 
 def index_page(
@@ -830,7 +853,7 @@ def index_page(
       <div class="explorer-find">
       <div class="section-head page-head">
         <h1 id="orgs-title" class="pixel">which door is yours?</h1>
-        <p>Every GSoC {year} organization from the <a href="https://summerofcode.withgoogle.com/programs/{year}/organizations">official list</a>. Until Google names the {year + 1} organizations, this year's are the best guide to who returns.</p>
+        <p>Every GSoC {year} organization from the <a href="{_official_list(year)}">official list</a>. The {year + 1} list replaces it here once Google publishes it. Until then, this list is a good place to start: most organizations return, but none is certain to.</p>
       </div>
       <form class="filters" role="search" aria-label="Filter organizations" onsubmit="return false">
         <div class="row">
@@ -918,6 +941,11 @@ START_SCRIPT = """<script>
     var statusText = status.querySelector("[data-status-text]");
     var loading = status.querySelector("[data-loading]");
     function say(text, busy) { statusText.textContent = text; loading.hidden = !busy; loading.classList.toggle("on", !!busy); }
+    function orgsLink(text) {
+      var link = el("a", "", text);
+      link.href = "../orgs/";
+      return link;
+    }
     // A question's number lights once it has an answer, so the visitor sees what is left.
     Array.prototype.forEach.call(form.querySelectorAll("[data-q]"), function (q) {
       function mark() {
@@ -967,7 +995,9 @@ START_SCRIPT = """<script>
       // a 1,272-character Python traceback here, and a worker file that did not load
       // gave "(undefined)".
       var why = String(reason || "").trim().split("\\n").pop().slice(0, 160);
-      say("The matcher could not load. Check your connection and press the button to try again, or run git-into-gsoc start in a terminal." + (why ? " (" + why + ")" : ""));
+      say("The matcher could not load. Check your connection and press the button to try again, or run git-into-gsoc start in a terminal." + (why ? " (" + why + ")" : "") + " ");
+      // A phone has no terminal: the list of organizations works without the matcher.
+      statusText.appendChild(orgsLink("Browse all organizations"));
     }
     // The status line is read aloud when it changes, and nothing else tells a screen
     // reader that results appeared further down the page.
@@ -1048,7 +1078,10 @@ START_SCRIPT = """<script>
       out.textContent = "";
       out.hidden = false;
       if (!result.organizations.length) {
-        out.appendChild(el("p", "", "No organizations matched those answers yet. Try broader words, or browse by topic."));
+        var none = el("p", "", "No organizations matched those answers yet. Try broader words, or ");
+        none.appendChild(orgsLink("browse them by topic"));
+        none.appendChild(document.createTextNode("."));
+        out.appendChild(none);
         return;
       }
       out.appendChild(el("h2", "pixel", "organizations that fit you"));
@@ -1155,6 +1188,9 @@ START_SCRIPT = """<script>
         chip.setAttribute("aria-pressed", chip.getAttribute("aria-pressed") === "true" ? "false" : "true");
       });
     });
+    // Sent before this script runs, the form would put the answers in the address, where the
+    // counter reads them. A disabled button also stops the Enter key.
+    form.querySelector("[type=submit]").disabled = false;
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       var given = answers();
@@ -1239,14 +1275,14 @@ def start_page(year: int, generated: str, *, download_mb: int = DOWNLOAD_MB) -> 
         <div class="q">
           <span class="n" aria-hidden="true"></span>
           <div class="actions">
-            <button type="submit" class="go">Show organizations that fit me</button>
+            <button type="submit" class="go" disabled>Show organizations that fit me</button>
             <p id="start-status" class="fine" role="status" aria-live="polite"><span class="loading" aria-hidden="true" data-loading hidden><i></i><i></i><i></i><i></i></span><span data-status-text></span></p>
           </div>
         </div>
       </form>
       <noscript><p>This page needs JavaScript. Without it, run <code>git-into-gsoc start</code> in a terminal.</p></noscript>
       <div id="start-results" class="results" hidden></div>
-      <template id="start-watch"><p class="watch">Not sure which one to keep? Try a first issue in all three, then choose. {watch_link("start_results", "../", "start")}</p></template>
+      <template id="start-watch"><p class="watch">Not sure which one to keep? Say hello in all three and try a first issue in each, then choose. {watch_link("start_results", "../", "start")}</p></template>
     </div>
   </section>
 """
@@ -1310,14 +1346,47 @@ def _day(at: Any) -> str:
     return f"{at.day} {at:%b %Y}"
 
 
+# Many contributors apply from India, which has one time zone and no summer time, so the page
+# can say its hour without a script; everyone else's is filled in by the browser.
+INDIA = timezone(timedelta(hours=5, minutes=30))
+
+
+def _deadline_note(at: datetime) -> str:
+    """The proposal deadline to the minute. "30 Mar" in a UTC column reads as the whole day,
+    but the form closes at 18:00 UTC."""
+    india = at.astimezone(INDIA)
+    return (
+        f"<p><strong>Proposals close at {at:%H:%M} UTC on {_day(at)}.</strong> "
+        f"That is {india:%H:%M} on {_day(india)} in India"
+        f'<span data-local="{at:%Y-%m-%dT%H:%M:%SZ}" hidden>, and <b></b> where you are</span>. '
+        "Submit days before, not hours.</p>"
+    )
+
+
+LOCAL_TIME_SCRIPT = """<script>
+  (function () {
+    var spot = document.querySelector("[data-local]");
+    if (!spot) return;
+    var at = new Date(spot.getAttribute("data-local"));
+    // India's time is in the sentence already.
+    if (at.getTimezoneOffset() === -330) return;
+    spot.querySelector("b").textContent = at.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    spot.hidden = false;
+  })();
+</script>
+"""
+
+
 def plan_page(
     year: int,
     programs: dict[int, dict[str, Any]],
     orgs: list[dict[str, Any]],
     history: dict[str, Any],
+    listed: int = 0,
 ) -> str:
     """The page for the program year people are preparing for, before and after Google
-    publishes its dates. Dates come from the same code as the ``program`` command."""
+    publishes its dates. Dates come from the same code as the ``program`` command.
+    ``listed`` is the year of the organization list this site shows."""
     official = year in programs
     program = programs.get(year) or estimate_program(year, programs) or {}
     # organization-side dates (their applications, ranking deadlines) are not a contributor's to act on
@@ -1335,16 +1404,26 @@ def plan_page(
     # Said in the tense that is true on the day the page is built (it rebuilds weekly).
     if reveal is None:
         announced = f"Google names the {year} organizations on the date above."
-    elif reveal.status == "upcoming":
+    elif reveal.status in {"upcoming", "today"}:  # "today" starts hours before the list is out
         announced = f"Google names the {year} organizations on {_day(reveal.at)}."
     else:
-        announced = f'Google named the {year} organizations on {_day(reveal.at)}: <a href="../orgs/">see them</a>.'
+        # This site gets the new list a few days after Google publishes it.
+        names = "../orgs/" if listed >= year else _official_list(year)
+        announced = f'Google named the {year} organizations on {_day(reveal.at)}: <a href="{names}">see them</a>.'
     marks = [
         m
         for m in build_timeline(program, official=official)
         if m.project_size is None and m.label not in org_side
     ]
-    rows = "".join(f"<tr><td>{escape(m.label)}</td><td>{_day(m.at)}</td></tr>" for m in marks)
+    # Google's milestones fall at a time of day; an estimate is only good to the day.
+    rows = "".join(
+        f"<tr><td>{escape(m.label)}</td><td>{_day(m.at)}{f', {m.at:%H:%M}' if official else ''}</td></tr>"
+        for m in marks
+    )
+    closes = next(
+        (m.at for m in marks if m.key == "proposal_deadline" and m.status != "past"), None
+    )
+    deadline = _deadline_note(closes) if official and closes else ""
     windows = sorted({m.window_days for m in marks if m.window_days})
     spread = (
         f"Each estimate is give or take {windows[0]} days"
@@ -1401,7 +1480,7 @@ def plan_page(
   <article class="doc plan">
     <header class="plan-head">
     <h1>{escape(title)}</h1>
-    <p>{escape(lede)}{escape(pattern)} {"" if official else "The source of truth is "}<a href="https://developers.google.com/open-source/gsoc/timeline">{"timeline page" if official else "Google's timeline page"}</a>.</p>
+    <p>{escape(lede)}{escape(pattern)} {"" if official else "The source of truth is "}<a href="https://developers.google.com/open-source/gsoc/timeline">{"timeline page" if official else "Google's timeline page"}</a>{f' and <a href="https://summerofcode.withgoogle.com/programs/{year}">program site</a>' if official else ""}.</p>
     </header>
     <section class="plan-dates">
     <h2>{"Dates" if official else "Estimated dates"}</h2>
@@ -1410,16 +1489,28 @@ def plan_page(
       <tbody>{rows}</tbody>
     </table>
     {f'<p class="fine">{escape(spread)}</p>' if spread else ""}
+    {deadline}
+    {_final_work_note(program) if official else ""}
     </section>
     <section class="plan-todo">
-    <h2>What to do before applications open</h2>
+    <h2>How to prepare</h2>
     <ol>
       <li>Learn how the program works: <a href="../docs/guide/01-understand-gsoc/">what GSoC is and who can join</a>. {watch_link("learn", "../", "2027")}</li>
       <li>Pick two or three organizations. <a href="../start/">Answer four questions in your browser</a> or <a href="../orgs/">browse all {len(orgs)}</a>. {short_link("gsoc-choose-organizations", "../", "2027")}</li>
+      <li>Read each organization's contributor guide and its AI policy, then <a href="../docs/guide/05-choose-an-issue/#introduce-yourself-to-the-community">say hello in its public channel</a>. Do this before you open a pull request: <a href="https://developers.google.com/open-source/gsoc/help/student-advice">Google's advice to applicants</a> says never to send one without contacting the organization first. Some organizations do not want messages months before applications open, so follow what the guide says about when.</li>
       <li>Land one small pull request on a beginner issue nobody has claimed (<a href="../docs/guide/05-choose-an-issue/">how</a>).</li>
-      <li>Read each organization's contributor guide and its AI policy, then say hello in its public channel before you propose anything.</li>
       <li>Start your proposal early. <a href="../docs/guide/07-prepare-a-proposal/">The guide has a checklist</a>.</li>
     </ol>
+    </section>
+    <section class="plan-rules">
+    <h2>Rules to know before you plan</h2>
+    <ul>
+      <li><strong>You can submit two proposals at most, and only one can be accepted.</strong> The two count across all organizations (<a href="{GSOC_RULES_URL}">program rules</a>).</li>
+      <li><strong>There are <a href="https://developers.google.com/open-source/gsoc/help/student-advice">no extensions</a>, for any reason.</strong> You upload the proposal as a PDF, and you can edit it until the deadline (<a href="https://google.github.io/gsocguides/student/writing-a-proposal.html">Google's proposal guide</a>).</li>
+      <li><strong>Check that you can take part.</strong> You must be 18 when you register, a student or a beginner to open source, and eligible to work in the country you live in. You cannot have been accepted twice before, or have been a GSoC mentor or organization admin (<a href="{GSOC_FAQ_URL}#eligibility">Google's FAQ</a>). You cannot live in a country under a US embargo, or in Russia or Belarus. You also cannot be close family of a mentor in the same organization. The <a href="{GSOC_RULES_URL}">program rules</a> have the full list.</li>
+      <li><strong>Pick a size you have the hours for.</strong> Projects take about 90, 175 or 350 hours. A 90-hour project runs 8 weeks, or 12 at most. The others run 12, or 22 at most. A longer one needs your mentor and the organization admin to agree (<a href="{GSOC_LENGTH_URL}">project length</a>).</li>
+      <li><strong>Write the proposal yourself.</strong> Google says not to use AI for it, and many mentors reject one at once if you do. For code, each organization sets its own AI policy (<a href="{GSOC_FAQ_URL}#gsoc_contributor_applicants">Google's FAQ</a>).</li>
+    </ul>
     </section>
     <section class="plan-orgs">
     <h2>Organizations to look at first</h2>
@@ -1430,7 +1521,24 @@ def plan_page(
   </div>
 <script src="../short.js" defer></script>
 """
-    return html + FOOT
+    return html + FOOT + (LOCAL_TIME_SCRIPT if deadline else "")
+
+
+def _final_work_note(program: dict[str, Any]) -> str:
+    """When a contributor's own work is due. The table's last row is the end of the whole
+    program, months later, and read alone it looks like the contributor's date."""
+    due = {
+        m["project_size"]: _parse_at(m)
+        for m in program["milestones"]
+        if m["name"] == "final_submission_deadline" and m.get("project_size")
+    }
+    if not {"small", "large"} <= set(due):
+        return ""
+    return (
+        f'<p class="fine">Your final work is due earlier than the program ends: on '
+        f"{_day(due['small'])} for a standard small project, and on {_day(due['large'])} for a "
+        f"standard medium or large one. An approved longer project ends later.</p>"
+    )
 
 
 def _parse_at(milestone: dict[str, Any]) -> Any:
@@ -1459,6 +1567,7 @@ def build(out: Path, data: Path = DATA) -> list[str]:
     year = int(official.get("year") or 0)
     generated = str(official.get("generated") or "unknown date")
     by_slug = signals.get("organizations") or {}
+    ideas_year = int(signals.get("year") or year)
     orgs = sorted(
         (
             o
@@ -1479,6 +1588,7 @@ def build(out: Path, data: Path = DATA) -> list[str]:
             history_for(str(org["name"]), history),
             year,
             similar[slug],
+            ideas_year,
         )
         (orgs_dir / slug).mkdir(exist_ok=True)
         (orgs_dir / slug / "index.html").write_text(page, encoding="utf-8")
@@ -1488,7 +1598,7 @@ def build(out: Path, data: Path = DATA) -> list[str]:
     )
     (out / PLAN_PATH).mkdir(exist_ok=True)
     (out / PLAN_PATH / "index.html").write_text(
-        plan_page(PLAN_YEAR, load_history(), orgs, history), encoding="utf-8"
+        plan_page(PLAN_YEAR, load_history(), orgs, history, listed=year), encoding="utf-8"
     )
     (out / "sitemap.xml").write_text(sitemap(slugs), encoding="utf-8")
     build_start(out, official, signals)

@@ -1258,12 +1258,12 @@ def test_hostile_headings_and_label_lines_are_read_in_linear_time() -> None:
     # A 200 KB heading took the old `ideas .* gsoc` title pattern 22 seconds, and a
     # label of 39 letters padded with 50,000 spaces took the label pattern 5 seconds
     # (reviewer probe, 2026-11-01). Nothing on a stranger's page may cost seconds.
-    start = time.perf_counter()
+    start = time.process_time()
     assert not _is_non_idea("idea " * 40_000)
     assert not _is_list_heading("summer of code " * 15_000)
     assert _label("a" * 39 + " " * 200_000 + "x") is None
     assert _label(" " * 200_000 + "Skills: C++")[0] == "skills"
-    assert time.perf_counter() - start < 0.5
+    assert time.process_time() - start < 0.5
     level, text = _heading("# " + "idea " * 40_000)
     assert level == 1 and len(text) == 200
     assert _is_non_idea("Project ideas for Google Summer of Code 2026")
@@ -1662,9 +1662,9 @@ def test_pages_built_to_stall_the_reader_are_read_quickly() -> None:
     from git_into_gsoc.gsoc.project_ideas import fetch_ideas_document
 
     for name, page in _STALLING_PAGES.items():
-        started = time.perf_counter()
+        started = time.process_time()
         fetch_ideas_document(_OnePage(page), "https://example.org/gsoc/ideas", 0)  # type: ignore[arg-type]
-        assert time.perf_counter() - started < 3, name
+        assert time.process_time() - started < 3, name
 
 
 def test_size_and_difficulty_keep_their_first_500_characters() -> None:
@@ -1697,9 +1697,9 @@ def test_comments_that_are_never_closed_are_cleaned_quickly() -> None:
 
     from git_into_gsoc.text import clean_untrusted, drop_html_comments
 
-    started = time.perf_counter()
+    started = time.process_time()
     assert clean_untrusted("<!--" * 16_384, limit=20) == "<!--<!--<!--<!--<!-…"
-    assert time.perf_counter() - started < 2
+    assert time.process_time() - started < 2
     assert drop_html_comments("a<!-- x -->b<!-- y\n-->c<!-- open") == "a b c<!-- open"
     assert drop_html_comments("a<!-- x -->b", "") == "ab"
 
@@ -1775,7 +1775,7 @@ def test_hostile_wiki_fields_mentor_lists_and_long_lines_are_read_in_linear_time
     # On main these took 90, 11 and 20 seconds: a template field of 100,000 "[", a
     # mentors field of 16,000 short lines, and a line of 100,000 spaces above a link
     # named "ideas" (audit, 2026-12-09). The bound is loose for a slow CI machine.
-    start = time.perf_counter()
+    start = time.process_time()
     field = "[" * 100_000
     ideas = wiki_template_ideas("{{GSoC idea|title=T|summary=" + field + "}}", source_url="u")
     assert [i.title for i in ideas] == ["T"]
@@ -1783,7 +1783,7 @@ def test_hostile_wiki_fields_mentor_lists_and_long_lines_are_read_in_linear_time
     _assign(idea, "mentors", "Ann Lee,\n" * 16_000)
     assert idea.mentors == ["Ann Lee"]
     _sub_pages(["x" + " " * 100_000 + "y", "- ideas (https://example.org/ideas)"])
-    assert time.perf_counter() - start < 2
+    assert time.process_time() - start < 2
     # What the wiki patterns read is unchanged.
     wikitext = (
         "{{GSoC idea|title=[[Routing|Better routing]]"

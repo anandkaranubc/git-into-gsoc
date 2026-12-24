@@ -64,6 +64,40 @@ def test_every_command_and_option_is_in_the_command_reference() -> None:
     assert not missing, f"add these to docs/cli.md: {missing}"
 
 
+def test_every_command_we_tell_people_to_type_exists() -> None:
+    # Two video pages, each with a copy button, said `git-into-gsoc proposal-check`.
+    # The command is `proposal`, so everyone who pasted it got an error.
+    real = {
+        name: {flag for option in command.params for flag in (*option.opts, *option.secondary_opts)}
+        | {"--help"}
+        for name, command in _commands()
+    }
+    pages = [ROOT / "README.md", ROOT / "site/index.html", ROOT / "scripts/build_videos.py"]
+    for folder in ("docs", "examples", "skills", "site/videos/notes"):
+        pages += sorted((ROOT / folder).rglob("*.md"))
+    # In Markdown, only code counts: prose lines also start with "git-into-gsoc reads ...".
+    code = re.compile(r"^```.*?^```|`[^`\n]+`", re.M | re.S)
+    shown = re.compile(r"""(?:^\s*(?:\$ )?|[`"'>])git-into-gsoc ([a-z][a-z-]*)([^`\n<#|]*)""", re.M)
+    wrong: list[str] = []
+    seen = 0
+    for page in pages:
+        text = page.read_text(encoding="utf-8")
+        if page.suffix == ".md":
+            text = "\n".join(code.findall(text))
+        for name, rest in shown.findall(text):
+            seen += 1
+            where = f"{page.relative_to(ROOT).as_posix()}: git-into-gsoc {name}"
+            sub = f"{name} {rest.split()[0]}" if rest.split() else name
+            options = real.get(sub, real.get(name))
+            if options is None:
+                wrong.append(where)
+                continue
+            flags = re.findall(r"(?<!\S)--[a-z][a-z-]*", rest)
+            wrong += [f"{where} {flag}" for flag in flags if flag not in options]
+    assert seen > 150  # the pattern still finds commands
+    assert not wrong, f"these do not exist: {wrong}"
+
+
 def test_every_command_and_option_has_help_text() -> None:
     missing: list[str] = []
     for name, command in _commands():

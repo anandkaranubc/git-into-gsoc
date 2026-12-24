@@ -220,7 +220,8 @@ def personalize(
     """
     if person.empty and person.experience is None:
         return issues
-    scored = []
+    # mypy 2.5 infers the issue as a union of its values without this (CI broke, 2026-12-21).
+    scored: list[tuple[dict[str, Any], float, int]] = []
     for position, issue in enumerate(issues):
         bonus, reasons = issue_fit(issue, person)
         scored.append((issue | {"fits_you": reasons}, bonus, position))
