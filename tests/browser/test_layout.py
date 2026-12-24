@@ -530,6 +530,9 @@ def test_the_docked_player_covers_no_focused_link_and_can_be_closed(
         if name := page.evaluate(hidden):
             covered.append(name)
     assert covered == [], f"{width}x{height}: under the player: {covered}"
+    # The room under the footer comes with docking, so the end is further down once it has.
+    page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+    page.wait_for_selector(".player.docked")
     page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
     last = page.locator("footer a").last.bounding_box()
     assert last["y"] + last["height"] <= page.locator(".undock").bounding_box()["y"]
