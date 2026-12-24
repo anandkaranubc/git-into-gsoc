@@ -112,8 +112,22 @@
     // clicked deep in the notes seeks it there instead of jumping the reader back up the page.
     var docked = false, away = false, closed = false;
     function settle() {
+      var was = docked;
       docked = away && !closed;
       box.classList.toggle("docked", docked);
+      if (!docked || was) return;
+      uncover();
+      // A smooth scroll is still on its way to the link when the player docks.
+      window.addEventListener("scrollend", uncover, { once: true });
+    }
+    // The room kept clear for the player starts when it docks. One key press can jump to the
+    // footer first, and the player then landed on the link that had just been focused.
+    function uncover() {
+      var link = document.activeElement;
+      if (!docked || !link || box.contains(link)) return;
+      var a = link.getBoundingClientRect(), b = frame.getBoundingClientRect();
+      var top = box.querySelector(".undock").getBoundingClientRect().top;
+      if (a.width && a.right > b.left && a.bottom > top && a.top < innerHeight) link.scrollIntoView({ block: "nearest" });
     }
     function dock() {
       if (!window.IntersectionObserver || box.classList.contains("vertical")) return;
