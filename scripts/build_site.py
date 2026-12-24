@@ -394,7 +394,10 @@ FILTER_SCRIPT = """<script>
       var shown = 0;
       cards.forEach(function (card) {
         var text = card.getAttribute("data-search");
-        var ok = words.every(function (w) { return text.indexOf(w) !== -1; })
+        // "c" and "r" are languages, and every card has those letters somewhere.
+        var ok = words.every(function (w) {
+          return w.length > 1 ? text.indexOf(w) !== -1 : text.split(/[^a-z0-9+#]+/).indexOf(w) !== -1;
+        })
           && (!cat || (card.getAttribute("data-categories").split("|")[0] || "Other") === cat)
           && tech.every(function (t) { return card.getAttribute("data-tech").split("|").indexOf(t) !== -1; });
         card.hidden = !ok;
@@ -918,6 +921,11 @@ START_SCRIPT = """<script>
     var statusText = status.querySelector("[data-status-text]");
     var loading = status.querySelector("[data-loading]");
     function say(text, busy) { statusText.textContent = text; loading.hidden = !busy; loading.classList.toggle("on", !!busy); }
+    function orgsLink(text) {
+      var link = el("a", "", text);
+      link.href = "../orgs/";
+      return link;
+    }
     // A question's number lights once it has an answer, so the visitor sees what is left.
     Array.prototype.forEach.call(form.querySelectorAll("[data-q]"), function (q) {
       function mark() {
@@ -967,7 +975,9 @@ START_SCRIPT = """<script>
       // a 1,272-character Python traceback here, and a worker file that did not load
       // gave "(undefined)".
       var why = String(reason || "").trim().split("\\n").pop().slice(0, 160);
-      say("The matcher could not load. Check your connection and press the button to try again, or run git-into-gsoc start in a terminal." + (why ? " (" + why + ")" : ""));
+      say("The matcher could not load. Check your connection and press the button to try again, or run git-into-gsoc start in a terminal." + (why ? " (" + why + ")" : "") + " ");
+      // A phone has no terminal: the list of organizations works without the matcher.
+      statusText.appendChild(orgsLink("Browse all organizations"));
     }
     // The status line is read aloud when it changes, and nothing else tells a screen
     // reader that results appeared further down the page.
@@ -1048,7 +1058,10 @@ START_SCRIPT = """<script>
       out.textContent = "";
       out.hidden = false;
       if (!result.organizations.length) {
-        out.appendChild(el("p", "", "No organizations matched those answers yet. Try broader words, or browse by topic."));
+        var none = el("p", "", "No organizations matched those answers yet. Try broader words, or ");
+        none.appendChild(orgsLink("browse them by topic"));
+        none.appendChild(document.createTextNode("."));
+        out.appendChild(none);
         return;
       }
       out.appendChild(el("h2", "pixel", "organizations that fit you"));
