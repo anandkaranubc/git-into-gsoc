@@ -65,4 +65,4 @@ The film on the home page is served by the site itself, so playing it asks no ot
 
 ## Contact
 
-Questions or concerns: open an issue at https://github.com/anandkaranubc/git-into-gsoc/issues. For a security problem, follow [SECURITY.md](../SECURITY.md).
+Questions or concerns: open an issue at <https://github.com/anandkaranubc/git-into-gsoc/issues>. For a security problem, follow [SECURITY.md](../SECURITY.md).

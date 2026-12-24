@@ -62,13 +62,13 @@ git-into-gsoc proposal proposal.md
 
 ## Official sources
 
-- Program rules: https://summerofcode.withgoogle.com/rules
-- Eligibility and FAQ, including the proposal limit and project sizes: https://developers.google.com/open-source/gsoc/faq
-- Official timeline: https://developers.google.com/open-source/gsoc/timeline
-- Google's GSoC 2027 announcement: https://opensource.googleblog.com/2026/12/collaborate-code-create-gsoc-2027-is-here.html
-- Mentor guide on selecting contributors, rankings and slots: https://google.github.io/gsocguides/mentor/selecting-students-and-mentors
-- Mentor guide on the organization application: https://google.github.io/gsocguides/mentor/org-application
-- GSoC website, where proposals are submitted and results announced: https://summerofcode.withgoogle.com/
+- Program rules: <https://summerofcode.withgoogle.com/rules>
+- Eligibility and FAQ, including the proposal limit and project sizes: <https://developers.google.com/open-source/gsoc/faq>
+- Official timeline: <https://developers.google.com/open-source/gsoc/timeline>
+- Google's GSoC 2027 announcement: <https://opensource.googleblog.com/2026/12/collaborate-code-create-gsoc-2027-is-here.html>
+- Mentor guide on selecting contributors, rankings and slots: <https://google.github.io/gsocguides/mentor/selecting-students-and-mentors>
+- Mentor guide on the organization application: <https://google.github.io/gsocguides/mentor/org-application>
+- GSoC website, where proposals are submitted and results announced: <https://summerofcode.withgoogle.com/>
 
 ## Mentioned in the video
 
