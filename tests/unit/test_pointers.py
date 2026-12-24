@@ -228,10 +228,10 @@ def test_a_body_of_dotted_text_is_scanned_in_linear_time() -> None:
 
     # "a.a.a. ... py" at 100 KB took 5 seconds: every position inside the run of path
     # characters was tried as a start (reviewer probe, 2026-11-01).
-    start = time.perf_counter()
+    start = time.process_time()
     extract_mentions("a." * 100_000 + "py")
     extract_mentions("-a" * 100_000 + ".py")
-    assert time.perf_counter() - start < 0.5
+    assert time.process_time() - start < 0.5
     # Dots inside a file name are part of it now.
     found = [m["text"] for m in extract_mentions("see webpack.config.js and src/a.py")]
     assert "webpack.config.js" in found and "src/a.py" in found
@@ -242,9 +242,9 @@ def test_a_body_of_underscores_is_scanned_in_linear_time() -> None:
 
     # "a_" 32,768 times (the largest GitHub issue body) took 31 s: the name could be
     # split before any of its underscores (health audit, 2026-12-09).
-    start = time.perf_counter()
+    start = time.process_time()
     assert extract_mentions("a_" * 32_768) == []
-    assert time.perf_counter() - start < 2
+    assert time.process_time() - start < 2
 
 
 def test_identifiers_are_whole_names_that_join_words() -> None:

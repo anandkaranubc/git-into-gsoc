@@ -215,9 +215,9 @@ def test_one_very_long_line_does_not_stall_the_reader() -> None:
     from git_into_gsoc.gsoc.project_ideas import extract_ideas
 
     lines = ["# Ideas", "## A project", "- " * 200_000 + "(https://a.example.org/x)"]
-    started = time.perf_counter()
+    started = time.process_time()
     extract_ideas(lines, source_url="https://a.example.org/ideas")
-    assert time.perf_counter() - started < 2
+    assert time.process_time() - started < 2
 
 
 def test_two_links_on_one_line_are_not_read_as_one_title() -> None:

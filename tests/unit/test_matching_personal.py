@@ -380,7 +380,8 @@ def test_an_accepted_beginner_rfc_is_a_task_but_other_rfcs_are_not() -> None:
     # stdlib files every planned change as "[RFC]: Add C implementation for ...".
     found = _candidate_from_search(load_fixture("github_issue_stdlib_accepted_rfc.json"))
     assert found is not None
-    issue = found.model_dump()
+    # Filed in December 2024: with its real date it became an "old" issue on 1 January 2027.
+    issue = found.model_dump() | {"created_at": datetime.now(UTC).isoformat()}
     assert issue["title"].startswith("[RFC]: Add C implementation for `@stdlib/")
     assert starter_problem(issue, c_dev) is None
     not_a_task = "an announcement, roadmap, tracker, or call for testing rather than a task"

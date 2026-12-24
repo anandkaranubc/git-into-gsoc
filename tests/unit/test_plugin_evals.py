@@ -23,17 +23,32 @@ def _run(coroutine: Any) -> Any:
     raise AssertionError("coroutine suspended on real I/O")
 
 
-def _dedented(tool: dict[str, Any]) -> dict[str, Any]:
+def _untitled(schema: Any) -> Any:
+    # mcp 2.4 stopped adding a title made from each parameter's name ("Year" for year), so
+    # the same tools failed on every pull request. A parameter named title holds a dict.
+    if isinstance(schema, list):
+        return [_untitled(item) for item in schema]
+    if not isinstance(schema, dict):
+        return schema
+    return {
+        key: _untitled(value)
+        for key, value in schema.items()
+        if key != "title" or not isinstance(value, str)
+    }
+
+
+def _comparable(tool: dict[str, Any]) -> dict[str, Any]:
+    schemas = {k: _untitled(tool[k]) for k in ("inputSchema", "outputSchema") if k in tool}
     # Python 3.13 strips the indentation from docstrings at compile time and earlier
     # versions keep it, so the same text differs by whitespace between CI jobs.
-    return {**tool, "description": inspect.cleandoc(tool.get("description") or "")}
+    return {**tool, **schemas, "description": inspect.cleandoc(tool.get("description") or "")}
 
 
 def _live_tools() -> list[dict[str, Any]]:
     from git_into_gsoc.mcp_server import mcp
 
     tools = _run(mcp.list_tools())
-    return [_dedented(t.model_dump(by_alias=True, exclude_none=True, mode="json")) for t in tools]
+    return [_comparable(t.model_dump(by_alias=True, exclude_none=True, mode="json")) for t in tools]
 
 
 def _mock_body(path: Path) -> str:
@@ -47,7 +62,7 @@ def test_tool_snapshot_matches_the_server() -> None:
     # The eval run shows the model this file's descriptions and schemas, so a stale copy
     # would test old tool text.
     saved = json.loads((MOCKS / "_tools.json").read_text(encoding="utf-8"))["tools"]
-    assert [_dedented(t) for t in saved] == _live_tools(), (
+    assert [_comparable(t) for t in saved] == _live_tools(), (
         "Run: python scripts/snapshot_mcp_tools.py"
     )
 
