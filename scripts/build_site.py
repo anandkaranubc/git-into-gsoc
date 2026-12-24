@@ -49,7 +49,9 @@ DOWNLOAD_MB = 8
 # Page views only, so the project can tell whether anyone finds the site. GoatCounter sets no
 # cookies and stores no IP address, which is what docs/privacy.md promises; keep it the one
 # script shared with site/index.html, brand.html and 404.html (a test checks the four agree).
-ANALYTICS = '<script data-goatcounter="https://gitintogsoc.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>'
+# These pages show commands to paste into a terminal, so the browser refuses a changed script.
+# GoatCounter keeps each numbered file as it is: https://www.goatcounter.com/help/countjs-versions
+ANALYTICS = '<script data-goatcounter="https://gitintogsoc.goatcounter.com/count" async src="https://gc.zgo.at/count.v5.js" crossorigin="anonymous" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>'
 # A slug becomes a folder name, so anything else from the data is refused.
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]*")
 TECH_CHIPS = 18
@@ -1186,6 +1188,9 @@ START_SCRIPT = """<script>
         chip.setAttribute("aria-pressed", chip.getAttribute("aria-pressed") === "true" ? "false" : "true");
       });
     });
+    // Sent before this script runs, the form would put the answers in the address, where the
+    // counter reads them. A disabled button also stops the Enter key.
+    form.querySelector("[type=submit]").disabled = false;
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       var given = answers();
@@ -1270,7 +1275,7 @@ def start_page(year: int, generated: str, *, download_mb: int = DOWNLOAD_MB) -> 
         <div class="q">
           <span class="n" aria-hidden="true"></span>
           <div class="actions">
-            <button type="submit" class="go">Show organizations that fit me</button>
+            <button type="submit" class="go" disabled>Show organizations that fit me</button>
             <p id="start-status" class="fine" role="status" aria-live="polite"><span class="loading" aria-hidden="true" data-loading hidden><i></i><i></i><i></i><i></i></span><span data-status-text></span></p>
           </div>
         </div>
