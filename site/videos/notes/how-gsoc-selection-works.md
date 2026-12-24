@@ -57,7 +57,7 @@ git-into-gsoc program --year 2027
 With git-into-gsoc, check a proposal draft against a checklist before you submit it:
 
 ```bash
-git-into-gsoc proposal-check proposal.md
+git-into-gsoc proposal proposal.md
 ```
 
 ## Official sources

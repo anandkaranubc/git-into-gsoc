@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from git_into_gsoc.coach import hours_note, time_budget
+from git_into_gsoc.coach import hours_note, longest_weeks, standard_weeks, time_budget
 from git_into_gsoc.models import ProgressState
 
 
@@ -46,38 +46,43 @@ def test_budget_before_community_contact_puts_setup_first() -> None:
     assert budget["suggested_split"][1]["what"].startswith("Set the project up")
 
 
+def test_each_project_size_has_its_own_longest_coding_period() -> None:
+    # Google: small projects run 8 weeks and at most 12; medium and large ones 12 and at
+    # most 22. One 22-week limit for all had told people with 5 hours a week to apply for a
+    # small project over 18 weeks, which no organization can grant (audit, 2026-12-23).
+    assert (standard_weeks(90), longest_weeks(90)) == (8, 12)
+    assert (standard_weeks(175), longest_weeks(175)) == (12, 22)
+    assert (standard_weeks(350), longest_weeks(350)) == (12, 22)
+
+
 def test_hours_note_says_which_project_sizes_fit() -> None:
-    # A simulated beginner with 5 hours a week was never told a medium project
-    # (about 175 hours, GSoC FAQ) cannot fit even the longest 22-week coding period.
-    five = hours_note(5)
-    assert five is not None
-    assert "about 18 weeks" in five and "medium and large projects would not fit" in five
-    assert "developers.google.com/open-source/gsoc/faq" in five
-    three = hours_note(3)
-    assert three is not None and "even a small project" in three and "about 30 weeks" in three
+    # 90 hours need 8 hours a week over the 12 weeks a small project can have.
+    for hours, weeks in ((3, 30), (5, 18), (7, 13)):
+        few = hours_note(hours) or ""
+        assert f"even a small project (about 90 hours) takes about {weeks} weeks" in few
+        assert (
+            "a small project at most 12" in few
+            and "about 12 hours a week, or at least 8 if your mentor" in few
+        )
+        assert "developers.google.com/open-source/gsoc/help/accepted-students" in few
     assert "large projects would not fit" in (hours_note(10) or "")
     # A simulated run at 15 hours a week was told to choose a small idea, though a
     # medium one (about 175 hours) fits in 12 weeks.
     assert "Choose a small or medium idea" in (hours_note(15) or "")
-    assert "Choose a small idea" in (hours_note(5) or "")
-    # 8 hours: what fits comes first, then a medium project at the very limit, said as
-    # advice (no room for exams or setbacks), apart from Google's 22-week limit.
+    # 8 hours: both sizes sit at their very limit, so only the smallest is advised.
     eight = hours_note(8) or ""
-    assert eight.startswith(
-        "At 8 hours a week, a small project (about 90 hours) fits in about 12 weeks"
-    )
-    assert (
-        "a medium one (about 175 hours) would take about 22 weeks, the longest period "
-        "allowed, which leaves no room for exams or setbacks" in eight
-    )
+    assert "a small project (about 90 hours) would take about 12 weeks of the 12" in eight
+    assert "a medium one (about 175 hours) would take about 22 weeks of the 22" in eight
+    assert "little room for exams or setbacks" in eight
     assert "Choose a small idea and state your hours in your proposal" in eight
-    # 5 hours: 18 weeks fits, but only on a longer timeline than the standard 12.
+    # 10 hours: 9 weeks fits a small project, but only on a longer timeline than its 8.
     assert (
-        "a small project (about 90 hours) fits in about 18 weeks, longer than the standard "
-        "12, so agree a longer timeline with your mentor" in (hours_note(5) or "")
+        "a small project (about 90 hours) fits in about 9 weeks, longer than the standard "
+        "8, so agree a longer timeline with your mentor and the organization admin"
+        in (hours_note(10) or "")
     )
-    # 12 weeks or less needs no such words.
-    assert "agree a longer timeline" not in eight.split(";")[0]
+    # The standard period or less needs no such words.
+    assert "agree a longer timeline" not in (hours_note(15) or "")
     # 16 hours: 350 hours is 22 weeks, at the limit; 20 hours: 18 weeks, all fit.
     assert "a large one (about 350 hours) would take about 22 weeks" in (hours_note(16) or "")
     assert hours_note(20) is None
@@ -91,7 +96,7 @@ def test_saving_few_hours_explains_the_fit(tmp_path) -> None:  # type: ignore[no
 
     result = CliRunner().invoke(app, ["profile", "--hours", "5"])
     assert result.exit_code == 0, result.output
-    assert "medium and large projects would not fit" in " ".join(result.output.split())
+    assert "a small project at most 12" in " ".join(result.output.split())
 
 
 def test_ideas_too_big_for_the_saved_hours_are_marked_and_listed_last() -> None:
@@ -104,10 +109,13 @@ def test_ideas_too_big_for_the_saved_hours_are_marked_and_listed_last() -> None:
         {"title": "Scheduler", "hours": 175},
         {"title": "Unknown size"},
     ]
-    note = _mark_ideas_too_big(ideas, 5)
-    assert [i["title"] for i in ideas] == ["Docs", "Unknown size", "Theming", "Scheduler"]
-    assert [i["too_big_for_your_hours"] for i in ideas] == [False, False, True, True]
-    assert note is not None and "about 110 hours" in note and "2 idea(s)" in note
+    note = _mark_ideas_too_big(ideas, 8)
+    assert [i["title"] for i in ideas] == ["Docs", "Scheduler", "Unknown size", "Theming"]
+    assert [i["too_big_for_your_hours"] for i in ideas] == [False, False, False, True]
+    assert note is not None and "1 idea(s)" in note and "12 weeks for a small project" in note
+    # 90 hours over 12 weeks need 8 hours a week, so at 5 even the small one is too big.
+    _mark_ideas_too_big(ideas, 5)
+    assert next(i for i in ideas if i["title"] == "Docs")["too_big_for_your_hours"]
     assert _mark_ideas_too_big([{"hours": 350}], 20) is None
     assert _mark_ideas_too_big([{"hours": 350}], None) is None
 

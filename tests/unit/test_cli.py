@@ -68,6 +68,26 @@ def test_cli_program_shows_estimate_and_phase() -> None:
     assert "Now:" in result.stdout
 
 
+@respx.mock
+def test_program_says_the_hour_proposals_close() -> None:
+    close = "2099-03-30T18:00:00Z"
+    respx.get("https://summerofcode.withgoogle.com/api/program/2027/").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "slug": "2027",
+                "milestones": [
+                    {"name": "proposal_deadline", "label": "Proposal Deadline", "datetime": close}
+                ],
+            },
+        )
+    )
+    result = runner.invoke(app, ["program", "--year", "2027"])
+    assert result.exit_code == 0, result.output
+    said = " ".join(result.stdout.split())
+    assert "Proposals close 2099-03-30 at 18:00 UTC" in said
+
+
 def test_cli_setup_dry_run_reports_plan(tmp_path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
     monkeypatch.setenv("GIG_HOME", str(tmp_path))
     result = runner.invoke(app, ["setup", "--dry-run", "--assistant", "cursor", "--output", "json"])
