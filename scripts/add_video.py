@@ -30,7 +30,6 @@ import subprocess
 import sys
 import tempfile
 import urllib.request
-import xml.etree.ElementTree as ET
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -42,7 +41,6 @@ from git_into_gsoc.videos import CONTEXTS, VIDEO_ID, check, clock, seconds, word
 
 REGISTRY = ROOT / "src" / "git_into_gsoc" / "data" / "videos.json"
 SITE_VIDEOS = ROOT / "site" / "videos"
-FEED = "https://www.youtube.com/feeds/videos.xml?channel_id={}"
 # Paragraphs in a transcript are about this long, and never cross a chapter.
 PARAGRAPH_SECONDS = 30
 # Words that suggest a journey phase. Only a first guess: the person adding the video decides.
@@ -189,14 +187,12 @@ def entry(meta: dict[str, Any], spoken: str, registry: dict[str, Any]) -> dict[s
     return data
 
 
-def feed_ids(xml: str) -> list[tuple[str, str]]:
-    """(id, title) of each upload in a channel's RSS feed, newest first."""
-    ns = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
-    root = ET.fromstring(xml)
-    return [
-        (e.findtext("yt:videoId", "", ns), e.findtext("a:title", "", ns))
-        for e in root.findall("a:entry", ns)
-    ]
+def not_added(listing: str, known: set[str]) -> list[tuple[str, str]]:
+    """(id, title) of each upload missing from the registry in one tab's listing, newest
+    first. It stops after the oldest one the registry has: what came before was left out."""
+    rows = [(i, t) for i, _, t in (line.partition("\t") for line in listing.splitlines()) if i]
+    last = max((n for n, (i, _) in enumerate(rows) if i in known), default=len(rows))
+    return [row for row in rows[:last] if row[0] not in known]
 
 
 def about_gsoc(title: str) -> bool:
@@ -344,9 +340,15 @@ def report(new: dict[str, Any], registry: dict[str, Any]) -> None:
 def list_new() -> int:
     registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
     known = {v["id"] for v in registry["videos"]}
-    with urllib.request.urlopen(FEED.format(registry["channel"]["id"]), timeout=20) as response:
-        uploads = feed_ids(response.read().decode("utf-8"))
-    fresh = [(i, t) for i, t in uploads if i not in known]
+    channel = f"https://www.youtube.com/channel/{registry['channel']['id']}"
+    # The channel's feed holds 15 uploads. With 20 missing on 2026-12-23 it hid five of them.
+    fresh = [
+        row
+        for tab in ("videos", "shorts")
+        for row in not_added(
+            _yt_dlp("--flat-playlist", "--print", "%(id)s\t%(title)s", f"{channel}/{tab}"), known
+        )
+    ]
     if not fresh:
         print("Every recent upload about GSoC is already on the site.")
     for video_id, title in fresh:

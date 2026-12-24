@@ -95,14 +95,15 @@ def test_a_short_cut_from_a_long_video_finds_its_chapter() -> None:
     )
 
 
-def test_the_channel_feed_lists_uploads_and_skips_other_topics() -> None:
-    xml = """<feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015">
-      <entry><yt:videoId>AAAAAAAAAAA</yt:videoId><title>GSoC 2027: new video</title></entry>
-      <entry><yt:videoId>BBBBBBBBBBB</yt:videoId><title>Geometric series | Math 101</title></entry>
-    </feed>"""
-    uploads = add_video.feed_ids(xml)
-    assert uploads == [
-        ("AAAAAAAAAAA", "GSoC 2027: new video"),
-        ("BBBBBBBBBBB", "Geometric series | Math 101"),
-    ]
-    assert [add_video.about_gsoc(t) for _, t in uploads] == [True, False]
+def test_every_upload_newer_than_the_registry_is_listed() -> None:
+    # The channel's feed stops at 15 uploads. With 20 missing, `--new` listed 15 and gave
+    # no sign of the rest (2026-12-23).
+    new = [(f"new{n:08d}", f"GSoC 2027: video {n}") for n in range(20)]
+    rows = [*new, ("known000001", "On the site"), ("gap00000001", "Series | Math 101")]
+    rows += [("known000002", "Also on the site"), ("old00000001", "GSoC from before the site")]
+    listing = "".join(f"{i}\t{t}\n" for i, t in rows)
+    found = add_video.not_added(listing, {"known000001", "known000002"})
+    assert found == [*new, ("gap00000001", "Series | Math 101")]
+    assert [add_video.about_gsoc(t) for _, t in found[-2:]] == [True, False]
+    # A tab with nothing on the site yet is listed whole.
+    assert len(add_video.not_added(listing, set())) == len(rows)

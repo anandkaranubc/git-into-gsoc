@@ -249,8 +249,8 @@
 
   // The question box on the videos index. It ranks as `git-into-gsoc videos` does
   // (src/git_into_gsoc/videos.py), with the same word tables, which the build writes into
-  // the page: the share of the question's words a moment's title or questions contain,
-  // ties going to the rarer words, then to a long video's chapter.
+  // the page: the share of the question's words a moment's title or questions contain, ties
+  // going to the closest single title or question, the rarer words, then a video's chapter.
   // Pure ranking, shared by the question box and the parity test (tests/unit/test_build_videos.py).
   function ranker(data) {
     var items = data.items;
@@ -259,7 +259,7 @@
     var same = data.same;
     var has = Object.prototype.hasOwnProperty;
     function words(text) {
-      var out = {};
+      var out = Object.create(null);
       (text.toLowerCase().match(/[a-z0-9]+/g) || []).forEach(function (w) {
         if (has.call(stop, w) || w.length < 2) return;
         if (has.call(same, w)) { out[same[w]] = 1; return; }
@@ -272,8 +272,9 @@
     }
     var known = {}, keys = {}, df = {};
     items.forEach(function (item) {
-      item.k = words(item.t);
-      (item.t.toLowerCase().match(/[a-z0-9]+/g) || []).forEach(function (w) { known[w] = true; });
+      item.p = item.t.map(words);
+      item.k = Object.assign.apply(null, [Object.create(null)].concat(item.p));
+      (item.t.join(" ").toLowerCase().match(/[a-z0-9]+/g) || []).forEach(function (w) { known[w] = true; });
       Object.keys(item.k).forEach(function (w) { keys[w] = true; df[w] = (df[w] || 0) + 1; });
     });
     Object.keys(same).forEach(function (w) { known[w] = true; });
@@ -307,10 +308,15 @@
         var hits = asked.filter(function (w) { return item.k[w]; });
         var share = hits.length / asked.length;
         var weight = hits.reduce(function (sum, w) { return sum + Math.log(items.length / df[w]); }, 0);
-        if (share >= 0.5) scored.push([share, weight, item.v === "Short" ? 0 : 1, item]);
+        if (share < 0.5) return;
+        var close = Math.max.apply(null, item.p.map(function (phrase) {
+          var both = hits.filter(function (w) { return phrase[w]; }).length;
+          return both / (Object.keys(phrase).length + hits.length - both);
+        }));
+        scored.push([share, close, weight, item.v === "Short" ? 0 : 1, item]);
       });
-      scored.sort(function (a, b) { return b[0] - a[0] || b[1] - a[1] || b[2] - a[2]; });
-      return scored.map(function (row) { return row[3]; });
+      scored.sort(function (a, b) { return b[0] - a[0] || b[1] - a[1] || b[2] - a[2] || b[3] - a[3]; });
+      return scored.map(function (row) { return row[4]; });
     }
     return { rank: rank };
   }
