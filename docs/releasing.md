@@ -52,6 +52,8 @@ The trusted publisher is already set up. A fork, or a new owner, sets it up once
 
 The PyPI page shows `README.md`. PyPI does not have the rest of the repository, so the build rewrites relative images to raw GitHub files and relative links to GitHub pages (the `fancy-pypi-readme` settings in `pyproject.toml`). A version's page never changes after upload, so a README fix reaches PyPI with the next release. CI builds the package and runs `twine check --strict` on every pull request.
 
+The tools that build a release are fixed to exact versions with checksums in `.github/requirements/release.txt`, because the jobs that use them can publish. CI builds with the same file. Dependabot proposes updates once a version is a week old. When you change `[build-system]` in `pyproject.toml`, change `release.in` in that folder too and run the command at its top; a test fails until both agree.
+
 People can install with `uv tool install git-into-gsoc` or `pipx install git-into-gsoc`. The installer scripts use PyPI only for the latest GitHub release, and only when PyPI's provenance record says this repository's workflow published it. PyPI checks that attestation on upload, and the publish action creates it by default with trusted publishing. When the check fails, for example because the upload for the newest release failed, the installers use the wheel attached to the GitHub release instead. Every release carries the wheel and the source archive as release assets, so anyone can also install a pinned version by URL (see the [install guide](guide/02-install.md)).
 
 ## 4. Release assets and the MCP registry (automatic)

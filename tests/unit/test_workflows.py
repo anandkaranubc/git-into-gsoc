@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -61,3 +62,28 @@ def test_every_checkout_drops_its_token(workflow: Path) -> None:
     for step in re.split(r"^\s*- ", workflow.read_text(encoding="utf-8"), flags=re.M):
         if "uses: actions/checkout@" in step:
             assert re.search(r"^\s+persist-credentials: false$", step, re.M), step
+
+
+@pytest.mark.parametrize("name", ["release.yml", "mcp-registry.yml"])
+def test_a_job_that_publishes_installs_only_pinned_tools(name: str) -> None:
+    # Both ran "pip install -U pip build", and build then fetched hatchling: one bad upload
+    # to PyPI could have changed the package people install (audit, 2026-12-24).
+    text = (ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8")
+    installs = re.findall(r"^.*\bpip install\b.*$", text, re.M)
+    assert installs
+    for line in installs:
+        assert "--require-hashes -r .github/requirements/release.txt" in line, line
+    assert all(
+        "--no-isolation" in line for line in re.findall(r"^.*python -m build.*$", text, re.M)
+    )
+
+
+def test_the_pinned_build_tools_cover_what_pyproject_asks_for() -> None:
+    # The release builds without downloading, so a tool added to pyproject.toml alone would
+    # first fail on release day.
+    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    folder = ROOT / ".github" / "requirements"
+    asked = (folder / "release.in").read_text(encoding="utf-8").splitlines()
+    assert set(pyproject["build-system"]["requires"]) <= set(asked)
+    pinned = re.findall(r"^([a-z0-9-]+)==", (folder / "release.txt").read_text("utf-8"), re.M)
+    assert {re.split(r"[><=]", line)[0] for line in asked if line[:1].isalpha()} <= set(pinned)
