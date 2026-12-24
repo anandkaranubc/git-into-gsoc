@@ -475,10 +475,12 @@ STAND_IN = """<script>
 </script>"""
 
 
-def _playing(browser: Any, site: Path, width: int, height: int) -> tuple[Any, Any]:
+def _playing(
+    browser: Any, site: Path, width: int, height: int, motion: str = "reduce"
+) -> tuple[Any, Any]:
     """A long video's page after Play, with the stand-in player's frame."""
     # Smooth scrolling would still be on its way when a position is read.
-    page = _open(browser, site, LONG_VIDEO, width, height, reduced_motion="reduce")
+    page = _open(browser, site, LONG_VIDEO, width, height, reduced_motion=motion)
     page.context.route(
         "https://www.youtube-nocookie.com/**",
         lambda route: route.fulfill(content_type="text/html", body=STAND_IN),
@@ -557,6 +559,38 @@ def test_the_docked_player_covers_no_focused_link_and_can_be_closed(
     # page could bring the player's own place back into view.
     page.locator(".notes a[data-seek]").last.evaluate("link => link.click()")
     page.wait_for_selector(".player.docked")
+    page.context.close()
+
+
+@pytest.mark.parametrize("motion", ["reduce", "no-preference"])
+@pytest.mark.parametrize(("width", "height"), [(390, 844), (820, 1180), (1366, 768)])
+def test_the_player_does_not_dock_on_top_of_the_focused_link(
+    browser: Any, site: Path, width: int, height: int, motion: str
+) -> None:
+    # Shift+Tab from the top of the page goes to the footer's last links, and the player then
+    # docked over them at every size (found by a CI run, 2026-12-24).
+    page, frame = _playing(browser, site, width, height, motion)
+    frame.evaluate("answer()")
+    links = page.locator("footer a")
+    for index in range(links.count()):
+        page.evaluate("""document.activeElement.blur();
+            window.scrollTo({ top: 0, behavior: "instant" })""")
+        page.wait_for_selector(".player:not(.docked)")
+        links.nth(index).focus()
+        page.wait_for_selector(".player.docked")
+        # In view, clear of the player, and at rest for ten frames.
+        page.evaluate("window.rest = 0; window.at = -1")
+        page.wait_for_function(
+            """() => {
+              const box = document.activeElement.getBoundingClientRect();
+              const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+              const clear = top && !top.closest(".player") && box.top >= 0;
+              window.rest = clear && window.at === scrollY ? window.rest + 1 : 0;
+              window.at = scrollY;
+              return window.rest > 10;
+            }""",
+            timeout=8000,
+        )
     page.context.close()
 
 
