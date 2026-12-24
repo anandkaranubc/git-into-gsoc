@@ -177,7 +177,8 @@
   "q": "org list not out yet what should i do",
   "best": "look-at-returning-organizations",
   "alts": [
-   "choose-gsoc-organization@5:19"
+   "choose-gsoc-organization@5:19",
+   "recess-1-gunj-joshi-gsoc-mentor@30:18"
   ]
  },
  {
@@ -337,7 +338,9 @@
  {
   "q": "will there be an interview",
   "best": "gsoc-2027-changes@3:13",
-  "alts": []
+  "alts": [
+   "does-gsoc-2027-have-interviews"
+  ]
  },
  {
   "q": "what changed in gsoc 2027",
@@ -557,7 +560,9 @@
  {
   "q": "is there an interview round",
   "best": "gsoc-2027-changes@3:13",
-  "alts": []
+  "alts": [
+   "does-gsoc-2027-have-interviews"
+  ]
  },
  {
   "q": "my PR got no response from maintainers",
@@ -606,7 +611,8 @@
   "alts": [
    "gsoc-rejection-to-mentor@22:55",
    "gsoc-rejection-to-mentor@0:00",
-   "how-gsoc-selection-works@0:12"
+   "how-gsoc-selection-works@0:12",
+   "recess-1-gunj-joshi-gsoc-mentor@17:35"
   ]
  },
  {
@@ -614,7 +620,8 @@
   "best": "how-gsoc-selection-works@4:21",
   "alts": [
    "look-at-returning-organizations",
-   "choose-gsoc-organization@5:19"
+   "choose-gsoc-organization@5:19",
+   "will-last-years-orgs-return"
   ]
  },
  {

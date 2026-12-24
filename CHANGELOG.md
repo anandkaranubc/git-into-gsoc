@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.30.0](https://github.com/anandkaranubc/git-into-gsoc/compare/v0.29.3...v0.30.0) (2026-12-24)
+
+
+### Features
+
+* **videos:** add the podcast and 19 newer videos ([#526](https://github.com/anandkaranubc/git-into-gsoc/issues/526)) ([12279fd](https://github.com/anandkaranubc/git-into-gsoc/commit/12279fd13f762d6ccc22371c970b23d63443ab3b))
+
+
+### Bug Fixes
+
+* **ci:** pass with mypy 2.5 and mcp 2.4 ([#521](https://github.com/anandkaranubc/git-into-gsoc/issues/521)) ([5dff7c0](https://github.com/anandkaranubc/git-into-gsoc/commit/5dff7c09dbc34fda6c3e09d5fab5cf0af2973728))
+* correct the GSoC rules students act on ([#523](https://github.com/anandkaranubc/git-into-gsoc/issues/523)) ([4317a15](https://github.com/anandkaranubc/git-into-gsoc/commit/4317a157988221e42d9037aead5aed7c93d05482))
+* **site:** follow Google to the 2027 organization list on its own ([#524](https://github.com/anandkaranubc/git-into-gsoc/issues/524)) ([9c52d9c](https://github.com/anandkaranubc/git-into-gsoc/commit/9c52d9c7ca8abc71497ecdde2bb06e362fa0a04e))
+* **site:** keep start page answers out of the address, and pin the counting script ([#525](https://github.com/anandkaranubc/git-into-gsoc/issues/525)) ([7346fee](https://github.com/anandkaranubc/git-into-gsoc/commit/7346feec23746ebdd4f1c073622c524b96948cfc))
+* **site:** keep the docked video player off the focused link ([#528](https://github.com/anandkaranubc/git-into-gsoc/issues/528)) ([c7611ef](https://github.com/anandkaranubc/git-into-gsoc/commit/c7611ef9d1ff9862674dc405cbb1a2f3ba43a70f))
+* **site:** show the video player on tablets and short windows ([#522](https://github.com/anandkaranubc/git-into-gsoc/issues/522)) ([31b1855](https://github.com/anandkaranubc/git-into-gsoc/commit/31b185537dd60e99925262c363d96f1f730df147))
+
 ## [0.29.3](https://github.com/anandkaranubc/git-into-gsoc/compare/v0.29.2...v0.29.3) (2026-12-13)
 
 

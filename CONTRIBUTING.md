@@ -210,7 +210,7 @@ Every published video lives in one registry, `src/git_into_gsoc/data/videos.json
 6. To show a moment on the site and in assistants, point a context at it in `placements`: a journey phase (`learn` to `track`, used by the home page steps, the guide pages and `gsoc_journey_guide`), `org_page`, `start_results`, `issue_available`, `plan` or `ai_policy`. The first current entry wins. The home page's step links are refreshed from these picks at every build. `orgs` gives an organization a video that shows it, as a card on its page.
 7. Run the three site scripts with `--out` pointing at an empty folder, copy `brand/` into it as the Pages workflow does, serve it with `python3 -m http.server -d FOLDER` (YouTube refuses to play inside a `file://` page), and press play.
 
-`python3 scripts/add_video.py --new` lists recent uploads that are not in the registry yet, from the channel's public feed, and `--kit SLUG` prints a YouTube description and pinned comment for a long video. `tests/unit/test_build_videos.py` and `tests/unit/test_videos.py` check every entry: ids and slugs, chapter order, that each `from` and placement names a real chapter start, that every link into a video reaches a page the site builds, and that no page asks YouTube for anything before play.
+`python3 scripts/add_video.py --new` lists every upload newer than the registry that is not in it yet, and `--kit SLUG` prints a YouTube description and pinned comment for a long video. `tests/unit/test_build_videos.py` and `tests/unit/test_videos.py` check every entry: ids and slugs, chapter order, that each `from` and placement names a real chapter start, that every link into a video reaches a page the site builds, and that no page asks YouTube for anything before play.
 
 ## Where things live
 
