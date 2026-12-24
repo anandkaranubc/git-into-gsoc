@@ -1,0 +1,8 @@
+# What builds the files we publish: used by release.yml and mcp-registry.yml, which can
+# change a release. hatchling and hatch-fancy-pypi-readme come from [build-system] in
+# pyproject.toml, listed here because the build runs without downloading its own.
+# After a change here, or to update the versions:
+#   uv pip compile --universal --python-version 3.12 --generate-hashes --upgrade --exclude-newer "7 days" .github/requirements/release.in -o .github/requirements/release.txt
+build
+hatch-fancy-pypi-readme>=24.1
+hatchling>=1.25

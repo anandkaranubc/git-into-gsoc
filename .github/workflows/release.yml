@@ -77,10 +77,12 @@ jobs:
         with:
           python-version: "3.12"
 
+      # This job can publish, so nothing it installs is left to be "the newest today": every
+      # tool is in release.txt with its checksum, and the build downloads none of its own.
       - name: Build
         run: |
-          python -m pip install -U pip build
-          python -m build
+          python -m pip install --require-hashes -r .github/requirements/release.txt
+          python -m build --no-isolation
 
       - name: Check that the built version matches the tag
         env:
