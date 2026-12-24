@@ -17,6 +17,7 @@ year is used and labelled as such.
 
 from __future__ import annotations
 
+import contextlib
 import html
 import re
 from typing import Any
@@ -243,11 +244,14 @@ class GSoCClient:
                 )
                 return OrgCatalog(year=ref, source="official", note=note, count=len(orgs)), orgs
 
+        snapshot = load_official()
         ref = min(target, LATEST_ARCHIVED_YEAR)
-        try:
-            raw_orgs = self.list_year_organizations(ref)
-        except HttpError:
-            raw_orgs = []
+        raw_orgs: list[dict[str, Any]] = []
+        # A refreshed snapshot can hold a newer list than the archive year named in the
+        # code. The archive would then say the year is not announced, with its list on disk.
+        if not ref < int(snapshot.get("year") or 0) <= target:
+            with contextlib.suppress(HttpError):
+                raw_orgs = self.list_year_organizations(ref)
         if raw_orgs:
             orgs = [self._from_archive(raw, ref) for raw in raw_orgs]
             note = f"Archive copy of the {ref} org list (official site unavailable)."
@@ -255,7 +259,6 @@ class GSoCClient:
                 note += f" {target} orgs are not announced yet."
             return OrgCatalog(year=ref, source="archive", note=note, count=len(orgs)), orgs
 
-        snapshot = load_official()
         if snapshot.get("organizations") and snapshot.get("year"):
             ref = int(snapshot["year"])
             orgs = [self._from_official(raw, ref) for raw in snapshot["organizations"]]
