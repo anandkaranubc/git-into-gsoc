@@ -14,6 +14,7 @@ import contextlib
 import json
 import re
 import sys
+from datetime import datetime
 from enum import StrEnum
 from pathlib import Path
 from typing import Any
@@ -566,6 +567,23 @@ def start_cmd(
     _render_next_steps(data)
 
 
+def _proposal_deadline(data: dict[str, Any]) -> str:
+    """When proposals close, to the minute and on the reader's own clock. The table shows
+    only days, and "30 March" hides that proposals close at 23:30 that night in India."""
+    for event in data["timeline"]:
+        if event["key"] != "proposal_deadline" or event["status"] == "past":
+            continue
+        if event.get("window_days"):
+            return ""  # an estimated day has no hour worth quoting
+        at = datetime.fromisoformat(event["at"])
+        line = f"Proposals close {at:%Y-%m-%d} at {at:%H:%M} UTC"
+        local = at.astimezone()
+        if local.utcoffset() != at.utcoffset():
+            line += f", which is {local:%Y-%m-%d %H:%M} on this computer's clock"
+        return f"[bold]{line}.[/bold]"
+    return ""
+
+
 @app.command("program", rich_help_panel="Start here")
 def program_cmd(
     year: int | None = typer.Option(
@@ -604,6 +622,8 @@ def program_cmd(
         style = "dim" if event["status"] == "past" else ""
         table.add_row(date, event["label"], _relative(event), style=style)
     console.print(table)
+    if closes := _proposal_deadline(data):
+        console.print(closes)
     console.print("\n[bold]Good habits[/bold]")
     for habit in data.get("contributor_habits") or []:
         console.print(f"• {habit}")
@@ -2284,7 +2304,9 @@ def next_cmd(
         console.print("\n[bold]Coming up[/bold]")
         for item in data["deadlines"]:
             mark = "" if item["official"] else " (estimate)"
-            console.print(f"  {item['at'][:10]}  {item['label']}{mark}  {_relative(item)}")
+            # An official date closes at an hour; an estimate is only good to the day.
+            at = item["at"][:10] + (f" {item['at'][11:16]} UTC" if item["official"] else "")
+            console.print(f"  {at}  {item['label']}{mark}  {_relative(item)}")
     if data.get("time_budget"):
         budget = data["time_budget"]
         mark = "" if budget["official"] else " (estimate)"

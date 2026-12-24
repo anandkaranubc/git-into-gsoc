@@ -51,16 +51,17 @@ ANTI_SPAM_RULES: list[str] = [
     "responsible for the work.",
     "Understand, and be able to explain, every line you submit.",
     "Prefer a real fix, test, or documentation improvement over trivial typo changes.",
-    "Talk with the organization in its public channels before you propose a project.",
+    "Talk with the organization in its public channels before you open a pull request or "
+    "propose a project.",
     "Back every recommendation with evidence: issue links, pull request links, or docs.",
     "If something is missing or uncertain, say so. Do not guess.",
 ]
 
 # The same rules, written for the person rather than for an assistant.
 CONTRIBUTOR_HABITS: list[str] = [
-    "Read the project's contributing guide before you open a pull request.",
-    "Talk with the organization in its public channel before you propose a project. "
-    "Never message many maintainers at once.",
+    "Read the project's contributing guide and say hello in its public channel before "
+    "you open a pull request. The guide may ask you to wait until applications are near. "
+    "Never message many maintainers at once, or write to mentors on LinkedIn.",
     "Check the organization's AI policy before you apply. Some allow no AI tools at "
     "all, even for writing a proposal, and some accept no AI-generated code. You "
     "are fully responsible for everything you submit.",
@@ -206,7 +207,14 @@ def proposal_checklist() -> list[ProposalChecklistItem]:
         ProposalChecklistItem(
             id="official_submit",
             title="Submit only via the official GSoC site",
-            description="Emailing a proposal to a mentor is not a submission.",
+            description="Upload it as a PDF, days before the deadline: Google gives no extensions, and "
+            "emailing a proposal to a mentor is not a submission.",
+        ),
+        ProposalChecklistItem(
+            id="two_proposals",
+            title="Send two proposals at most",
+            description="You can submit up to two in all, whichever organizations they go to, and only "
+            "one can be accepted.",
         ),
     ]
 

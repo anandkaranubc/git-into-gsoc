@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
@@ -11,6 +12,8 @@ from git_into_gsoc.github.availability import imported_jira_key
 from git_into_gsoc.github.client import GitHubClient
 from git_into_gsoc.models import Availability
 
+# Recent whenever the tests run: a written date made the issue "stale" a year later.
+LATELY = (datetime.now(UTC) - timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
 JENKINS_BODY = (
     "<!-- ### Imported Jira references for easier searching -->\n"
     "<!-- [jira_issue_key=JENKINS-43785] -->\n<p>Using the pipeline plugin ...</p>"
@@ -39,7 +42,7 @@ def _pr(number: int, title: str, state: str = "open", merged: bool = False) -> d
         "state": "closed" if merged else state,
         "user": {"login": "dev"},
         "created_at": "2026-02-01T00:00:00Z",
-        "updated_at": "2026-10-01T00:00:00Z",
+        "updated_at": LATELY,
         "pull_request": {"merged_at": "2026-02-26T00:00:00Z" if merged else None},
     }
 
@@ -52,7 +55,7 @@ def _mock_issue(search: httpx.Response) -> respx.Route:
         "assignees": [],
         "labels": [{"name": "good first issue"}],
         "body": JENKINS_BODY,
-        "updated_at": "2026-10-20T00:00:00Z",
+        "updated_at": LATELY,
     }
     respx.get("https://api.github.com/repos/acme/tap/issues/164").mock(
         return_value=httpx.Response(200, json=issue)
@@ -106,7 +109,7 @@ def test_the_issues_list_checks_the_key_too() -> None:
         "state": "open",
         "assignees": [],
         "comments": 0,
-        "updated_at": "2026-10-20T00:00:00Z",
+        "updated_at": LATELY,
         "body": JENKINS_BODY,
     }
 

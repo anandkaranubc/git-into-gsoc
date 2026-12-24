@@ -49,12 +49,12 @@ The website at https://gitintogsoc.me/ counts page views with [GoatCounter](http
 
 The [start page](https://gitintogsoc.me/start/) works out its answer inside your browser. Your four answers are not sent to the project, to GoatCounter, or to anyone else, with one exception. If you answer the home page's first question before that page has finished loading, your browser asks for the start page with that one answer in the address, so GitHub, which hosts the site, receives it in that one request. The start page takes it out of the address before anything is counted. The page keeps your answers, and the organizations it showed you, in the tab's session storage, so a reload or the back button brings them back. Your browser deletes them when you close the tab.
 
-The pages also ask a few other sites for files. Each of those sites sees a normal web request: your IP address, your browser's name, and that you came from gitintogsoc.me. None of them is sent anything you typed.
+The pages also ask a few other sites for files. Each of those sites sees a normal web request: your IP address, your browser's name, and that you came from gitintogsoc.me. None of them is sent anything you typed. Your browser runs the counting script only while it is byte for byte the one we checked.
 
 | Site | What is requested | When |
 |---|---|---|
 | fonts.googleapis.com and fonts.gstatic.com (Google Fonts) | The font the text is set in | On every page |
-| gc.zgo.at | GoatCounter's counting script | On every page |
+| gc.zgo.at and gitintogsoc.goatcounter.com | GoatCounter's counting script, and the counts it sends | On every page, and when you do one of the counted clicks |
 | cdn.jsdelivr.net | Pyodide, a build of Python that runs in the browser, and the libraries it needs | On the start page, when you first click or type in the form, or open the page with answers already given |
 | files.pythonhosted.org | Two more Python libraries, from PyPI | On the start page, at the same moment |
 | img.shields.io, cursor.com, and kiro.dev | The pictures on the install buttons | On the [assistants page](assistants.md) |
@@ -65,4 +65,4 @@ The film on the home page is served by the site itself, so playing it asks no ot
 
 ## Contact
 
-Questions or concerns: open an issue at https://github.com/anandkaranubc/git-into-gsoc/issues. For a security problem, follow [SECURITY.md](../SECURITY.md).
+Questions or concerns: open an issue at <https://github.com/anandkaranubc/git-into-gsoc/issues>. For a security problem, follow [SECURITY.md](../SECURITY.md).

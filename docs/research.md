@@ -136,14 +136,14 @@ Everything else was looked at once (README, license, last push), with this verdi
 
 ## Evidence worth reading
 
-- Turzo, Sultana, Bosu, "From First Patch to Long-Term Contributor" (2025): https://arxiv.org/pdf/2407.04159
-- Tan, Zhou, Sun, "Is It Enough to Recommend Tasks to Newcomers?" (ICSE 2023): https://arxiv.org/pdf/2302.05058
-- Hoshikawa et al., "A Longitudinal Analysis of Good First Issue Practices" (EASE 2026): https://arxiv.org/abs/2604.27532
-- Xiao et al., "Recommending Good First Issues in GitHub OSS Projects" (ICSE 2022): https://hehao98.github.io/files/2022-recgfi.pdf
-- Steinmacher, Pinto, Wiese, Gerosa, "Almost There" (ICSE 2018): https://www.ime.usp.br/~gerosa/papers/icse2018-Pinto.pdf
-- Google, how organizations filter low-quality proposals: https://developers.google.com/open-source/gsoc/resources/spam_proposals
-- Google, GSoC contributor guide, making first contact: https://google.github.io/gsocguides/student/making-first-contact
-- Google, AI tooling guidance: https://developers.google.com/open-source/gsoc/resources/ai_guidance
+- Turzo, Sultana, Bosu, "From First Patch to Long-Term Contributor" (2025): <https://arxiv.org/pdf/2407.04159>
+- Tan, Zhou, Sun, "Is It Enough to Recommend Tasks to Newcomers?" (ICSE 2023): <https://arxiv.org/pdf/2302.05058>
+- Hoshikawa et al., "A Longitudinal Analysis of Good First Issue Practices" (EASE 2026): <https://arxiv.org/abs/2604.27532>
+- Xiao et al., "Recommending Good First Issues in GitHub OSS Projects" (ICSE 2022): <https://hehao98.github.io/files/2022-recgfi.pdf>
+- Steinmacher, Pinto, Wiese, Gerosa, "Almost There" (ICSE 2018): <https://www.ime.usp.br/~gerosa/papers/icse2018-Pinto.pdf>
+- Google, how organizations filter low-quality proposals: <https://developers.google.com/open-source/gsoc/resources/spam_proposals>
+- Google, GSoC contributor guide, making first contact: <https://google.github.io/gsocguides/student/making-first-contact>
+- Google, AI tooling guidance: <https://developers.google.com/open-source/gsoc/resources/ai_guidance>
 
 ## Projects and sources examined
 

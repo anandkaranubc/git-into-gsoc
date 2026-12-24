@@ -379,3 +379,13 @@ def test_the_site_search_ranks_exactly_as_the_cli_does(tmp_path: Path) -> None:
             found[0]["page"].removeprefix("https://gitintogsoc.me/videos/") if found else None
         )
         assert url == expected, case["q"]
+
+
+def test_every_web_address_in_the_notes_can_be_pressed(site: Path) -> None:
+    # "Google's pages linked below" were plain text on two pages: Markdown links an address
+    # only inside <> or [](), and nothing said so.
+    for page in (site / "videos").glob("*/index.html"):
+        html = page.read_text(encoding="utf-8")
+        notes = re.search(r'<div class="notes">.*?<p class="note">', html, re.S)
+        text = re.sub(r"<a .*?</a>|<code.*?</code>", "", notes[0] if notes else "", flags=re.S)
+        assert "https://" not in re.sub(r"<[^>]+>", "", text), page.parent.name

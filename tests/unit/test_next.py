@@ -9,8 +9,10 @@ from typing import Any
 import httpx
 import pytest
 import respx
+from typer.testing import CliRunner
 
 from conftest import OFFICIAL, mock_catalog
+from git_into_gsoc.cli import app
 from git_into_gsoc.errors import InputError
 from git_into_gsoc.models import JourneyPhase
 from git_into_gsoc.progress.store import ProgressStore
@@ -226,6 +228,28 @@ def test_next_suggests_contribution_check_when_proposals_near(api: respx.MockRou
     assert any(m["days_until"] <= 14 for m in data["deadlines"])
 
 
+def test_next_says_the_hour_of_an_official_deadline(
+    api: respx.MockRouter, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # "Coming up" cut every deadline to its day, though Google closes proposals at 18:00 UTC.
+    store = ProgressStore()
+    store.set_profile(technologies=["python"])
+    data = GSoCToolkit().next_steps(now=datetime(2027, 3, 20, tzinfo=UTC))
+    data["deadlines"] = [
+        {
+            "at": "2027-03-30T18:00:00+00:00",
+            "label": "Official",
+            "official": True,
+            "days_until": 10,
+        },
+        {"at": "2028-03-30T18:00:00+00:00", "label": "Guess", "official": False, "days_until": 376},
+    ]
+    monkeypatch.setattr(GSoCToolkit, "next_steps", lambda self, **_: data)
+    out = CliRunner().invoke(app, ["next"]).output
+    assert "2027-03-30 18:00 UTC  Official" in out
+    assert "2028-03-30  Guess (estimate)" in out
+
+
 def test_next_survives_a_tracked_pull_request_link(api: respx.MockRouter) -> None:
     store = ProgressStore()
     store.track_issue("https://github.com/sympy/sympy/pull/1")
@@ -417,7 +441,9 @@ def test_next_saves_a_gitlab_issue_status_and_reports_its_change(
     ProgressStore().track_issue(link)
     api.get(f"{GH}/search/issues").mock(return_value=httpx.Response(200, json={"items": []}))
     api.get(f"{gitlab}/related_merge_requests").mock(return_value=httpx.Response(200, json=[]))
-    issue = {"iid": 494, "state": "opened", "assignees": [], "labels": [], "updated_at": _iso(1)}
+    # The status check reads the real clock, not NOW: by late 2027 NOW itself is "stale".
+    lately = datetime.now(UTC).isoformat()
+    issue = {"iid": 494, "state": "opened", "assignees": [], "labels": [], "updated_at": lately}
     api.get(gitlab).mock(return_value=httpx.Response(200, json=issue))
     assert GSoCToolkit().next_steps(now=NOW)["tracked_issues"][0]["changed"] is False
     assert ProgressStore().load().issue_status[link] == "available"

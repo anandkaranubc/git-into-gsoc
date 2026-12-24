@@ -22,8 +22,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # A deployment cut off halfway can leave the site half updated; let it finish and
 # queue the next one, as GitHub's own Pages workflow does.
@@ -35,6 +33,10 @@ jobs:
   build:
     name: Build site
     runs-on: ubuntu-latest
+    # This job installs packages, so it holds nothing that can publish.
+    permissions:
+      contents: read
+      pages: read  # configure-pages asks for the site's address
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -86,6 +88,9 @@ jobs:
     name: Deploy site
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
