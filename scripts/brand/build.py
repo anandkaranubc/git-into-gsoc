@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import shutil
 import subprocess
 from pathlib import Path
@@ -416,7 +417,12 @@ def stamp(label: str, line2: str, color: str, angle: float = -7) -> tuple[str, f
         + text_block(label, color, s, (w - w1 * s) / 2, 30)
         + text_block(line2, color, 2.5, (w - w2 * 2.5) / 2, 84)
     )
-    return f'<g transform="rotate({angle} {w / 2} {h / 2})">{inner}</g>', w, h
+    # The canvas holds the turned frame: at the frame's own size its top and bottom were cut off.
+    turn = math.radians(abs(angle))
+    across = math.ceil(w * math.cos(turn) + h * math.sin(turn))
+    down = math.ceil(w * math.sin(turn) + h * math.cos(turn))
+    place = f"translate({(across - w) / 2} {(down - h) / 2}) rotate({angle} {w / 2} {h / 2})"
+    return f'<g transform="{place}">{inner}</g>', across, down
 
 
 STAMPS = [
@@ -455,21 +461,21 @@ def build_stickers(out: Path) -> None:
     _, w = text("the door is open.")
     W = w * 3 + 40
     body = f'<rect width="{W}" height="64" rx="12" fill="{OPEN}"/>' + text_block(
-        "the door is open.", INK, 3, 20, 14
+        "the door is open.", INK, 3, 20, 20
     )
     (d / "sticker-door-open.svg").write_text(svg(W, 64, body, "the door is open."))
     # 3. "evidence > vibes"
     _, w = text("evidence > vibes")
     W = w * 3 + 40
     body = f'<rect width="{W}" height="64" rx="12" fill="{MERGE}"/>' + text_block(
-        "evidence > vibes", PAPER, 3, 20, 14
+        "evidence > vibes", PAPER, 3, 20, 20
     )
     (d / "sticker-evidence.svg").write_text(svg(W, 64, body, "evidence > vibes"))
     # 4. "no drive-by prs"
     _, w = text("no drive-by prs")
     W = w * 3 + 40
     body = f'<rect width="{W}" height="64" rx="12" fill="{INK}"/>' + text_block(
-        "no drive-by prs", OPEN, 3, 20, 14
+        "no drive-by prs", OPEN, 3, 20, 20
     )
     (d / "sticker-no-driveby.svg").write_text(svg(W, 64, body, "no drive-by prs"))
     # 5. "merged." lime square
@@ -521,7 +527,7 @@ def build_merch(out: Path) -> None:
         _, w = text(label)
         place(
             f'<rect width="{w * 3 + 40}" height="64" rx="12" fill="{bg}"/>'
-            + text_block(label, fg, 3, 20, 14),
+            + text_block(label, fg, 3, 20, 20),
             24,
             y,
             0.9,

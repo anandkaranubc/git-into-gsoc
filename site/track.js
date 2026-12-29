@@ -15,7 +15,7 @@
     if (hit.hasAttribute("data-copy")) {
       var term = hit.closest(".term");
       var shown = term && term.querySelector("pre:not([hidden])");
-      count("copy/" + (shown && shown.id ? shown.id.replace("panel-", "") : "setup"));
+      if (shown) count("copy/" + shown.id.replace("panel-", ""));
       return;
     }
     var out = hit.getAttribute("data-out");

@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 
 from scripts.build_site import start_data  # noqa: E402
 from scripts.eval_matching import catalog  # noqa: E402
-from scripts.start_page import answer, load_index, shared_fit  # noqa: E402
+from scripts.start_page import answer, hours_advice, load_index, shared_fit  # noqa: E402
 
 from git_into_gsoc.matching.profile import build_profile  # noqa: E402
 from git_into_gsoc.matching.rank import OrgIndex  # noqa: E402
@@ -89,27 +89,46 @@ def test_answer_is_shaped_like_what_start_prints(page_index: OrgIndex) -> None:
         limit=1,
     )[0]
     assert first["name"] == match.org.name
-    assert first["why"] == [r for r in match.reasons() if not r.startswith("Accepted in")][:3]
-    assert first["readiness"] == match.readiness[:1]
-    assert first["caveats"] == match.caveats[:2]
+    assert first["why"]
+    assert all(any(why in reason for reason in match.reasons()) for why in first["why"])
+    # what the visitor's hours allow is said once for the page, never on a card
+    assert not [c for org in result["organizations"] for c in org["caveats"] if "hours a week" in c]
+    assert result["hours_advice"]["lead"].startswith("10 hours a week is enough")
     assert first["fit"] in {"strong", "good", "partial"}
     assert first["slug"]
 
 
-def test_a_fit_every_card_shares_is_said_once_with_what_sets_the_order(
+def test_the_hours_advice_opens_with_what_is_possible_and_uses_the_tools_sums() -> None:
+    from git_into_gsoc.coach import hours_note, project_weeks
+
+    for hours in range(1, 41):
+        advice, note = hours_advice(hours), hours_note(hours)
+        # the page and the terminal warn the same people
+        assert (advice is None) == (note is None), hours
+        if advice:
+            assert advice["lead"].startswith(f"{hours} hours a week is enough"), hours
+    ten = hours_advice(10)
+    assert ten and "a small or medium project" in ten["lead"]
+    assert f"about {project_weeks(10)['small']} weeks for a small one" in ten["rest"]
+    assert "A large one does not fit." in ten["rest"]
+    too_few = hours_advice(5)
+    assert too_few and "not enough for a GSoC project yet" in too_few["rest"]
+    assert hours_advice(None) is None
+
+
+def test_a_fit_every_card_shares_is_said_once(
     page_index: OrgIndex,
 ) -> None:
     result = answer(page_index, technologies="python", interests="ai", hours=10, experience="new")
     assert {org["fit"] for org in result["organizations"]} == {"good"}
-    assert result["shared_fit"].startswith("All three are a good fit for what you asked.")
-    assert "number of ideas on a page does not change the order" in result["shared_fit"]
+    assert result["shared_fit"] == "good"
 
 
 def test_no_shared_fit_line_when_the_cards_differ_or_stand_alone() -> None:
     assert shared_fit([{"fit": "strong"}, {"fit": "good"}]) is None
     assert shared_fit([{"fit": "good"}]) is None
     assert shared_fit([{"fit": None}, {"fit": None}]) is None
-    assert shared_fit([{"fit": "partial"}, {"fit": "partial"}]).startswith("Both are a partial")
+    assert shared_fit([{"fit": "partial"}, {"fit": "partial"}]) == "partial"
 
 
 def test_sitting_out_organizations_are_set_aside_as_start_does(page_index: OrgIndex) -> None:

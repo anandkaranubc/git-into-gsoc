@@ -1,13 +1,8 @@
-# 7. Prepare your proposal
+# Prepare your proposal
 
 A proposal is a plan for a specific GSoC project. It explains the problem, your approach, the work you will deliver, and how you will use the available time. Start from the organization's current template and application instructions.
 
-```bash
-git-into-gsoc proposal
-git-into-gsoc program            # when does the proposal window open and close?
-```
-
-`proposal` prints a checklist and a suggested structure. It does not create an application, save a draft, or submit anything. `program` shows the proposal milestones for the year; when they are estimates rather than official dates, it says so.
+[The dates page](https://gitintogsoc.me/gsoc-2027/) says when proposals open and close. With the tool, `git-into-gsoc proposal` prints a checklist and a suggested structure. It does not create an application, save a draft, or submit anything.
 
 ## Gather evidence before drafting
 
@@ -17,7 +12,7 @@ Collect the project idea, required questions, relevant code or documentation, yo
 git-into-gsoc contributions --org "SymPy"
 ```
 
-It needs your GitHub username: if you did not save it in step 1, run `git-into-gsoc profile --github YOUR_USERNAME` first, or add `--github YOUR_USERNAME` to this command. It lists your pull requests, issues, and reviews in the organization's repositories with their state, ready to paste into the "about you" and "prior contributions" sections. The proposal check below verifies those links again.
+It needs your GitHub username: if you have not saved it, run `git-into-gsoc profile --github YOUR_USERNAME` first, or add `--github YOUR_USERNAME` to this command. It lists your pull requests, issues, and reviews in the organization's repositories with their state, ready to paste into the "about you" and "prior contributions" sections. The proposal check below verifies those links again.
 
 Check the organization's requested project size against your availability. Projects are about 90 hours (small), 175 hours (medium), or 350 hours (large), and [each size has its own longest coding period](../recommendations.md#experience-and-hours). If you saved your hours with `profile --hours`, `next` tells you which sizes fit.
 
@@ -69,12 +64,8 @@ Sending a document to a mentor is not the formal submission. The deadline is one
 
 Read [Google's proposal guidance](https://google.github.io/gsocguides/student/writing-a-proposal.html). Specific evidence and a realistic plan matter more than elaborate wording.
 
-When your draft has had mentor feedback and is ready for the official site, mark the step done:
-
-```bash
-git-into-gsoc progress complete_phase --phase proposal
-```
-
 **Ready to submit:** your proposal follows the organization's instructions, contains only claims you can support, and describes work you understand.
 
-[Next: track your progress](08-track-progress.md) · [Guide contents](../README.md)
+## After the results
+
+If accepted, agree on a reporting schedule with your mentor. If you are not selected, you can still keep contributing, learn from feedback, or explore another project.

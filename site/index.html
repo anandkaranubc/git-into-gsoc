@@ -66,24 +66,15 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-
 <header class="wrap">
   <nav class="nav" aria-label="Main">
     <a class="brand" href="./" aria-label="git into gsoc, home">
       <svg class="tile" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="4.5" fill="#15121E"/><g transform="translate(1,2)"><path d="M0 2H1V1H2V0H18V1H19V2H20V6H16V4H5V5H4V15H5V16H10V12H20V18H19V19H18V20H2V19H1V18H0Z" fill="#7A5AF8"/><path d="M18 7H21V11H18Z" fill="#C6F432"/></g></svg>
       <span class="name pixel">git into gsoc</span>
     </a>
-    <ul class="nav-links">
-      <li><a href="orgs/">organizations</a></li>
-      <li><a href="docs/">guide</a></li>
-      <li><a href="videos/">videos</a></li>
-      <li><a href="https://github.com/anandkaranubc/git-into-gsoc">github</a></li>
-      <li class="tools"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">dark</button></li>
-      <li class="cta"><a href="start/" aria-label="git in: answer four questions in your browser">git in</a></li>
-    </ul>
+    <ul class="nav-links"><li><a href="orgs/"><span class="wide">organizations</span><span class="narrow">orgs</span></a></li><li><a href="gsoc-2027/">dates</a></li><li><a href="docs/">guide</a></li><li><a href="videos/">videos</a></li><li class="cta"><a href="start/">find my fit</a></li></ul>
   </nav>
 </header>
-
 <main id="main">
   <section class="hero" aria-labelledby="hero-title">
     <div class="scene" role="img" aria-label="The pixel G as a doorway in a dark field, and a crowd of small lime grains, one per contributor, pouring in from the right, piling against it, and finding the way in through the door.">
@@ -95,44 +86,72 @@
     <div class="wrap grid">
       <div class="hero-copy">
         <h1 id="hero-title" class="pixel">open source has a door.</h1>
-        <p class="lede">Find the Google Summer of Code organizations that fit what you know, the repositories that merge newcomers' pull requests, and the beginner issues nobody has claimed.</p>
-
-        <div class="term" id="install">
-          <div class="term-bar">
-            <div class="tabs" role="tablist" aria-label="Where to run it">
-              <button type="button" role="tab" id="tab-web" aria-selected="true" aria-controls="panel-web" data-tab="web">in your browser</button>
-              <button type="button" role="tab" id="tab-unix" aria-selected="false" aria-controls="panel-unix" data-tab="unix" tabindex="-1">macOS, Linux, WSL</button>
-              <button type="button" role="tab" id="tab-windows" aria-selected="false" aria-controls="panel-windows" data-tab="windows" tabindex="-1">Windows</button>
-            </div>
-            <button class="copy" type="button" data-copy aria-label="Copy the install command" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M0 3H3V1H11V7H8V10H0ZM2 4V9H6V4ZM5 2V3H8V6H9V2Z"/></svg><span>copy</span></button>
-          </div>
-          <div id="panel-web" role="tabpanel" aria-labelledby="tab-web" class="prompt">
-            <form class="ask" action="start/" method="get">
-              <p class="cmd"><span class="c">$</span> git-into-gsoc start</p>
-              <label for="know">1 of 4. Languages and tools you know?</label>
-              <p class="line"><span class="k" aria-hidden="true">&gt;</span><input id="know" name="know" type="text" placeholder="python, javascript, java, c++" autocomplete="off" autocapitalize="none" spellcheck="false"><button type="submit" class="go">git in</button></p>
-              <p class="c note">Three more questions, then three organizations that fit you. Your answers stay on your computer.</p>
-            </form>
-          </div>
-<!-- The copy button takes the install line only. It used to take all three lines: zsh on macOS answered "command not found: #" at the comment, then ran the last line before the install was on the PATH. -->
-<pre id="panel-unix" role="tabpanel" aria-labelledby="tab-unix" tabindex="0" hidden><code class="copyable">curl -fsSL https://raw.githubusercontent.com/anandkaranubc/git-into-gsoc/main/install.sh | bash</code>
-<code><span class="c"># then, in a new terminal:</span>
-git-into-gsoc start</code></pre>
-<pre id="panel-windows" role="tabpanel" aria-labelledby="tab-windows" tabindex="0" hidden><code class="copyable">irm https://raw.githubusercontent.com/anandkaranubc/git-into-gsoc/main/install.ps1 | iex</code>
-<code><span class="c"># then, in a new PowerShell window:</span>
-git-into-gsoc start</code></pre>
+        <p class="lede">Google Summer of Code is an online program: you work on open source with a mentor, for a stipend. Answer four questions to see three organizations that fit what you know.</p>
+        <div class="term">
+          <form class="ask prompt" action="start/" method="get">
+            <label for="know">1 of 4. Which languages and tools do you know?</label>
+            <p class="line"><span class="k" aria-hidden="true">&gt;</span><input id="know" name="know" type="text" placeholder="python, java, c++" autocomplete="off" autocapitalize="none" spellcheck="false"><button type="submit" class="go">git in</button></p>
+            <p class="c note">Your answers stay on your computer.</p>
+          </form>
         </div>
-
-        <p class="fine" data-install-note>No Python? The installer offers <a href="https://docs.astral.sh/uv/">uv</a>, which brings its own. <a href="docs/guide/02-install/">Other ways to install</a>.</p>
+        <p class="season">GSoC 2027: organizations are named on 18 February, and proposals close on 30 March. <a href="gsoc-2027/">Dates and rules</a></p>
       </div>
     </div>
   </section>
-
-  <section class="section film" id="film" aria-labelledby="film-title">
-    <div class="wrap">
+  <section class="section proof" aria-labelledby="proof-title">
+    <div class="wrap two">
       <div class="section-head">
-        <h2 id="film-title" class="pixel">see the whole path first.</h2>
+        <h2 id="proof-title" class="pixel">every reason names its source.</h2>
+        <p>The official list is too long to read through. You get three organizations, each with why it fits you and where we read that.</p>
+        <p>It tells you how well the work suits you. It never guesses your chance of getting in.</p>
       </div>
+      <figure class="example">
+        <figcaption>Example: someone who knows Python and likes science</figcaption>
+        <ul class="matches"><li>
+          <h3>MDAnalysis</h3>
+          <p>Analysis of molecular simulations data with Python</p>
+          <div class="why"><p>Science and research software · Uses Python</p><p>6 ideas in 2026: 4 easy, 2 medium</p></div>
+          <details open><summary>Where this comes from</summary><ul>
+            <li>Topic Science and research software: topic tag 'science' on its official GSoC listing; official category 'Science and medicine'</li>
+            <li>Skill Python: tech tag 'python' on its official GSoC listing; its official GSoC tagline</li>
+          </ul></details>
+        </li></ul>
+      </figure>
+    </div>
+  </section>
+  <section class="section path" aria-labelledby="path-title">
+    <div class="wrap">
+      <h2 id="path-title" class="pixel">the whole path.</h2>
+      <div class="path-grid">
+        <ol class="journey">
+          <li>
+            <h3><a href="docs/guide/01-understand-gsoc/">Understand GSoC</a></h3>
+            <p>What it is, who can take part, and how applying works.</p>
+            <a class="lesson" data-for="learn" href="videos/gsoc-2027-changes/" aria-haspopup="dialog" data-clip="Xzxb7LWCkWM" data-start="0" data-title="GSoC 2027 Is Here! Important Changes You Must Know" data-full="videos/gsoc-2027-changes/" data-out="watch/home"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0H3V1H4V2H5V3H6V5H5V6H4V7H3V8H1Z"/></svg><span class="visually-hidden">Watch: </span>What changed for GSoC 2027 <small>7 min</small></a>
+          </li>
+          <li>
+            <h3><a href="docs/guide/04-find-organizations/">Find organizations</a></h3>
+            <p>Two or three communities whose work you would enjoy.</p>
+            <a class="lesson" data-for="discover" href="videos/choose-gsoc-organization/?t=224" aria-haspopup="dialog" data-clip="ZREFUdF4qVU" data-start="224" data-title="How to Choose the Right GSoC 2027 Organization (Step by Step)" data-full="videos/choose-gsoc-organization/?t=224" data-out="watch/home"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0H3V1H4V2H5V3H6V5H5V6H4V7H3V8H1Z"/></svg><span class="visually-hidden">Watch: </span>Pick your area, not your language <small>1:35</small></a>
+          </li>
+          <li>
+            <h3><a href="docs/guide/05-choose-an-issue/">Pick a repository and an issue</a></h3>
+            <p>Say hello, then find one small task nobody has taken.</p>
+            <a class="lesson" data-for="find_issues" href="videos/first-open-source-contribution/?t=1446" aria-haspopup="dialog" data-clip="rZ2en4UEJB0" data-start="1446" data-title="GSoC 2027: How to Make Your First Open Source Contribution" data-full="videos/first-open-source-contribution/?t=1446" data-out="watch/home"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0H3V1H4V2H5V3H6V5H5V6H4V7H3V8H1Z"/></svg><span class="visually-hidden">Watch: </span>Find a good first issue <small>2:02</small></a>
+          </li>
+          <li>
+            <h3><a href="docs/guide/06-first-contribution/">Make your first contribution</a></h3>
+            <p>One change you can explain line by line.</p>
+            <a class="lesson" data-for="contribute" href="videos/first-open-source-contribution/" aria-haspopup="dialog" data-clip="rZ2en4UEJB0" data-start="0" data-title="GSoC 2027: How to Make Your First Open Source Contribution" data-full="videos/first-open-source-contribution/" data-out="watch/home"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0H3V1H4V2H5V3H6V5H5V6H4V7H3V8H1Z"/></svg><span class="visually-hidden">Watch: </span>A first contribution, start to finish <small>48 min</small></a>
+          </li>
+          <li>
+            <h3><a href="docs/guide/07-prepare-a-proposal/">Prepare your proposal</a></h3>
+            <p>A plan built on that work and the feedback you got.</p>
+            <a class="lesson" data-for="proposal" href="videos/how-gsoc-selection-works/?t=597" aria-haspopup="dialog" data-clip="IVvRslNgmsY" data-start="597" data-title="GSoC 2027: How Selection Actually Works (A GSoC Mentor Explains)" data-full="videos/how-gsoc-selection-works/?t=597" data-out="watch/home"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0H3V1H4V2H5V3H6V5H5V6H4V7H3V8H1Z"/></svg><span class="visually-hidden">Watch: </span>How organizations filter and evaluate applications <small>2:10</small></a>
+          </li>
+        </ol>
+        <div class="film" id="film">
+          <h3 id="film-title">Or watch it in two minutes</h3>
       <div class="player film-player" data-film>
         <video controls playsinline preload="none" width="1920" height="1080" poster="film/poster.webp" aria-labelledby="film-title">
           <source src="film/film-1080.mp4" type="video/mp4">
@@ -154,157 +173,21 @@ git-into-gsoc start</code></pre>
         <p class="credit">The example student's answers put stdlib first; this project's maintainer is also a GSoC mentor at stdlib. Your own answers will give your own list.</p>
         <p class="credit">Music: "Calm synth music" by ZHRØ (<a href="https://freesound.org/people/ZHR%C3%98/sounds/636848/">Freesound</a>), CC BY 4.0, trimmed and mixed under the narration. The narrator is a synthetic voice.</p>
       </details>
-    </div>
-  </section>
-
-  <section class="section proof" aria-labelledby="proof-title">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="proof-title" class="pixel">every reason names its source.</h2>
-        <p>Many first-timers end up in a quiet repository, under an issue five people already claimed. The facts that prevent it exist, scattered across many sites. Each line below says where it came from.</p>
-      </div>
-      <div class="two">
-        <div>
-          <ul class="callouts">
-            <li tabindex="0" data-hl="fit"><b>A fit, not a promise</b><p>Strong, good, or partial says how well the work matches you. It never guesses your chance of being accepted.</p></li>
-            <li tabindex="0" data-hl="history"><b>Years and projects, from the archive</b><p>How many years an organization has taken part and how many contributors it accepted each year, read from the official archive.</p></li>
-            <li tabindex="0" data-hl="source"><b>The source, every time</b><p>A reason says where it came from: the <a href="https://summerofcode.withgoogle.com">official listing</a> and archive, the ideas page, the repositories on GitHub or GitLab.</p></li>
-          </ul>
-        </div>
-        <div class="term" aria-label="Recorded output of git-into-gsoc orgs">
-          <div class="term-bar"><span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>
-<pre class="out" tabindex="0"><code><span class="ln cmd"><span class="c">$</span> git-into-gsoc orgs --tech python --topics science -n 3</span><span class="ln">                           GSoC organizations                           </span><span class="ln">┏━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━┓</span><span class="ln" data-hl="fit">┃ <b>Fit </b> ┃ <b>Organization</b> ┃ <b>Why it fits </b> ┃ <b>Years</b> ┃ <b>Projects               </b> ┃</span><span class="ln">┡━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━┩</span><span class="ln" data-hl="fit">│ <span class="v">good</span> │ MDAnalysis   │ Topic:       │     7 │ &#x27;23:2 &#x27;24:3 &#x27;25:4 &#x27;26:3 │</span><span class="ln">│      │              │ Science and  │       │                         │</span><span class="ln">│      │              │ research     │       │                         │</span><span class="ln">│      │              │ software;    │       │                         │</span><span class="ln">│      │              │ Uses Python  │       │                         │</span><span class="ln" data-hl="fit">│ <span class="v">good</span> │ Open Science │ Topic:       │     2 │ &#x27;25:4 &#x27;26:7             │</span><span class="ln">│      │ Labs         │ Science and  │       │                         │</span><span class="ln">│      │              │ research     │       │                         │</span><span class="ln">│      │              │ software;    │       │                         │</span><span class="ln">│      │              │ Uses Python  │       │                         │</span><span class="ln" data-hl="fit">│ <span class="v">good</span> │ OSGeo (Open  │ Topic:       │    11 │ &#x27;23:7 &#x27;24:7 &#x27;25:9 &#x27;26:6 │</span><span class="ln">│      │ Source       │ Science and  │       │                         │</span><span class="ln">│      │ Geospatial   │ research     │       │                         │</span><span class="ln">│      │ Foundation)  │ software;    │       │                         │</span><span class="ln">│      │              │ Uses Python  │       │                         │</span><span class="ln">└──────┴──────────────┴──────────────┴───────┴─────────────────────────┘</span><span class="ln"><span class="c">2027 orgs are not announced yet; showing official 2026 participants, the</span></span><span class="ln" data-hl="history"><span class="c">   best predictor of who returns. Years: how many years it took part.   </span></span><span class="ln" data-hl="history"><span class="c">   Projects: contributor projects accepted per year (&#x27;24:5 means 5 in   </span></span><span class="ln"><span class="c">                                 2024).                                 </span></span><span class="ln"></span><span class="ln"><b>MDAnalysis</b></span><span class="ln">  • Topic Science and research software: topic tag <span class="k">&#x27;science&#x27;</span> on its </span><span class="ln" data-hl="source">official GSoC listing; official category <span class="k">&#x27;Science and medicine&#x27;</span></span><span class="ln" data-hl="source">  • Skill Python: tech tag <span class="k">&#x27;python&#x27;</span> on its official GSoC listing; its </span><span class="ln">official GSoC tagline</span><span class="ln" data-hl="source">  • <span class="v"><b>6</b></span> ideas on its <span class="v"><b>2026</b></span> ideas page; of the <span class="v"><b>6</b></span> that state a difficulty: <span class="v"><b>4</b></span> </span><span class="ln">easy, <span class="v"><b>2</b></span> medium</span><span class="ln" data-hl="history">  • Took part in GSoC every year <span class="v"><b>2020</b></span>-<span class="v"><b>2026</b></span></span><span class="ln"></span><span class="ln"><b>Open Science Labs</b></span><span class="ln">  • Topic Science and research software: topic tag <span class="k">&#x27;open-science&#x27;</span> on its</span><span class="ln" data-hl="source">official GSoC listing; its official GSoC description</span><span class="ln" data-hl="source">  • Skill Python: tech tag <span class="k">&#x27;python&#x27;</span> on its official GSoC listing; main </span><span class="ln" data-hl="source">language of <span class="v"><b>2</b></span> of its <span class="v"><b>3</b></span> GitHub repositories pushed in the last year</span><span class="ln" data-hl="source">  • <span class="v"><b>22</b></span> ideas on its <span class="v"><b>2026</b></span> ideas page</span><span class="ln"><span class="c">(shortened here: 20 more lines in the real run)</span></span></code></pre>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section path" aria-labelledby="journey-title">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="journey-title" class="pixel">ten steps. one contribution.</h2>
-        <p>Skip what you know. Loop when you need to.</p>
-      </div>
-      <div class="track">
-        <span class="you" aria-hidden="true"></span>
-        <ol class="journey">
-          <li>
-            <svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M0 2H1V1H5V2H7V1H11V2H12V10H11V11H1V10H0ZM2 2V9H5V3H4V2ZM7 3V9H10V2H8V3Z"/></svg>
-            <h3>Learn</h3>
-            <p>What GSoC is, what it isn't, and where you are in the year.</p>
-            <p class="links"><a href="docs/guide/01-understand-gsoc/">Understand GSoC</a> <a class="lesson" data-for="learn" href="videos/gsoc-2027-changes/" aria-haspopup="dialog" data-clip="Xzxb7LWCkWM" data-start="0" data-title="GSoC 2027 Is Here! Important Changes You Must Know" data-full="videos/gsoc-2027-changes/" data-out="watch/home"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0H3V1H4V2H5V3H6V5H5V6H4V7H3V8H1Z"/></svg><span class="visually-hidden">Watch: </span>What changed for GSoC 2027 <small>7 min</small></a></p>
-            <details class="run" data-step="program"><summary>See the output</summary><div class="term" data-run><div class="term-bar"><span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div><pre class="out" tabindex="0"><code><span class="ln cmd"><span class="c">$</span> git-into-gsoc program --year 2027</span><span class="ln">╭─────────────────────────── git-into-gsoc ────────────────────────────╮</span><span class="ln">│ <b>GSoC 2027</b>  dates: <span class="k">official</span>                                           │</span><span class="ln">│ <span class="v"><b>Now:</b></span> Program announced                                               │</span><span class="ln">│ Read the rules and FAQ. The organization list is not out yet, so     │</span><span class="ln">│ keep contributing to organizations that took part last year.         │</span><span class="ln">│                                                                      │</span><span class="ln">│ <span class="c">Official dates from summerofcode.withgoogle.com.</span>                     │</span><span class="ln">│ Verify: https://developers.google.com/open-source/gsoc/timeline      │</span><span class="ln">╰──────────────────────────────────────────────────────────────────────╯</span><span class="ln">                      Timeline (medium projects)                       </span><span class="ln">┏━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━┓</span><span class="ln">┃<b> </b><b>Date (UTC)</b><b> </b>┃<b> </b><b>Milestone                                   </b><b> </b>┃<b> </b><b>   When</b><b> </b>┃</span><span class="ln">┡━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━┩</span><span class="ln">│<span class="c"> </span><span class="c">2026-12-09</span><span class="c"> </span>│<span class="c"> </span><span class="c">Program Announce Date                       </span><span class="c"> </span>│<span class="c"> </span><span class="c"> 1d ago</span><span class="c"> </span>│</span><span class="ln">│ 2027-01-18 │ Org Applications Open                        │  in 39d │</span><span class="ln">│ 2027-02-02 │ Org Application Deadline                     │  in 54d │</span><span class="ln">│ 2027-02-17 │ Org Notification Date                        │  in 69d │</span><span class="ln">│ 2027-02-18 │ Accepted Orgs Announced                      │  in 70d │</span><span class="ln">│ 2027-03-15 │ Contributor Proposals Open                   │  in 95d │</span><span class="ln">│ 2027-03-30 │ Proposal Deadline                            │ in 110d │</span><span class="ln">│ 2027-04-20 │ Proposal Ranking Deadline                    │ in 131d │</span><span class="ln">│ 2027-04-28 │ Projects Announced to Orgs                   │ in 139d │</span><span class="ln"><span class="c">(shortened here: 25 more lines in the real run)</span></span></code></pre></div></details>
-          </li>
-          <li>
-            <svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2H2V1H3V0H8V1H9V2H10V6H9V7H10V8H11V9H12V11H9V10H8V9H7V8H3V7H2V6H1ZM3 2V6H8V2Z"/></svg>
-            <h3>Discover</h3>
-            <p>A short list of organizations, each with a reason it fits you.</p>
-            <p class="links"><a href="docs/guide/04-find-organizations/">Find organizations</a> <a class="lesson" data-for="discover" href="videos/choose-gsoc-organization/?t=224" aria-haspopup="dialog" data-clip="ZREFUdF4qVU" data-start="224" data-title="How to Choose the Right GSoC 2027 Organization (Step by Step)" data-full="videos/choose-gsoc-organization/?t=224" data-out="watch/home"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0H3V1H4V2H5V3H6V5H5V6H4V7H3V8H1Z"/></svg><span class="visually-hidden">Watch: </span>Pick your area, not your language <small>1:35</small></a></p>
-            <details class="run" data-step="org"><summary>See the output</summary><div class="term" data-run><div class="term-bar"><span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div><pre class="out" tabindex="0"><code><span class="ln cmd"><span class="c">$</span> git-into-gsoc org &quot;MDAnalysis&quot;</span><span class="ln">╭────────────────────────── 2026 · accepted ───────────────────────────╮</span><span class="ln">│ <b>MDAnalysis</b>                                                           │</span><span class="ln">│ Analysis of molecular simulations data with Python                   │</span><span class="ln">│ Ideas:                                                               │</span><span class="ln">│ https://github.com/MDAnalysis/mdanalysis/wiki/GSoC-2026-Project-Idea │</span><span class="ln">│ s                                                                    │</span><span class="ln">│ Contributor guide:                                                   │</span><span class="ln">│ https://github.com/MDAnalysis/mdanalysis/wiki/Google-Summer-Of-Code  │</span><span class="ln">│ Source: https://github.com/MDAnalysis/mdanalysis                     │</span><span class="ln">│ Website: https://www.mdanalysis.org                                  │</span><span class="ln">│ GitHub: MDAnalysis                                                   │</span><span class="ln">│ Mailing list: https://github.com/MDAnalysis/mdanalysis/discussions   │</span><span class="ln">│ Chat: https://discord.com/channels/807348386012987462/               │</span><span class="ln">│ Blog: https://www.mdanalysis.org/blog/                               │</span><span class="ln">│ Tech: python, cython, c/c++  |  Topics: science,                     │</span><span class="ln">│ computational-chemistry, high-performance-computing,                 │</span><span class="ln">│ molecular-simulation, machine-learning                               │</span><span class="ln">│ Projects per year: &#x27;23:2 &#x27;24:3 &#x27;25:4 &#x27;26:3                           │</span><span class="ln">╰──────────────────────────────────────────────────────────────────────╯</span><span class="ln">       Recent accepted projects (for scope reference, never copy)       </span><span class="ln"><span class="c">(shortened here: 23 more lines in the real run)</span></span></code></pre></div></details>
-          </li>
-          <li>
-            <svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M0 7H3V10H4V4H7V10H8V1H11V11H0Z"/></svg>
-            <h3>Evaluate</h3>
-            <p>One or two repositories that merge newcomers' work.</p>
-            <p class="links"><a href="docs/guide/05-choose-an-issue/#will-a-newcomers-pr-land-here">Pick a repository</a> <a class="lesson" data-for="evaluate" href="videos/choose-gsoc-organization/?t=466" aria-haspopup="dialog" data-clip="ZREFUdF4qVU" data-start="466" data-title="How to Choose the Right GSoC 2027 Organization (Step by Step)" data-full="videos/choose-gsoc-organization/?t=466" data-out="watch/home"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0H3V1H4V2H5V3H6V5H5V6H4V7H3V8H1Z"/></svg><span class="visually-hidden">Watch: </span>Check if the project is alive <small>4:20</small></a></p>
-            <details class="run" data-step="repo"><summary>See the output</summary><div class="term" data-run><div class="term-bar"><span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div><pre class="out" tabindex="0"><code><span class="ln cmd"><span class="c">$</span> git-into-gsoc repo sympy/sympy</span><span class="ln">╭────────────────────── Repo health ───────────────────────╮</span><span class="ln">│ <b>sympy/sympy</b>  grade <b>A</b>  (100/100)                          │</span><span class="ln">│ Strong candidate. Go ahead with setup and pick an issue. │</span><span class="ln">╰──────────────────────────────────────────────────────────╯</span><span class="ln">  <span class="k">✓</span> Very recent activity (0d since push)</span><span class="ln">  <span class="k">✓</span> Has a CONTRIBUTING guide</span><span class="ln">  <span class="k">✓</span> Has a Code of Conduct</span><span class="ln">  <span class="k">✓</span> Issue/PR templates guide contributions</span><span class="ln">  <span class="k">✓</span> Has GitHub Actions workflows (automatic checks)</span><span class="ln">  <span class="k">✓</span> <span class="v"><b>2</b></span> open <span class="k">&#x27;good first issue&#x27;</span> <span class="v"><b>issue</b></span>(s) nobody is assigned to</span><span class="ln">  <span class="k">✓</span> <span class="v"><b>60</b></span>% of human PRs merged</span><span class="ln">  <span class="k">✓</span> Merges outside contributors&#x27; PRs (<span class="v"><b>57</b></span>% of <span class="v"><b>40</b></span>)</span><span class="ln">  <span class="k">✓</span> <span class="v"><b>19</b></span> different outside <span class="v"><b>author</b></span>(s) merged recently</span><span class="ln">  <span class="k">✓</span> Pull requests from outsiders get a human reply within ~3h (median)</span><span class="ln">  <span class="k">✓</span> <span class="v"><b>56</b></span> people landed their first and only commit in the last year (<span class="v"><b>168</b></span> </span><span class="ln">committers in total)</span><span class="ln">  <span class="c">·</span> <span class="v"><b>1</b></span> closed outside <span class="v"><b>PR</b></span>(s) landed through a maintainer&#x27;s own commit </span><span class="ln">(counted as merged here; GitHub shows them as closed)</span><span class="ln">  <span class="c">·</span> Merged PRs, the team&#x27;s included, land in ~5h (median)</span><span class="ln">  <span class="c">·</span> Merged outside PRs change ~<span class="v"><b>14</b></span> lines (median), so focused changes are</span><span class="ln">what land here</span><span class="ln">  <span class="c">·</span> GitHub found a license file but cannot tell which license it is; </span><span class="ln">read it to check that the code is open source</span><span class="ln"></span><span class="ln"><b>Getting set up</b></span><span class="ln">  • Dev container available: open in Codespaces/VS Code for a ready env</span><span class="ln">  • Python project (pyproject.toml)</span><span class="ln">  • Python project (setup.py)</span><span class="ln">  • Read first: </span><span class="ln"><span class="v">https://github.com/sympy/sympy/blob/master/CONTRIBUTING.md</span></span><span class="ln"></span><span class="ln">Next: git-into-gsoc orient sympy/sympy to see how the code is laid out, then git-into-gsoc issues --repo sympy/sympy for a free beginner issue.</span></code></pre></div></details>
-          </li>
-          <li>
-            <svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2H2V1H3V0H9V1H10V2H11V7H10V9H9V10H8V11H7V12H5V11H4V10H3V9H2V7H1ZM3 3V7H4V8H5V9H7V8H8V7H9V3H8V2H4V3ZM5 4H7V6H5Z"/></svg>
-            <h3>Orient</h3>
-            <p>You know where a change would go and how to test it.</p>
-            <p class="links"><a href="docs/guide/05-choose-an-issue/#get-your-bearings-in-the-repository">Get your bearings</a> <a class="lesson" data-for="orient" href="videos/first-open-source-contribution/?t=1005" aria-haspopup="dialog" data-clip="rZ2en4UEJB0" data-start="1005" data-title="GSoC 2027: How to Make Your First Open Source Contribution" data-full="videos/first-open-source-contribution/?t=1005" data-out="watch/home"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0H3V1H4V2H5V3H6V5H5V6H4V7H3V8H1Z"/></svg><span class="visually-hidden">Watch: </span>Fork, clone and set up the project <small>6:56</small></a></p>
-            <details class="run" data-step="orient"><summary>See the output</summary><div class="term" data-run><div class="term-bar"><span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div><pre class="out" tabindex="0"><code><span class="ln cmd"><span class="c">$</span> git-into-gsoc orient sympy/sympy</span><span class="ln">╭──────────────────────────── Orientation ─────────────────────────────╮</span><span class="ln">│ <b>sympy/sympy</b>  A computer algebra system written in pure Python        │</span><span class="ln">│ Languages: Python 99%, XSLT 1%, ANTLR 0%, Perl 0%  |  License: Other │</span><span class="ln">│ |  Last push: 0d ago                                                 │</span><span class="ln">│ <span class="c">As of commit 08d67a46f2 on master</span>                                    │</span><span class="ln">╰──────────────────────────────────────────────────────────────────────╯</span><span class="ln">  Code map (purpose is a guess from the directory name)   </span><span class="ln">┏━━━━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━┓</span><span class="ln">┃ <b>Directory    </b> ┃ <b>Files</b> ┃ <b>Mostly</b> ┃ <b>Purpose              </b> ┃</span><span class="ln">┡━━━━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━┩</span><span class="ln">│ sympy         │  1601 │ .py    │ source (main package) │</span><span class="ln">│ doc           │   415 │ .rst   │ docs                  │</span><span class="ln">│ bin           │    28 │ .py    │ tooling               │</span><span class="ln">│ .github       │    10 │ .yml   │ tooling               │</span><span class="ln">│ release       │     9 │ .py    │ unknown               │</span><span class="ln">│ .ci           │     5 │ .json  │ unknown               │</span><span class="ln">│ data          │     3 │ (none) │ data                  │</span><span class="ln">│ .circleci     │     1 │ .yml   │ tooling               │</span><span class="ln">│ .devcontainer │     1 │ .json  │ unknown               │</span><span class="ln">│ .             │    21 │        │ project root          │</span><span class="ln">└───────────────┴───────┴────────┴───────────────────────┘</span><span class="ln"></span><span class="ln"><b>How CI runs the tests</b></span><span class="ln">  <span class="c">CI is the set of checks GitHub runs on every pull request.</span></span><span class="ln">  pytest -n auto --timeout <span class="v"><b>10</b></span> --<span class="w">durations</span>=<span class="v"><b>50</b></span> --durations-<span class="w">min</span>=<span class="v"><b>5</b></span>  </span><span class="ln"><span class="c">(</span><span class="c">.github/workflows/runtests.yml</span><span class="c">)</span></span><span class="ln">  pytest -Werror -n auto  <span class="c">(</span><span class="c">.github/workflows/runtests.yml</span><span class="c">)</span></span><span class="ln">  pytest -n auto  <span class="c">(</span><span class="c">.github/workflows/runtests.yml</span><span class="c">)</span></span><span class="ln">  pytest -m slow --timeout <span class="v"><b>595</b></span> -n auto -v --<span class="w">durations</span>=<span class="v"><b>0</b></span>  </span><span class="ln"><span class="c">(</span><span class="c">.github/workflows/runtests.yml</span><span class="c">)</span></span><span class="ln">  CI uses Python <span class="v"><b>3.10</b></span>, <span class="v"><b>3.11</b></span>, <span class="v"><b>3.12</b></span>, <span class="v"><b>3.13</b></span>, <span class="v"><b>3.14</b></span>, <span class="v"><b>3.15</b></span>, pypy2.<span class="v"><b>7</b></span>, pypy-<span class="v"><b>3.11</b></span>;</span><span class="ln">most jobs use <span class="v"><b>3.14</b></span>  <span class="c">(</span><span class="c">.github/workflows/runtests.yml</span><span class="c">)</span></span><span class="ln">  CI runs on these systems: ubuntu-latest</span><span class="ln">  Dev container present: open in Codespaces or VS Code for a ready </span><span class="ln"><span class="c">(shortened here: 55 more lines in the real run)</span></span></code></pre></div></details>
-          </li>
-          <li>
-            <svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M0 1H12V8H5V9H4V10H2V9H3V8H0ZM2 2V7H10V2ZM3 4H5V5H3ZM7 4H9V5H7Z"/></svg>
-            <h3>Community</h3>
-            <p>Mentors recognize your name from useful questions, before you claim anything.</p>
-            <p class="links"><a href="docs/guide/05-choose-an-issue/#introduce-yourself-to-the-community">Introduce yourself</a> <a class="lesson" data-for="community" href="videos/gsoc-2027-changes/?t=103" aria-haspopup="dialog" data-clip="Xzxb7LWCkWM" data-start="103" data-title="GSoC 2027 Is Here! Important Changes You Must Know" data-full="videos/gsoc-2027-changes/?t=103" data-out="watch/home"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0H3V1H4V2H5V3H6V5H5V6H4V7H3V8H1Z"/></svg><span class="visually-hidden">Watch: </span>Contact organizations before opening PRs <small>0:27</small></a></p>
-            <details class="run" data-step="draft-intro"><summary>See the output</summary><div class="term" data-run><div class="term-bar"><span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div><pre class="out" tabindex="0"><code><span class="ln cmd"><span class="c">$</span> git-into-gsoc draft intro --org SymPy</span><span class="ln">╭──────────────────────────── Draft: intro ────────────────────────────╮</span><span class="ln">│ In https://groups.google.com/g/sympy, once:                          │</span><span class="ln">│                                                                      │</span><span class="ln">│ Hi, I&#x27;m &lt;name&gt; (GitHub: &lt;handle&gt;). I&#x27;m new to SymPy and preparing    │</span><span class="ln">│ for GSoC 2027.                                                       │</span><span class="ln">│ I read &lt;CONTRIBUTING or the developer guide&gt; and got &lt;component&gt;     │</span><span class="ln">│ running on &lt;OS&gt;.                                                     │</span><span class="ln">│ I&#x27;m interested in &lt;area&gt; because &lt;one concrete reason tied to the    │</span><span class="ln">│ ideas page or your own use&gt;.                                         │</span><span class="ln">│ I&#x27;m looking at &lt;issue URL&gt;; before I start, &lt;one specific question&gt;. │</span><span class="ln">╰──────────────────────────────────────────────────────────────────────╯</span><span class="ln"><b>Fill these with real observations before sending</b></span><span class="ln">  ☐ What you read or ran before writing</span><span class="ln">  ☐ One specific question</span><span class="ln">  ☐ The area you care about and why</span><span class="ln"></span><span class="ln"><b>Rules, with sources</b></span><span class="ln">  <span class="c">General practice, from projects that wrote it down:</span></span><span class="ln">  • Post in the public channel. Never private-message someone you do not</span><span class="ln">know without asking in public first.</span><span class="ln">    <span class="c">https://google.github.io/gsocguides/student/communication-best-pract</span></span><span class="ln"><span class="c">ices</span></span><span class="ln">  • Read the channel for a few days first; bring at least a few real </span><span class="ln">questions before offering opinions.</span><span class="ln"><span class="c">(shortened here: 6 more lines in the real run)</span></span></code></pre></div></details>
-          </li>
-          <li>
-            <svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M0 4H1V2H2V1H4V0H8V1H10V2H11V4H12V8H11V10H10V11H8V12H4V11H2V10H1V8H0ZM2 4V8H3V9H4V10H8V9H9V8H10V4H9V3H8V2H4V3H3V4ZM4 5H5V4H7V5H8V7H7V8H5V7H4Z"/></svg>
-            <h3>Find an issue</h3>
-            <p>One available, well-specified issue you can reproduce.</p>
-            <p class="links"><a href="docs/guide/05-choose-an-issue/#find-an-issue-that-is-actually-free">Choose an issue</a> <a class="lesson" data-for="find_issues" href="videos/first-open-source-contribution/?t=1446" aria-haspopup="dialog" data-clip="rZ2en4UEJB0" data-start="1446" data-title="GSoC 2027: How to Make Your First Open Source Contribution" data-full="videos/first-open-source-contribution/?t=1446" data-out="watch/home"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0H3V1H4V2H5V3H6V5H5V6H4V7H3V8H1Z"/></svg><span class="visually-hidden">Watch: </span>Find a good first issue <small>2:02</small></a></p>
-            <details class="run" data-step="issues"><summary>See the output</summary><div class="term" data-run><div class="term-bar"><span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div><pre class="out" tabindex="0"><code><span class="ln cmd"><span class="c">$</span> git-into-gsoc issues --repo sympy/sympy -n 5</span><span class="ln">                       Beginner-friendly issues                        </span><span class="ln">┏━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓</span><span class="ln">┃ <b>Score</b> ┃ <b>Status      </b> ┃ <b>Issue                                       </b> ┃</span><span class="ln">┡━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩</span><span class="ln">│    96 │ <span class="k">available</span>    │ sympy/sympy#5315                             │</span><span class="ln">│       │              │ Module names are imported with from sympy    │</span><span class="ln">│       │              │ import *                                     │</span><span class="ln">│       │              │ <span class="c">SymPy</span>                                        │</span><span class="ln">│       │              │ <span class="c">filed by a maintainer</span>                        │</span><span class="ln">│       │              │ <span class="w">! open since 2011</span>                            │</span><span class="ln">│    41 │ <span class="d">likely taken</span> │ sympy/sympy#11166                            │</span><span class="ln">│       │              │ Clean up periodic_argument                   │</span><span class="ln">│       │              │ <span class="c">SymPy</span>                                        │</span><span class="ln">│       │              │ <span class="c">filed by a maintainer</span>                        │</span><span class="ln">│       │              │ <span class="w">! 6 people have asked to work on it</span>          │</span><span class="ln">│    34 │ <span class="d">likely taken</span> │ sympy/sympy#6588                             │</span><span class="ln">│       │              │ Docstring formatting for section titles      │</span><span class="ln">│       │              │ <span class="c">SymPy</span>                                        │</span><span class="ln">│       │              │ <span class="c">filed by a maintainer</span>                        │</span><span class="ln">│       │              │ <span class="w">! open since 2012</span>                            │</span><span class="ln">└───────┴──────────────┴──────────────────────────────────────────────┘</span><span class="ln"><span class="c"> Searching sympy/sympy. Left out: issues with an assignee or a linked  </span></span><span class="ln"><span class="c">pull request, and ones not updated in a year, so `repo` may count more.</span></span><span class="ln"><span class="c">  Using this repository&#x27;s own beginner label(s) &#x27;Easy to Fix&#x27; first.   </span></span><span class="ln"><span class="c">Next: check the one you like before you comment: git-into-gsoc issue </span></span><span class="ln"><span class="c">sympy/sympy#</span><span class="c"><b>5315</b></span><span class="c"> --track</span></span></code></pre></div></details>
-          </li>
-          <li>
-            <svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M0 5H2V3H4V4H5V5H6V7H5V8H4V9H2V7H0ZM6 1H12V11H6V8H8V10H10V2H8V4H6Z"/></svg>
-            <h3>Contribute</h3>
-            <p>A focused pull request you can explain line by line.</p>
-            <p class="links"><a href="docs/guide/06-first-contribution/">First contribution</a> <a class="lesson" data-for="contribute" href="videos/first-open-source-contribution/" aria-haspopup="dialog" data-clip="rZ2en4UEJB0" data-start="0" data-title="GSoC 2027: How to Make Your First Open Source Contribution" data-full="videos/first-open-source-contribution/" data-out="watch/home"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0H3V1H4V2H5V3H6V5H5V6H4V7H3V8H1Z"/></svg><span class="visually-hidden">Watch: </span>A first contribution, start to finish <small>48 min</small></a></p>
-            <details class="run" data-step="draft-pr"><summary>See the output</summary><div class="term" data-run><div class="term-bar"><span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div><pre class="out" tabindex="0"><code><span class="ln cmd"><span class="c">$</span> git-into-gsoc draft pr --repo sympy/sympy</span><span class="ln">╭───────────────────────────── Draft: pr ──────────────────────────────╮</span><span class="ln">│ Start from the project&#x27;s own template,                               │</span><span class="ln">│ .github/PULL_REQUEST_TEMPLATE.md, and fill in every section. Make    │</span><span class="ln">│ sure it covers:                                                      │</span><span class="ln">│                                                                      │</span><span class="ln">│ Title: &lt;imperative, under 70 characters, in the project&#x27;s style&gt;     │</span><span class="ln">│                                                                      │</span><span class="ln">│ Problem: &lt;what was broken or confusing&gt;. Fixes #&lt;issue&gt;.             │</span><span class="ln">│ Change: &lt;what changed and why; alternatives considered; known        │</span><span class="ln">│ shortcomings&gt;                                                        │</span><span class="ln">│ Validation: ran `pytest -n auto --timeout 10 --durations=50          │</span><span class="ln">│ --durations-min=5`; &lt;result&gt;. &lt;new or updated tests&gt;                 │</span><span class="ln">│ Duplicates checked: &lt;searched open PRs for ...; none found / #123    │</span><span class="ln">│ differs because ...&gt;                                                 │</span><span class="ln">│ Review guidance: &lt;where to look first; one thing I am unsure about&gt;  │</span><span class="ln">│ AI disclosure: &lt;tools used and for what, as the project&#x27;s template   │</span><span class="ln">│ asks&gt;                                                                │</span><span class="ln">│                                                                      │</span><span class="ln">│ Before you start, once:                                              │</span><span class="ln">│   git clone https://github.com/&lt;your-github-username&gt;/sympy.git   #  │</span><span class="ln">│ after forking sympy/sympy on GitHub                                  │</span><span class="ln">│   cd sympy &amp;&amp; git remote add upstream                                │</span><span class="ln">│ https://github.com/sympy/sympy.git &amp;&amp; git fetch upstream             │</span><span class="ln">│   git switch -c &lt;short-branch-name&gt; upstream/master                  │</span><span class="ln">│   python3 -m venv .venv &amp;&amp; source .venv/bin/activate   # Windows:    │</span><span class="ln">│ .venv\Scripts\activate                                               │</span><span class="ln">│   pip install -r requirements-dev.txt   # install as CI does         │</span><span class="ln">│   pytest -n auto --timeout 10 --durations=50 --durations-min=5   #   │</span><span class="ln">│ run the tests once before changing anything                          │</span><span class="ln">│ When the change is ready:                                            │</span><span class="ln">│   git push -u origin &lt;short-branch-name&gt;   # then open the pull      │</span><span class="ln">│ request against master                                               │</span><span class="ln">╰──────────────────────────────────────────────────────────────────────╯</span><span class="ln"><b>Fill these with real observations before sending</b></span><span class="ln">  ☐ Problem and issue link</span><span class="ln">  ☐ What changed and why</span><span class="ln">  ☐ Validation: commands run and results</span><span class="ln">  ☐ Duplicates checked</span><span class="ln"></span><span class="ln"><b>Rules, with sources</b></span><span class="ln">  <span class="c">General practice, from projects that wrote it down:</span></span><span class="ln">  • The first line is short and imperative; the body says what changed </span><span class="ln">and why, and names shortcomings.</span><span class="ln">    <span class="c">https://google.github.io/eng-practices/review/developer/cl-descripti</span></span><span class="ln"><span class="c">ons.html</span></span><span class="ln">  • Every pull request costs reviewer time; keep it small, one logical </span><span class="ln"><span class="c">(shortened here: 9 more lines in the real run)</span></span></code></pre></div></details>
-          </li>
-          <li>
-            <svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M0 3H1V2H2V1H4V0H8V1H10V2H11V4H12V5H11V6H8V5H7V4H9V3H8V2H4V3H3V4H2V5H0ZM0 7H1V6H4V7H5V8H3V9H4V10H8V9H9V8H10V7H12V9H11V10H10V11H8V12H4V11H2V10H1V8H0Z"/></svg>
-            <h3>Iterate</h3>
-            <p>Every review comment answered, through to a merge or a clear no.</p>
-            <p class="links"><a href="docs/guide/06-first-contribution/#see-it-through-review">See it through review</a> <a class="lesson" data-for="iterate" href="videos/gsoc-rejection-to-mentor/?t=910" aria-haspopup="dialog" data-clip="RjqTWjdtIB8" data-start="910" data-title="From GSoC Rejection to Mentor: Lessons for GSoC 2027" data-full="videos/gsoc-rejection-to-mentor/?t=910" data-out="watch/home"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0H3V1H4V2H5V3H6V5H5V6H4V7H3V8H1Z"/></svg><span class="visually-hidden">Watch: </span>The benchmark fix that changed things <small>2:47</small></a></p>
-            <details class="run" data-step="draft-review"><summary>See the output</summary><div class="term" data-run><div class="term-bar"><span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div><pre class="out" tabindex="0"><code><span class="ln cmd"><span class="c">$</span> git-into-gsoc draft review-reply --repo sympy/sympy</span><span class="ln">╭──────────────────────── Draft: review-reply ─────────────────────────╮</span><span class="ln">│ Under each review comment:                                           │</span><span class="ln">│                                                                      │</span><span class="ln">│ Done in &lt;commit&gt;: &lt;what changed&gt;.                                    │</span><span class="ln">│ or                                                                   │</span><span class="ln">│ I kept this as is because &lt;reason with evidence&gt;; happy to change it │</span><span class="ln">│ if you prefer &lt;alternative&gt;.                                         │</span><span class="ln">│ or                                                                   │</span><span class="ln">│ I don&#x27;t follow this one. Do you mean &lt;reading A&gt; or &lt;reading B&gt;?     │</span><span class="ln">╰──────────────────────────────────────────────────────────────────────╯</span><span class="ln"><b>Fill these with real observations before sending</b></span><span class="ln">  ☐ Which comment you are answering</span><span class="ln">  ☐ What you changed or why you did not</span><span class="ln">  ☐ A question if you are unsure</span><span class="ln"></span><span class="ln"><b>Rules, with sources</b></span><span class="ln">  <span class="c">General practice, from projects that wrote it down:</span></span><span class="ln">  • Reply to every review comment; do not resolve threads you did not </span><span class="ln">start.</span><span class="ln">    <span class="c">https://arxiv.org/pdf/2302.05058</span></span><span class="ln">  • When you do not understand a comment, say so and ask; do not guess </span><span class="ln">or get defensive.</span><span class="ln"><span class="c">(shortened here: 4 more lines in the real run)</span></span></code></pre></div></details>
-          </li>
-          <li>
-            <svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M0 0H8V1H9V2H10V3H11V4H12V12H0ZM2 1V11H10V4H6V1ZM3 5H8V6H3ZM3 7H8V8H3ZM3 9H8V10H3Z"/></svg>
-            <h3>Proposal</h3>
-            <p>An original draft shaped by the organization's template and feedback.</p>
-            <p class="links"><a href="docs/guide/07-prepare-a-proposal/">Prepare a proposal</a> <a class="lesson" data-for="proposal" href="videos/how-gsoc-selection-works/?t=597" aria-haspopup="dialog" data-clip="IVvRslNgmsY" data-start="597" data-title="GSoC 2027: How Selection Actually Works (A GSoC Mentor Explains)" data-full="videos/how-gsoc-selection-works/?t=597" data-out="watch/home"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0H3V1H4V2H5V3H6V5H5V6H4V7H3V8H1Z"/></svg><span class="visually-hidden">Watch: </span>How organizations filter and evaluate applications <small>2:10</small></a></p>
-            <details class="run" data-step="proposal"><summary>See the output</summary><div class="term" data-run><div class="term-bar"><span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div><pre class="out" tabindex="0"><code><span class="ln cmd"><span class="c">$</span> git-into-gsoc proposal</span><span class="ln"><b>Checklist</b></span><span class="ln">☐ Follow the organization&#x27;s proposal template: Missing required sections</span><span class="ln">is a common reason proposals are rejected.</span><span class="ln">☐ Link prior contributions to the org: Link your merged pull requests, </span><span class="ln">issues, reviews, or docs.</span><span class="ln">☐ Show community interaction: Take part in the public chat or mailing </span><span class="ln">list before you submit.</span><span class="ln">☐ Clear scope, milestones, and weekly plan: Say what you will deliver </span><span class="ln">each week, what is optional, and what you will cut if you fall behind.</span><span class="ln">☐ Respect the org&#x27;s AI policy: Say how you will use AI, or not, </span><span class="ln">following the organization&#x27;s rules.</span><span class="ln">☐ Original authorship: Write in your own voice. You must understand </span><span class="ln">every claim.</span><span class="ln">☐ Submit only via the official GSoC site: Emailing a proposal to a </span><span class="ln">mentor is not a submission.</span><span class="ln"></span><span class="ln"><b>Suggested structure</b></span><span class="ln">  <span class="v"><b>1</b></span>. Synopsis: one paragraph on the problem and what you will deliver</span><span class="ln">  <span class="v"><b>2</b></span>. Benefits to the community</span><span class="ln">  <span class="v"><b>3</b></span>. Deliverables, and what is out of scope</span><span class="ln">  <span class="v"><b>4</b></span>. Implementation plan with milestones</span><span class="ln">  <span class="v"><b>5</b></span>. Week-by-week timeline, with spare time for surprises</span><span class="ln">  <span class="v"><b>6</b></span>. Related work and design notes</span><span class="ln">  <span class="v"><b>7</b></span>. About you: relevant experience and links to your contributions</span><span class="ln">  <span class="v"><b>8</b></span>. How you will use AI, following the organization&#x27;s policy</span><span class="ln"></span><span class="ln"><span class="c">Check a draft: git-into-gsoc proposal draft.md --github you</span></span></code></pre></div></details>
-          </li>
-          <li>
-            <svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M0 1H12V11H0ZM2 2V10H10V4H9V5H8V7H7V8H6V9H5V8H4V7H3V5H5V6H6V5H7V4H8V3H10V2Z"/></svg>
-            <h3>Track</h3>
-            <p>A weekly log, a shortlist, and always one manageable next step.</p>
-            <p class="links"><a href="docs/guide/08-track-progress/">Track progress</a> <a class="lesson" data-for="track" href="videos/how-gsoc-selection-works/?t=1061" aria-haspopup="dialog" data-clip="IVvRslNgmsY" data-start="1061" data-title="GSoC 2027: How Selection Actually Works (A GSoC Mentor Explains)" data-full="videos/how-gsoc-selection-works/?t=1061" data-out="watch/home"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0H3V1H4V2H5V3H6V5H5V6H4V7H3V8H1Z"/></svg><span class="visually-hidden">Watch: </span>Why GSoC rejection doesn&#x27;t mean failure <small>0:31</small></a></p>
-            <details class="run" data-step="next"><summary>See the output</summary><div class="term" data-run><div class="term-bar"><span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div><pre class="out" tabindex="0"><code><span class="ln cmd"><span class="c">$</span> git-into-gsoc next</span><span class="ln">╭─────────────────────────── Where you are ────────────────────────────╮</span><span class="ln">│ <b>GSoC 2027</b>  dates: <span class="k">official</span>                                           │</span><span class="ln">│ <span class="v"><b>Now:</b></span> Program announced                                               │</span><span class="ln">│ Read the rules and FAQ. The organization list is not out yet, so     │</span><span class="ln">│ keep contributing to organizations that took part last year.         │</span><span class="ln">╰──────────────────────────────────────────────────────────────────────╯</span><span class="ln"></span><span class="ln"><b>Coming up</b></span><span class="ln">  <span class="v"><b>2027</b></span>-<span class="v"><b>01</b></span>-<span class="v"><b>18</b></span>  Org Applications Open  in 39d</span><span class="ln"></span><span class="ln"><b>Do next</b></span><span class="ln">  <span class="v"><b>1</b></span>. Answer four questions so every recommendation fits you</span><span class="ln">     <span class="v">git-into-gsoc start</span></span><span class="ln">     <span class="c">It saves your profile, which recommendations, starter issues, and </span></span><span class="ln"><span class="c">this command use.</span></span><span class="ln">  <span class="v"><b>2</b></span>. Shortlist <span class="v"><b>3</b></span> organizations that fit your skills</span><span class="ln">     <span class="v">git-into-gsoc orgs --tech python   # then, for each: git-into-gsoc </span></span><span class="ln"><span class="v">org </span><span class="v">&quot;NAME&quot;</span><span class="v"> --shortlist</span></span><span class="ln">     <span class="c">Everything downstream </span><span class="c"><b>(</b></span><span class="c">repos, issues, proposal</span><span class="c"><b>)</b></span><span class="c"> hangs off a </span></span><span class="ln"><span class="c">shortlist.</span></span><span class="ln"></span><span class="ln"><span class="c">Actions are suggestions from your saved progress and public data. Dates </span></span><span class="ln"><span class="c">for unpublished years are estimates; verify on the official site.</span></span></code></pre></div></details>
-          </li>
-        </ol>
-        <p class="arrival">
-          <img class="only-light" src="brand/stamps/stamp-merged-ink.svg" alt="Stamp: merged." width="692" height="120">
-          <img class="only-dark" src="brand/stamps/stamp-merged-open.svg" alt="" width="692" height="120">
-        </p>
-        <div class="screen" aria-live="off">
-          <div class="term">
-            <div class="term-bar"><span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="step" data-screen-step>01 learn</span></span></div>
-<pre class="out" tabindex="0"><code data-screen-out></code></pre>
+          <div class="rule">
+            <img src="brand/stickers/sticker-no-driveby.svg" alt="no drive-by prs" width="440" height="64">
+            <p>One change you understand is worth more than twenty you do not. Do not comment only "please assign me", and do not send work you cannot explain.</p>
           </div>
         </div>
       </div>
     </div>
   </section>
-
-
-  <section class="section" aria-labelledby="rules-title">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="rules-title" class="pixel">house rules.</h2>
-      </div>
-      <ul class="rules">
-        <li class="rule">
-          <img src="brand/stickers/sticker-no-driveby.svg" alt="Sticker: no drive-by prs" width="440" height="64">
-          <p>No typo farms, no mass "assign me" comments, no generated essays. One useful change you understand well enough to defend in review is worth more than twenty you don't.</p>
-        </li>
-        <li class="rule">
-          <img src="brand/stickers/sticker-door-open.svg" alt="Sticker: the door is open." width="440" height="64">
-          <p>The tool never posts, comments, or submits anything for you, and needs no account. Your progress stays in a file on your computer.</p>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="section assist" aria-labelledby="assist-title">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="assist-title" class="pixel">bring your assistant.</h2>
-        <p>The same tools work inside your AI assistant. <b>It can look things up for you. It still can't write your proposal</b>, and many organizations' AI policies say it shouldn't.</p>
-      </div>
-      <div class="two">
-        <div>
-          <ul class="clients" aria-label="Works with">
-            <li>Claude Code</li><li>Codex</li><li>Cursor</li><li>VS Code</li><li>Copilot CLI</li><li>Gemini CLI</li><li>Antigravity</li><li>Windsurf</li><li>any MCP client</li>
-          </ul>
-          <p>After installing, <code>git-into-gsoc setup</code> connects every assistant it finds. Plugins and manual setup are on the <a href="docs/assistants/">assistant page</a>.</p>
-          <details class="oneclick"><summary>Add it to one app with one click</summary>
+  <section class="section" id="install" aria-labelledby="install-title">
+    <div class="wrap two">
+      <div>
+        <h2 id="install-title" class="pixel">go further in a terminal.</h2>
+        <p>First-timers often end up in a quiet repository, under an issue five people already claimed. The free tool checks both: which repositories merge newcomers' work, and which beginner issues nobody has claimed. It needs no account and never posts anything for you.</p>
+        <p>It also works inside Claude Code, Codex, Cursor, VS Code, Gemini CLI and other AI assistants. Use them to look things up, and write the proposal yourself: Google asks you to. <a href="docs/assistants/">Connect your assistant</a></p>
+        <details><summary>Add it to one app with one click</summary>
           <p>All but the Claude Desktop download need <a href="https://docs.astral.sh/uv/">uv</a>.</p>
 <!-- generated:site-install-links -->
           <ul class="clients" aria-label="Add the server with one click">
@@ -317,44 +200,58 @@ git-into-gsoc start</code></pre>
             <li><a href="https://github.com/anandkaranubc/git-into-gsoc/releases/latest/download/git-into-gsoc.mcpb" data-out="install/claude-desktop-download">Claude Desktop (download)</a></li>
           </ul>
 <!-- /generated:site-install-links -->
-          </details>
-        </div>
+        </details>
+      </div>
+      <div>
         <div class="term">
-          <div class="term-bar"><span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>terminal</span><button class="copy" type="button" data-copy aria-label="Copy the setup commands"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M0 3H3V1H11V7H8V10H0ZM2 4V9H6V4ZM5 2V3H8V6H9V2Z"/></svg><span>copy</span></button></div>
-<pre><code class="copyable">git-into-gsoc setup
-git-into-gsoc doctor</code></pre>
-<pre aria-label="Then ask your assistant" tabindex="0"><span class="k">then ask, in your own words:</span>
-<span class="v">"I want to do Google Summer of Code. I know Python
-and like science. Where do I start?"</span></pre>
+          <div class="term-bar">
+            <div class="tabs" role="tablist" aria-label="Your system">
+              <button type="button" role="tab" id="tab-unix" aria-selected="true" aria-controls="panel-unix">macOS, Linux, WSL</button>
+              <button type="button" role="tab" id="tab-windows" aria-selected="false" aria-controls="panel-windows" tabindex="-1">Windows</button>
+            </div>
+            <button class="copy" type="button" data-copy aria-label="Copy the install command"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M0 3H3V1H11V7H8V10H0ZM2 4V9H6V4ZM5 2V3H8V6H9V2Z"/></svg><span>copy</span></button>
+          </div>
+<!-- The copy button takes the install line only. It used to take all three lines: zsh on macOS answered "command not found: #" at the comment, then ran the last line before the install was on the PATH. -->
+<pre id="panel-unix" role="tabpanel" aria-labelledby="tab-unix" tabindex="0"><code class="copyable">curl -fsSL https://raw.githubusercontent.com/anandkaranubc/git-into-gsoc/main/install.sh | bash</code>
+<code><span class="c"># then, in a new terminal:</span>
+git-into-gsoc start</code></pre>
+<pre id="panel-windows" role="tabpanel" aria-labelledby="tab-windows" tabindex="0" hidden><code class="copyable">irm https://raw.githubusercontent.com/anandkaranubc/git-into-gsoc/main/install.ps1 | iex</code>
+<code><span class="c"># then, in a new PowerShell window:</span>
+git-into-gsoc start</code></pre>
         </div>
+        <p class="fine">No Python? The installer takes care of it. <a href="docs/guide/02-install/">Other ways to install</a></p>
       </div>
     </div>
   </section>
 </main>
-
 <footer class="footer">
   <div class="wrap cols">
     <div>
       <p class="tagline pixel">git in.<span class="cursor" aria-hidden="true"></span></p>
       <p>git into gsoc is an independent, MIT-licensed project, not affiliated with or endorsed by Google. Google Summer of Code and GSoC are trademarks of Google LLC. Verify dates, organizations, and rules on the <a href="https://summerofcode.withgoogle.com">official program site</a> and follow each organization's <a href="https://developers.google.com/open-source/gsoc/resources/ai_guidance">AI policy</a>.</p>
     </div>
-    <ul>
+    <ul aria-label="Prepare">
       <li><a href="start/">Four questions</a></li>
       <li><a href="orgs/">All organizations</a></li>
-      <li><a href="gsoc-2027/">GSoC 2027: dates and how to prepare</a></li>
+      <li><a href="gsoc-2027/">GSoC 2027 dates and rules</a></li>
       <li><a href="docs/">Beginner guide</a></li>
       <li><a href="videos/">Videos</a></li>
-      <li><a href="docs/cli/">Every command</a></li>
+    </ul>
+    <ul aria-label="The free tool">
+      <li><a href="docs/guide/02-install/">Install the tool</a></li>
+      <li><a href="docs/cli/">Command reference</a></li>
       <li><a href="docs/sources/">Sources and limitations</a></li>
       <li><a href="docs/privacy/">Privacy</a></li>
-      <li><a href="https://github.com/anandkaranubc/git-into-gsoc">Source on GitHub</a></li>
-      <li><a href="https://github.com/anandkaranubc/git-into-gsoc/blob/main/CONTRIBUTING.md">Contribute</a></li>
-      <li><a href="https://github.com/anandkaranubc/git-into-gsoc/issues/new?template=feedback.yml">Tell us how it went</a> (a public GitHub issue)</li>
-      <li><a href="brand.html">Brand and assets</a></li>
+    </ul>
+    <ul aria-label="This project">
+      <li><a href="https://github.com/anandkaranubc/git-into-gsoc/">GitHub</a></li>
+      <li><a href="https://github.com/anandkaranubc/git-into-gsoc/blob/main/CONTRIBUTING.md">Improve this project</a></li>
+      <li><a href="https://github.com/anandkaranubc/git-into-gsoc/issues/new?template=feedback.yml">Send feedback on GitHub</a></li>
+      <li><a href="brand.html">Brand</a></li>
+      <li><button class="theme-toggle" type="button" data-theme-toggle>Dark theme</button></li>
     </ul>
   </div>
 </footer>
-
 <script>
   (function () {
     var root = document.documentElement;
@@ -364,12 +261,8 @@ and like science. Where do I start?"</span></pre>
       if (set) return set;
       return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     }
-    function paint() {
-      var dark = current() === "dark";
-      btn.textContent = dark ? "light" : "dark";
-      btn.setAttribute("aria-pressed", String(dark));
-      btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
-    }
+    // Names what a press does, so it needs no pressed state beside it.
+    function paint() { btn.textContent = current() === "dark" ? "Light theme" : "Dark theme"; }
     btn.addEventListener("click", function () {
       var next = current() === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
@@ -377,26 +270,12 @@ and like science. Where do I start?"</span></pre>
       paint();
     });
     paint();
-    // On a phone the theme switch and "git in" stand in the row above the page links. They are
-    // moved there in the page too, so the Tab key goes along each row in the order shown.
-    var links = document.querySelector(".nav-links");
-    var narrow = window.matchMedia("(max-width: 40em)");
-    function order() {
-      var ends = [links.querySelector(".tools"), links.querySelector(".cta")];
-      if (narrow.matches) links.prepend(ends[0], ends[1]);
-      else links.append(ends[0], ends[1]);
-    }
-    if (links && links.prepend) {
-      order();
-      if (narrow.addEventListener) narrow.addEventListener("change", order);
-    }
-
-    // Hero tabs: arrow keys move between them, as in any tab list. The copy button
-    // belongs to the install commands, so it hides behind the browser tab. Windows
-    // visitors see the PowerShell command before the bash one.
+  })();
+</script>
+<script>
+  (function () {
+    // Arrow keys move between the tabs, as in any tab list. A Windows visitor opens on theirs.
     var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
-    var heroCopy = document.querySelector("#install [data-copy]");
-    var installNote = document.querySelector("[data-install-note]");
     function choose(tab, focus) {
       tabs.forEach(function (t) {
         var on = t === tab;
@@ -404,25 +283,17 @@ and like science. Where do I start?"</span></pre>
         t.tabIndex = on ? 0 : -1;
         document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
       });
-      heroCopy.hidden = tab.getAttribute("data-tab") === "web";
-      installNote.hidden = heroCopy.hidden;
       if (focus) tab.focus();
     }
-    tabs.forEach(function (t) {
+    tabs.forEach(function (t, i) {
       t.addEventListener("click", function () { choose(t, false); });
       t.addEventListener("keydown", function (e) {
         if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
         e.preventDefault();
-        var i = tabs.indexOf(t);
-        choose(tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length], true);
+        choose(tabs[1 - i], true);
       });
     });
-    if (/Windows/i.test(navigator.userAgent)) {
-      var win = document.getElementById("tab-windows");
-      win.parentNode.insertBefore(win, document.getElementById("tab-unix"));
-      tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
-    }
-    installNote.hidden = true;
+    if (/Windows/i.test(navigator.userAgent)) choose(tabs[1], false);
 
     document.querySelectorAll("[data-copy]").forEach(function (b) {
       var label = b.getAttribute("aria-label"); // read once: a second click would see "Copied"

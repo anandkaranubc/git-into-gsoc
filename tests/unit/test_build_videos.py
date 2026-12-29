@@ -117,8 +117,7 @@ def test_the_home_page_steps_carry_their_phase_moment(site: Path) -> None:
     import build_site
 
     home = (site / "index.html").read_text(encoding="utf-8")
-    phases = ["learn", "discover", "evaluate", "orient", "community"]
-    phases += ["find_issues", "contribute", "iterate", "proposal", "track"]
+    phases = ["learn", "discover", "find_issues", "contribute", "proposal"]
     for phase in phases:
         assert build_site.watch_link(phase, "", "home") in home, phase
     assert home.count('data-out="watch/home"') == len(phases)
@@ -160,15 +159,16 @@ def test_the_index_lists_every_short_once_and_can_search_every_chapter(site: Pat
     moments = json.loads(index.split('id="moments">')[1].split("</script>")[0])["items"]
     chapters = sum(len(v.get("chapters", [])) for v in registry["videos"])
     assert len(moments) == chapters + len(listed)
-    # the numbered path, then the story as a card of its own
-    kinds = {
-        v["kind"]
+    # the numbered path, then every other long video in one row
+    others = [
+        v["slug"]
         for v in registry["videos"]
         if v["kind"] != "short" and v["slug"] not in registry["start_here"]
-    }
-    assert index.count('class="video-path"') == 1 + len(kinds)
-    assert "The story behind these lessons" in index
-    assert questions.count('class="shelf"') == 5
+    ]
+    assert index.count('class="video-path"') == 2
+    more = index.split("When you have more time")[1].split("</ul>")[0]
+    assert all(f'<h3><a href="{slug}/">' in more for slug in others)
+    assert questions.count('class="shelf"') == len(build_videos.STEPS)
     for slug in registry["start_here"]:
         assert f'<h3><a href="{slug}/">' in index
 
@@ -293,9 +293,9 @@ def test_an_organization_page_links_the_video_that_shows_it(site: Path) -> None:
         'class="org-video"' in shown
         and 'href="../../videos/first-open-source-contribution/"' in shown
     )
-    assert "Before you pick it:" not in shown
+    assert 'data-for="org_page"' not in shown
     other = (site / "orgs/sympy/index.html").read_text(encoding="utf-8")
-    assert "Before you pick it:" in other and "?t=466" in other
+    assert 'data-for="org_page"' in other and "?t=466" in other
 
 
 def test_raw_html_in_notes_is_shown_as_text() -> None:

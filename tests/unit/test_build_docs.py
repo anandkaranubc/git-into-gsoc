@@ -9,6 +9,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+from scripts.build_site import FOOTER, SITE_URL, nav  # noqa: E402
+
 HREF = re.compile(r'href="([^"#]*)(?:#([^"]*))?"')
 
 
@@ -106,9 +110,8 @@ def test_the_stylesheet_keeps_phone_widths_from_scrolling_sideways() -> None:
     body = re.search(r"^body \{(.*?)^\}", css, flags=re.M | re.S)
     assert body and "overflow-wrap: break-word;" in body.group(1)
     # The header links needed 352 px on one row: wider than a 360 px phone, and than 320 px.
-    # On a phone they take a second row and spread across it.
-    phone = _block(css, "(max-width: 40em)")
-    assert ".nav-links { width: 100%; flex-wrap: wrap;" in phone
+    # They wrap before they overflow, whatever the reader's text size.
+    assert re.search(r"^\.nav-links \{ display: flex; flex-wrap: wrap;", css, flags=re.M)
     # The start page's button is one long phrase, wider than its column at 360 px.
     assert ".questions .go { white-space: normal; text-wrap: balance; }" in css
 
@@ -118,16 +121,15 @@ def test_a_phone_header_keeps_every_page_link() -> None:
     # only from the footer. Now every page has the same links and no size hides any.
     css = _css()
     assert ".optional" not in css
+    # The two hand-written pages carry copies of the header and the footer.
     for page in ("index.html", "brand.html"):
         html = (ROOT / "site" / page).read_text(encoding="utf-8")
         assert 'class="optional"' not in html
-        assert re.findall(r'<li><a href="[^"]*">(\w+)</a></li>', html)[:4] == [
-            "organizations",
-            "guide",
-            "videos",
-            "github",
-        ]
-    assert not re.findall(r"\.nav-links [^{]*\{ display: none; \}", css)
+        assert f'<ul class="nav-links">{nav("", "")}</ul>' in html
+        assert FOOTER.replace(SITE_URL, "") in html
+    # Only the longer of two spellings hides, and the button on the page it leads to.
+    hidden = re.findall(r"\.nav-links ([^{]*?) \{ display: none; \}", css)
+    assert sorted(hidden) == ['.cta:has([aria-current="page"])', ".narrow", ".wide"]
 
 
 def test_the_start_button_stays_on_one_line_on_common_phones() -> None:
