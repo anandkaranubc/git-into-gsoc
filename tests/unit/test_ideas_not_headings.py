@@ -26,7 +26,7 @@ def _read(name: str) -> str:
 
 
 def _extract(name: str) -> IdeasDocument:
-    return extract_ideas(to_lines(_read(name)), source_url="https://example.org/ideas")
+    return extract_ideas(to_lines(_read(name)), source_url="https://example.org/gsoc")
 
 
 def _titles(name: str) -> list[str]:
@@ -233,12 +233,12 @@ def test_links_to_past_years_ideas_are_not_ideas() -> None:
     assert [i.title for i in listed] == ["Write a parser for maps"]
 
 
-def test_headings_with_long_runs_of_spaces_are_read_in_time() -> None:
-    page = ("## a" + " " * 190 + "projects ##\n") * 3000
-    began = time.perf_counter()
-    lines = markdown_to_lines(page)
-    extract_ideas(lines, source_url="u")
-    assert time.perf_counter() - began < 10  # about 1 s; it was over a minute
+def test_long_and_repeated_headings_are_read_in_time() -> None:
+    # CPU seconds: over 60 for the first and 24 for the second; 1 to 2 for each now.
+    for page in (("## a" + " " * 190 + "projects ##\n") * 3000, "## Part\nx\n" * 50_000):
+        began = time.process_time()
+        extract_ideas(markdown_to_lines(page), source_url="u")
+        assert time.process_time() - began < 10
 
 
 def test_ai_guidelines_under_the_only_idea_are_the_page_s_rules() -> None:
@@ -252,3 +252,87 @@ def test_ai_guidelines_under_the_only_idea_are_the_page_s_rules() -> None:
     doc = extract_ideas(markdown_to_lines(page), source_url="u")
     assert [i.title for i in doc.ideas] == ["Write models to a new file format"]
     assert doc.ai_policy == ["Any use of AI tools should be disclosed in the application."]
+
+
+# ---- real ideas that these rules must leave alone (review of the change, 2026-12-29)
+
+FIELDS = "Project size: 175 hours\nDifficulty: medium\nSkills: Python\n\n"
+
+
+def _found(page: str, url: str = "https://example.org/gsoc") -> list[str]:
+    return [i.title for i in extract_ideas(to_lines(page), source_url=url).ideas]
+
+
+@pytest.mark.parametrize(
+    ("title", "url"),
+    [
+        ("GSoC 2027 project ideas", "https://example.org/gsoc"),
+        ("Summer 2027", "https://example.org/gsoc/ideas"),
+    ],
+)
+def test_a_page_of_ideas_that_state_no_fields_is_read(title: str, url: str) -> None:
+    names = ["Rewrite the parser", "Add a web interface", "Port it to ARM", "Draw maps"]
+    page = f"# {title}\n\n" + "".join(f"## {n}\n\nWe want this done well.\n\n" for n in names)
+    assert _found(page, url) == names
+    # One labelled idea must not hide the others.
+    assert _found(page + "## Sort faster\n\nMentor: Ann Example\n", url) == [*names, "Sort faster"]
+
+
+def test_a_linked_page_of_ideas_that_state_no_fields_is_read(api: respx.MockRouter) -> None:
+    index = "# Sub-projects\n\n- [Viewer ideas](https://viewer.example.net/wiki/GSoC-2026)\n"
+    index += "- [Site](https://viewer.example.net/)\n- [Chat](https://chat.example.net/)\n"
+    page = "# Viewer GSoC 2026 ideas\n\n## Rewrite the parser\n\nText.\n\n## Draw maps\n\nText.\n"
+    api.get(PAGE).mock(return_value=httpx.Response(200, text=index))
+    api.get("https://viewer.example.net/wiki/GSoC-2026").mock(
+        return_value=httpx.Response(200, text=page)
+    )
+    data = GSoCToolkit().org_ideas("PostgreSQL")
+    assert {i["title"] for i in data["ideas"]} == {"Rewrite the parser", "Draw maps"}
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "How fast can the parser be?",
+        "Completed-task archive view",
+        "Train on [your data] locally",
+        "Better support for large projects",
+        "GSoC 2026 Project 2: a new interface",
+    ],
+)
+def test_a_labelled_idea_keeps_an_unusual_title(title: str) -> None:
+    assert _found(f"## {title}\n\n{FIELDS}## Faster parser\n\n{FIELDS}") == [title, "Faster parser"]
+
+
+def test_the_same_title_in_three_projects_is_three_ideas() -> None:
+    page = "".join(
+        f"## {project}\n\n### Better docs\n\n{FIELDS}### Port {project}\n\n{FIELDS}"
+        for project in ("Alpha", "Beta", "Gamma")
+    )
+    assert _found(page).count("Better docs") == 3
+
+
+def test_numbered_headings_do_not_swallow_other_ideas() -> None:
+    beside = f"## Project 1: Parser\n\nText.\n\n## New command\n\n{FIELDS}## New docs\n\n{FIELDS}"
+    assert _found(beside)[-2:] == ["New command", "New docs"]
+    below = (
+        f"## Project 1: Compiler\n\n### Faster parser\n\n{FIELDS}### Better errors\n\n{FIELDS}"
+        f"## Project 2: Editor\n\n### Dark mode\n\n{FIELDS}### Vim mode\n\n{FIELDS}"
+    )
+    assert _found(below) == ["Faster parser", "Better errors", "Dark mode", "Vim mode"]
+
+
+def test_a_numbered_page_keeps_its_ai_rule() -> None:
+    page = "# Viewer\n\n" + "".join(f"## Project {n}: Part {n}\n\nText.\n\n" for n in (1, 2, 3))
+    page += "## How to apply\n\nAI-generated proposals are not allowed.\n"
+    doc = extract_ideas(to_lines(page), source_url="u")
+    assert len(doc.ideas) == 3
+    assert doc.ai_policy == ["AI-generated proposals are not allowed."]
+
+
+def test_an_inline_command_or_a_short_line_opens_no_fence() -> None:
+    page = (
+        f"## Parser\n\n```pip install x```\n\n{FIELDS}## Editor\n\n{FIELDS}"
+        f"## Docs\n\n```\nmake\n```\nor\n```\nninja\n```\n\n{FIELDS}## Maps\n\n{FIELDS}"
+    )
+    assert _found(page) == ["Parser", "Editor", "Docs", "Maps"]
