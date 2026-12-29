@@ -124,9 +124,10 @@ def test_a_fit_every_card_shares_is_said_once(
     assert result["shared_fit"] == "good"
 
 
-def test_no_shared_fit_line_when_the_cards_differ_or_stand_alone() -> None:
+def test_the_shared_fit_is_the_one_every_card_has() -> None:
     assert shared_fit([{"fit": "strong"}, {"fit": "good"}]) is None
-    assert shared_fit([{"fit": "good"}]) is None
+    # "cobol" and "chess" find one partial match, which was headed "one that fits you".
+    assert shared_fit([{"fit": "partial"}]) == "partial"
     assert shared_fit([{"fit": None}, {"fit": None}]) is None
     assert shared_fit([{"fit": "partial"}, {"fit": "partial"}]) == "partial"
 

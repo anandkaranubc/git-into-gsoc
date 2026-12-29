@@ -114,7 +114,7 @@ SAID_ELSEWHERE = re.compile(
 def shared_fit(organizations: list[dict[str, Any]]) -> str | None:
     """The fit every card has, said once above them instead of a badge on each."""
     fits = {org["fit"] for org in organizations}
-    return fits.pop() if len(organizations) > 1 and len(fits) == 1 else None
+    return fits.pop() if len(fits) == 1 else None
 
 
 def _and(words: list[str]) -> str:

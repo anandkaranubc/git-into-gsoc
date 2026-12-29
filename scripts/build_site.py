@@ -62,7 +62,7 @@ DESCRIPTION_CHARS = 155
 RELATED = 5
 # The program year people are preparing for. Its page is the one that should already be
 # indexed when searches for it start (January), so bump this when that year's program ends.
-# docs/guide/01-understand-gsoc.md links the page by its address.
+# docs/guide/01-understand-gsoc.md and 07-prepare-a-proposal.md link the page by its address.
 PLAN_YEAR = 2027
 PLAN_PATH = f"gsoc-{PLAN_YEAR}/"
 CHANNEL_LABELS = {
@@ -435,7 +435,7 @@ def _labelled(value: str, label: str, out: str) -> str:
 # a visitor would recognize, so that stays "the chat".
 _SERVICES = (
     ("discord", "on Discord"),
-    ("matrix.to", "on Matrix"),
+    ("matrix", "on Matrix"),
     ("gitter", "on Gitter"),
     ("slack", "on Slack"),
     ("zulip", "on Zulip"),
@@ -446,18 +446,24 @@ _SERVICES = (
     ("/discussions", "on GitHub Discussions"),
 )
 _FORUM = re.compile(r"//(?:www\.)?(?:forums?|discuss|discourse|community|talk|board|devtalk)\.")
-# Listed as a chat or a mailing list, but nobody can be greeted there.
-_NOT_A_ROOM = re.compile(r"//(?:www\.)?(?:twitter\.com|x\.com|bsky\.app|forms\.gle)/")
+# Listed as a chat or a mailing list, but nobody can be greeted there. The last is a
+# placeholder in Google's 2026 list (Qubes OS): no such address exists.
+_NOT_A_ROOM = re.compile(
+    r"//(?:www\.)?(?:twitter\.com|x\.com|bsky\.app|forms\.gle|internal-team\.matrix\.instance)(?:/|$)"
+)
 
 
 def contact_place(kind: str, url: str) -> str:
     """Where an address leads, as the end of "Say hello ...": "on Discord", "in the forum"."""
+    url = url.lower()
     for part, name in _SERVICES:
         if part in url:
             return name
+    if urlsplit(url).hostname == "github.com":
+        return "on GitHub"
     if _FORUM.search(url) or ".discourse.group" in url:
         return "in the forum"
-    return "in the chat" if kind == "chat" else "on the mailing list"
+    return "in the chat" if kind == "chat" or "//chat." in url else "on the mailing list"
 
 
 def first_contact(channels: list[dict[str, str]]) -> dict[str, str] | None:
@@ -696,22 +702,28 @@ def start_here(
     else:
         steps.append(f"Say hello in public, before you open a pull request. {hello}")
     how = f"{guide}#find-an-issue-that-is-actually-free"
-    count, owners = github.get("beginner_issues_year"), list(github.get("owners") or [])
+    owners = list(github.get("owners") or [])
     find = f'<a href="{how}">How to find one</a>'
-    if count and owners:
-        # Never "free": the search cannot see a claim made in the comments, and may be empty.
+    if owners:
+        # Never "free": the search cannot see a claim made in the comments. Nor "none": the
+        # snapshot counts one year and the common labels, and SymPy labels its own "Easy to Fix".
         steps.append(
             f"{_link(beginner_issues_url(owners), 'Look for open beginner issues', 'org-link/issues')}. "
-            f"Read the comments first, because someone may have taken it. {find}"
+            + (
+                "Read the comments first, because someone may have taken it. "
+                if github.get("beginner_issues_year")
+                else "If it shows none, ask what a newcomer could work on: some projects use "
+                "their own labels. "
+            )
+            + find
         )
     else:
         code = str(org.get("source_code") or "")
         where = (
             f" in {_link(code, 'its code', 'org-link/source')}" if code.startswith("http") else ""
         )
-        ask = "It labels none for beginners, so ask" if count == 0 else "Ask"
         steps.append(
-            f"Find one small issue{where} that nobody has taken. {ask} what a newcomer could work "
+            f"Find one small issue{where} that nobody has taken. Ask what a newcomer could work "
             f"on. {find}"
         )
     return f'<h2>Start here</h2>\n        <ol class="steps">{"".join(f"<li>{s}</li>" for s in steps)}</ol>'
@@ -725,12 +737,15 @@ def org_facts(
     def fact(number: object, words: str, extra: str = "") -> str:
         return f"<li><b>{number}</b>{extra} <span>{escape(words)}</span></li>"
 
-    span = year - ARCHIVE_START + 1
+    # Every page is for an organization on the ``year`` list. Without that year in the archive,
+    # the archive is behind the list, and a hollow door would say it is not taking part.
+    until = year if year in years else year - 1
+    span = until - ARCHIVE_START + 1
     facts = []
     if years:
         last = max(years)
         facts.append(
-            fact(len(years), f"of the last {span} years in GSoC", years_strip(years, year))
+            fact(len(years), f"of the last {span} years in GSoC", years_strip(years, until))
         )
         facts.append(fact(years[last], f"project{'s' if years[last] != 1 else ''} in {last}"))
     else:
@@ -1267,7 +1282,7 @@ START_SCRIPT = """<script>
       title.textContent = asking[0]; lede.textContent = asking[1];
       given.hidden = out.hidden = true;
     }
-    given.querySelector("button").addEventListener("click", function () { ask(); form.elements.technologies.focus(); });
+    given.querySelector("button").addEventListener("click", function () { ask(); say(""); form.elements.technologies.focus(); });
     function render(result) {
       out.textContent = "";
       if (!result.organizations.length) {
@@ -1714,7 +1729,7 @@ def plan_page(
     {_final_work_note(program) if official else ""}
     </section>
     <section class="plan-todo">
-    <h2>What to do before then</h2>
+    <h2>{"What to do before then" if closes or not official else "How to prepare"}</h2>
     <ol class="steps">
       <li><a href="{learn}">Understand GSoC</a>: what it is and who can take part. {watch_link("learn", "../", "2027")}</li>
       <li><a href="{find}">Find organizations</a>: <a href="../start/">answer four questions</a>, or <a href="../orgs/">browse all {len(orgs)}</a>. {short_link("gsoc-choose-organizations", "../", "2027")}</li>

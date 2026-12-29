@@ -29,9 +29,11 @@ from scripts.build_site import (  # noqa: E402
     beginner_issues_url,
     breadcrumbs,
     build,
+    first_contact,
     history_for,
     ideas_line,
     next_list,
+    org_facts,
     plan_page,
     related_orgs,
     season_line,
@@ -155,7 +157,7 @@ def test_data_text_is_escaped_and_odd_slugs_are_refused(tmp_path: Path) -> None:
     # A link from the data is only a link when it is a web address.
     assert "javascript:alert(1)" in page and 'href="javascript:' not in page
     # 2025 is a filled door and every other year a hollow one, so a gap shows as a gap.
-    assert '<i title="2025: 2 projects"></i><i class=off title="2026: not in GSoC"></i>' in page
+    assert '<i class=off title="2024: not in GSoC"></i><i title="2025: 2 projects"></i>' in page
     assert not (tmp_path / "escapee").exists()
 
 
@@ -579,3 +581,45 @@ def test_an_organization_page_dates_its_ideas_by_when_they_were_read(tmp_path: P
     page = (tmp_path / "orgs" / slug / "index.html").read_text(encoding="utf-8")
     assert f"GSoC {official['year'] + 1}" in page
     assert f"Project ideas from {read}" in page
+
+
+def test_an_organization_is_never_said_to_have_no_beginner_issues() -> None:
+    # The snapshot counts one year of the common labels. Rocket.Chat had 18 older ones open, and
+    # SymPy uses "Easy to Fix": both pages said "It labels none for beginners" (2026-12-29).
+    for count in (0, None):
+        html = start_here(
+            {}, {"owners": ["sympy"], "beginner_issues_year": count}, 2026, has_ai_rules=False
+        )
+        assert "Look for open beginner issues" in html
+        assert "If it shows none, ask" in html and "labels none" not in html
+
+
+def test_the_year_doors_stop_where_the_archive_does() -> None:
+    # Google's list can name a year before the archive has it. Every page is for an organization
+    # on that list, so a hollow door would say the opposite of the line beside it.
+    behind = org_facts({}, {}, {2025: 3, 2026: 5}, 2027)
+    assert "2027" not in behind and "of the last 11 years" in behind
+    current = org_facts({}, {}, {2025: 3, 2027: 5}, 2027)
+    assert "2026: not in GSoC" in current and "of the last 12 years" in current
+
+
+def test_a_hello_is_sent_to_the_place_the_link_opens() -> None:
+    def place(kind: str, url: str) -> str | None:
+        found = first_contact([{"kind": kind, "value": url}])
+        return found["place"] if found else None
+
+    assert place("chat", "https://community.kde.org/Matrix") == "on Matrix"
+    assert place("mailingList", "http://chat.metaflow.org/") == "in the chat"
+    assert place("mailingList", "https://github.com/ioos/gsoc") == "on GitHub"
+    assert place("mailingList", "https://lists.debian.org/debian-outreach") == "on the mailing list"
+    assert place("chat", "https://internal-team.matrix.instance") is None
+
+
+def test_the_dates_page_names_no_deadline_that_has_passed() -> None:
+    def page(at: str) -> str:
+        program = {"milestones": [{"name": "proposal_deadline", "label": "", "datetime": at}]}
+        return plan_page(2099, {2099: program}, [])
+
+    assert "What to do before then" in page("2099-03-30T18:00:00Z")
+    after = page("2020-03-30T18:00:00Z")
+    assert "How to prepare</h2>" in after and "before then" not in after

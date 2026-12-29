@@ -322,6 +322,8 @@ def test_the_answer_replaces_the_form_and_the_form_comes_back(browser: Any, site
     assert page.locator("#start-form").is_visible()
     assert page.evaluate("document.activeElement.name") == "technologies"
     assert page.locator("h1").inner_text() == "where would you fit?"
+    # it still said "organizations that fit you, listed below", with nothing below
+    assert "listed below" not in page.locator("[data-status-text]").inner_text()
     page.context.close()
 
 
