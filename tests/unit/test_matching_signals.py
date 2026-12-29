@@ -54,6 +54,21 @@ def test_a_page_that_suddenly_reads_empty_keeps_its_ideas_unless_it_moved() -> N
     assert keep_previous(moved, previous)["brl-cad"] == moved["brl-cad"]
 
 
+@pytest.mark.parametrize("layout", ["unreachable", "unstructured"])
+def test_headings_once_read_as_ideas_do_not_come_back(layout: str) -> None:
+    # Open Science Labs' 22 "ideas" were its incubation policy. Its page answered 404 on
+    # 2026-12-29, and this rule would have kept them for as long as it did.
+    url = "https://opensciencelabs.org/opportunities/gsoc/project-ideas"
+    stored = {
+        "url": url,
+        "count": 22,
+        "layout": "index",
+        "ideas": [{"t": "What Incubation Is For"}, {"t": "What OSL May Provide"}],
+    }
+    fresh = {"open-science-labs": {"ideas": {"url": url, "count": 0, "layout": layout}}}
+    assert keep_previous(fresh, {"open-science-labs": {"ideas": stored}}) == fresh
+
+
 @respx.mock
 def test_ideas_pages_get_no_github_token_and_listings_do(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("GIG_GITHUB_TOKEN", "ghp_example")

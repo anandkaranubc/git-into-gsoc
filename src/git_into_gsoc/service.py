@@ -3496,7 +3496,7 @@ class GSoCToolkit:
             own_rules = bool(doc.ai_policy)
             rule_pages: list[str] = []
             for page in pages[:MAX_FOLLOWED_PAGES]:
-                child = fetch_ideas_document(self.http, page["url"], ttl)
+                child = fetch_ideas_document(self.http, page["url"], ttl, linked_as=page["title"])
                 if child is None:
                     continue
                 if not child.ideas:

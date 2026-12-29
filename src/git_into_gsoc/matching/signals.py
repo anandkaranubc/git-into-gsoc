@@ -287,6 +287,23 @@ def _github_for(
 
 _FAILED_LAYOUTS = {"unreachable", "error"}
 
+# Up to the snapshot of 2026-12-13 the reader took these pages' headings for ideas, so
+# the page reads empty now because the old list was wrong, not because the page failed.
+# Each list is known by its first title. Open Science Labs' had 22 headings of its
+# incubation policy. Once no shipped entry starts with one of these, this can go.
+_NEVER_IDEAS = frozenset(
+    {
+        "What Incubation Is For",  # Open Science Labs
+        "Code Understanding & Generation",  # Gemini CLI
+        "Be easy to follow\uf0c1",  # Zulip
+        "Large Projects (350 hours)",  # RTEMS
+        "Projects for GSoC 2026",  # Jitsi
+        "OSGeo Foundation graduated project",
+        "gsoc 2026 project ideas",  # Liquid Galaxy
+        "\U0001f3d7 GSoC Contributor Guidance",  # JSON Schema
+    }
+)
+
 
 def keep_previous(
     fresh: dict[str, dict[str, Any]], previous: dict[str, dict[str, Any]]
@@ -297,7 +314,8 @@ def keep_previous(
     A page that cannot be fetched counts as failed, and so does a page at the same
     address that suddenly yields no ideas: some hosts serve automated readers in
     the cloud a stub page (BRL-CAD's and cBioPortal's did on GitHub's runners). A
-    new address with no ideas yet, such as next year's page, is taken as it is.
+    new address with no ideas yet, such as next year's page, is taken as it is, and
+    a list in `_NEVER_IDEAS` is never kept.
     """
     merged: dict[str, dict[str, Any]] = {}
     for slug, entry in fresh.items():
@@ -305,6 +323,8 @@ def keep_previous(
         kept = dict(entry)
         ideas = entry.get("ideas") or {}
         before = old.get("ideas") or {}
+        if any(idea.get("t") in _NEVER_IDEAS for idea in (before.get("ideas") or [])[:1]):
+            before = {}
         emptied = not ideas.get("count") and ideas.get("url") == before.get("url")
         if before.get("count") and (ideas.get("layout") in _FAILED_LAYOUTS or emptied):
             kept["ideas"] = before

@@ -216,6 +216,10 @@ _NON_IDEA_HEADINGS = (
     # Haskell.org's page between seasons says who each part is for and lists no idea yet.
     "for project maintainers",
     "for students/contributors",
+    "getting in touch",
+    "meet the community",
+    "qualification tasks",
+    "ideas pages",
 )
 _COMMENT_RE = re.compile(r"^\s*(?:\[//\]:\s*#|#(?!#*\s)|<!--)")
 _BULLET_RE = re.compile(r"^\s*(?:[-*+•]|\d+[.)])\s+")
@@ -497,15 +501,56 @@ def _promotable(line: str) -> bool:
     )
 
 
+_FENCE_RE = re.compile(r"\s*(`{3,}|~{3,})(.*)")
+
+
+def _fenced_code(lines: list[str]) -> dict[int, bool]:
+    """The line numbers of fenced code blocks: True for a fence, False for the code in it.
+
+    A block that is never closed is left alone, or it would hide the rest of the page.
+    """
+    code: dict[int, bool] = {}
+    opened: tuple[int, str] | None = None
+    for number, line in enumerate(lines):
+        match = _FENCE_RE.match(line)
+        if not match:
+            continue
+        marks, info = match.groups()
+        if opened is None:
+            above = lines[number - 1].strip() if number else ""
+            # reStructuredText underlines a heading with the same marks, about as long as
+            # its text (Synfig's are up to two short). A fence is three marks, or four.
+            # "```pip install x```" on one line is code in a sentence, not a fence.
+            if "`" not in info and (
+                info.strip() or len(above) < 3 or len(marks) < min(len(above), 5)
+            ):
+                opened = number, marks
+        elif not info.strip() and marks.startswith(opened[1]):
+            code.update(dict.fromkeys(range(opened[0] + 1, number), False))
+            code[opened[0]] = code[number] = True
+            opened = None
+    return code
+
+
 def markdown_to_lines(raw: str) -> list[str]:
     """Markdown or reStructuredText as lines: underlined headings become `#` headings;
-    front matter, comments, and rules are dropped."""
+    front matter, comments, and rules are dropped, and fenced code is indented."""
     lines: list[str] = []
     text = _FRONT_MATTER_RE.sub("", raw[:MAX_CHARS], count=1)
     text = drop_html_comments(text)
     prev_blank = True
-    for line in text.splitlines():
+    source = text.splitlines()
+    fenced = _fenced_code(source)
+    for number, line in enumerate(source):
         stripped = line.rstrip()
+        if number in fenced:
+            # Code holds no headings. P4's page has "# Constants" in a Python example, and
+            # the closing "```" under "print(...)" read as that line's underline, so both
+            # became headings and the idea around them was cut in two.
+            if not fenced[number] and stripped.strip():
+                lines.append("    " + stripped)
+            prev_blank = True
+            continue
         if not stripped.strip():
             prev_blank = True
             continue
@@ -521,6 +566,9 @@ def markdown_to_lines(raw: str) -> list[str]:
         prev_blank = False
         if _COMMENT_RE.match(stripped) or stripped.startswith(".. "):
             continue
+        # Markdown allows a heading three spaces: MIT App Inventor's " ### Better behavior
+        # for unimplemented components" was read as text of the heading above it.
+        stripped = re.sub(r"^ {1,3}(?=#{1,6}\s)", "", stripped)
         lines.append(stripped)
     return lines
 
@@ -558,12 +606,17 @@ def to_lines(raw: str, base_url: str | None = None) -> list[str]:
 
 
 def _heading(line: str) -> tuple[int, str] | None:
-    match = re.match(r"^(#{1,6})\s+(.*?)\s*#*\s*$", line)
+    match = re.match(r"(#{1,6})\s+(.*)", line, re.S)
     if not match:
+        return None
+    # Closing marks are stripped, not matched: a pattern for them tried every split of a
+    # run of spaces, and 3,000 headings with 190 spaces each took over a minute.
+    title = match.group(2).rstrip().rstrip("#").rstrip()
+    if "\n" in title:
         return None
     # Idea titles are cut at 200 characters too; a 200 KB heading kept the title
     # checks busy for seconds (probe, 2026-11-01).
-    text = re.sub(r"[*_`]+", "", match.group(2)).strip()[:200]
+    text = re.sub(r"[*_`]+", "", title).strip()[:200]
     return len(match.group(1)), text
 
 
@@ -788,18 +841,29 @@ def ai_policy_sentences(text: str, limit: int = 4) -> list[str]:
     return found
 
 
-def _policy_text(body: list[str]) -> list[str]:
+_AI_RULES_HEADING_RE = re.compile(
+    r"\b(?:ai|llms?|artificial intelligence)\b.*\b(?:polic(?:y|ies)|guidelines?|disclosure)\b",
+    re.I,
+)
+
+
+def _policy_text(body: list[str], *, ai_rules_only: bool = False) -> list[str]:
     """A dropped section's own text, and the text under any subheading about AI or policy.
 
     Not the rest: under a ListenBrainz-style "## Ideas" sit the ideas, and an idea's
     "AI output is not allowed to ..." is not the page's rule. MLLAM's rule sits under
     "Policy on the use of AI tooling".
+
+    With `ai_rules_only`, for a block that is an idea: only the text under a heading such
+    as "AI guidelines", which follows Gammapy's one idea on its page.
     """
     kept: list[str] = []
-    keep = True
+    keep = not ai_rules_only
     for line in body:
         head = _heading(line)
-        if head:
+        if head and ai_rules_only:
+            keep = bool(_AI_RULES_HEADING_RE.search(head[1]))
+        elif head:
             keep = bool(_AI_RE.search(head[1]) or re.search(r"\bpolic", head[1], re.I))
         elif keep:
             kept.append(line)
@@ -815,16 +879,63 @@ def _candidate_levels(lines: list[str]) -> list[int]:
     return [level for level, count in counts.items() if count >= MIN_IDEAS_FOR_LAYOUT]
 
 
+# A heading that links its own ticket: Apache's page is made from its issue tracker, and
+# every idea is "### Title (https://issues.apache.org/jira/browse/BEAM-1)".
+_TICKET_HEADING_RE = re.compile(r"\(https?://[^)\s]+/browse/[A-Z][A-Z0-9]*-\d+\)\s*$")
+MIN_TICKET_HEADINGS = 5
+# Parts that stand at the level of the ideas once: under LabLua's last idea, and under
+# Gammapy's only one, whose name is the heading above.
+_PART_HEADINGS = frozenset({"things to consider", "the details", "project milestones"})
+
+
+def _part_headings(lines: list[str], level: int) -> set[str]:
+    """Headings at `level` that name a part of an idea, not an idea of their own.
+
+    A title that comes back is one: Unikraft has "Reading & Related Material" under each
+    of its 13 ideas, and LabLua has "Some explorations to get started" after seven. Three
+    times is enough, or twice when most headings at the level come back. Where the ideas
+    are tickets, so is every heading that is not a ticket: Apache's descriptions hold
+    "Phase 1: Analysis and Design" at the level of its ideas.
+    """
+    titles = [head[1] for line in lines if (head := _heading(line)) and head[0] == level]
+    counts = Counter(_norm_label(title) for title in titles)
+    enough = 2 if sum(n for n in counts.values() if n > 1) * 2 > len(titles) else 3
+    parts = {t for t, count in counts.items() if count >= enough or t in _PART_HEADINGS}
+    tickets = {_norm_label(title) for title in titles if _TICKET_HEADING_RE.search(title)}
+    if len(tickets) >= MIN_TICKET_HEADINGS:
+        parts |= counts.keys() - tickets
+    return parts
+
+
+# A heading that calls itself an idea: "Project Idea 1: MedVision ...", "Idea 3: ...",
+# "Project 2. ...", "Project #4: ..."; or that says the idea's name is on the next line.
+_NUMBERED_RE = re.compile(
+    r"\W*idea title\W*$|\W*(?:(?:project\s+)?idea\s*#?\s*\d*|project\s*(?:#\s*\d*|\d+(?:\.\d+)?))\s*[:.]",
+    re.I,
+)
+
+
 def _split_blocks(
-    lines: list[str], level: int
+    lines: list[str], level: int, *, numbered: bool = False
 ) -> tuple[list[tuple[str, list[str], str | None]], list[str]]:
-    """Blocks at `level` plus the lines that sit outside any block (page rules live there)."""
+    """Blocks at `level` plus the lines that sit outside any block (page rules live there).
+
+    With `numbered`, only a heading that calls itself an idea starts a block, and any
+    other joins the idea above it, unless it is a section such as "How to apply": the
+    page's AI rules may stand there.
+    """
+    parts = _part_headings(lines, level)
+    # With nothing but parts at this level ("### Details" under every idea), the ideas are
+    # the headings above.
+    others = any(
+        (h := _heading(x)) and h[0] == level and _norm_label(h[1]) not in parts for x in lines
+    )
     blocks: list[tuple[str, list[str], str | None]] = []
     outside: list[str] = []
     section: str | None = None
     title: str | None = None
     body: list[str] = []
-    for line in lines:
+    for number, line in enumerate(lines):
         head = _heading(line)
         if head and head[0] < level:
             if title is not None:
@@ -835,10 +946,21 @@ def _split_blocks(
             continue
         if head and head[0] == level and not _without_urls(_clean(head[1])).strip():
             continue  # Oppia's "### </p>": no title, so the idea above goes on
-        if head and head[0] == level:
+        name = head[1] if head and head[0] == level else None
+        if name and numbered and not _NUMBERED_RE.match(name) and not _is_non_idea(name):
+            name = None
+        elif name and _norm_label(name) in parts:
+            below = lines[number + 1] if number + 1 < len(lines) else ""
+            if _norm_label(name) == "idea title" and below and not _heading(below):
+                name = below  # HoloViz writes "### Idea Title" above each idea's name
+            elif not (title or others) or not _is_repeated_idea(
+                name, lines, number + 1, level, title, body
+            ):
+                name = None
+        if name:
             if title is not None:
                 blocks.append((title, body, section))
-            title, body = head[1], []
+            title, body = name, []
             continue
         if title is not None:
             body.append(line)
@@ -847,6 +969,24 @@ def _split_blocks(
     if title is not None:
         blocks.append((title, body, section))
     return blocks, outside
+
+
+def _is_repeated_idea(
+    name: str, lines: list[str], start: int, level: int, above: str | None, above_body: list[str]
+) -> bool:
+    """Whether a heading that comes back is an idea each time: "Better docs" under three
+    sub-projects, each with its own size and difficulty. Not when the idea above states
+    fewer than two fields, as on LabLua's page: then these fields are that idea's."""
+    if _norm_label(name) in _PART_HEADINGS:
+        return False
+    # Read by index: a copy of the page's rest for each heading took 24 s on 50,000.
+    rest = (lines[number] for number in range(start, len(lines)))
+    own = list(takewhile(lambda line: (_heading(line) or (level + 1, ""))[0] > level, rest))
+    if _labelled(_parse_block(name, own, section=None, source_url="")) < 2:
+        return False
+    return not above or (
+        _labelled(_parse_block(above, above_body, section=None, source_url="")) >= 2
+    )
 
 
 def _labelled(idea: ProjectIdea) -> int:
@@ -880,6 +1020,37 @@ def _is_non_idea(title: str) -> bool:
     )
 
 
+# A question to the reader: "How can I improve my chances of being accepted?" (Django),
+# "Who uses it?" (a sub-project of Python). Not "Can a compiler prove this?".
+_QUESTION_RE = re.compile(r"\W*(?:what|why|how|who|which)\b", re.I)
+# "What is Mailman?" stands above a list of people that reads as its mentors.
+_ABOUT_RE = re.compile(r"\W*what (?:is|are)\b", re.I)
+# "Completed projects" (libssh), "Past GSoC editions" (GRAME), "Projects Completed in past
+# years" (ArduPilot). Not STE||AR's "Past Year Projects", which are still open.
+_FINISHED_RE = re.compile(
+    r"projects? completed\b|completed (?:gsoc )?(?:projects?|ideas?)\b|past gsoc\b", re.I
+)
+# OSGeo's "The ideas pages" lists its projects' own pages.
+_NO_IDEAS_UNDER_RE = re.compile(_FINISHED_RE.pattern + r"|the ideas pages\b", re.I)
+# GSoC as a tag on an idea: "[GSoC 2026] CEP-59 ...", "GSoC 2026 - Dubbo ...",
+# "GSoC 2026 Project 2: UI", and DBpedia's "GSoC-2026" after a dash at the end.
+_GSOC_TAG_RE = re.compile(
+    r"^\W*gsoc(?:[ -]?20\d\d)?(?:\s+(?:project|idea)\s*#?\d*)?\s*[\]):\u2013\u2014-]+|[\[(:\u2013\u2014-]\s*gsoc(?:[ -]?20\d\d)?\W*$"
+)
+# A group of projects: "Userland projects" (NetBSD), "Large Projects (350 hours)" (RTEMS).
+# At most seven words: "Automated and LLM-Assisted Fuzz Harness Generation for OpenPrinting
+# Projects" is one idea of The Linux Foundation's.
+_GROUP_RE = re.compile(r"\W*(?:[\w-]+\s+){1,6}projects\s*(?:\([^()]*\))?\W*", re.I)
+
+
+def _is_section_title(idea: ProjectIdea) -> bool:
+    """A group of projects, or a heading about the program: "GSoC 2026 related info"."""
+    about = _GSOC_WORD_RE.search(_GSOC_TAG_RE.sub("", idea.title.lower()))
+    if _labelled(idea) >= 2 and len(idea.title.split()) > 2:
+        return False  # SW360's "Archival of Components and Projects"
+    return bool(about or _GROUP_RE.fullmatch(idea.title))
+
+
 def _is_page_part(title: str, body: list[str], source_url: str) -> bool:
     """A heading that is part of the page, not an idea: "Timeline", "Selected Project Ideas".
 
@@ -889,6 +1060,12 @@ def _is_page_part(title: str, body: list[str], source_url: str) -> bool:
     Ideas" hold the ideas' fields in their own text, ListenBrainz's "Ideas" under it. Nor
     is KDE's template, "Project: Something that you're totally excited about".
     """
+    if _norm_label(title) == "project proposals":
+        return True
+    if title.rstrip().endswith("?"):
+        idea = _parse_block(title, body, section=None, source_url=source_url)
+        if _ABOUT_RE.match(title) or _labelled(idea) < (2 if _QUESTION_RE.match(title) else 1):
+            return True
     if not _is_non_idea(title):
         return False
     low = title.lower().strip(" :#")
@@ -1082,10 +1259,11 @@ def _is_nav_heading(title: str) -> bool:
 
 
 # Link texts that say nothing about where they lead ("List of proposals" beside each
-# of ML4SCI's 18 projects): such a link is named after the line just before it.
+# of ML4SCI's 18 projects, "Project Ideas: link" under each of Open Science Labs'
+# sub-projects): such a link is named after the line just before it, or its heading.
 _GENERIC_LINK_TEXT = re.compile(
-    r"^(?:list of (?:proposals|projects|ideas)|proposals|projects|(?:project )?ideas?"
-    r"(?: page| list)?|here|more|read more|details|link|click here|see more|list|"
+    r"^(?:project ideas: )?(?:list of (?:proposals|projects|ideas)|proposals|projects|(?:project )?ideas?"
+    r"(?: page| list)?|here|more|read more|details|link(?:-\d)?|click here|see more|list|"
     r"(?:google summer of code|gsoc)(?: 20\d\d)?(?: (?:project )?ideas?(?: page| list)?)?)$",
     re.I,
 )
@@ -1148,7 +1326,17 @@ def _sub_pages(lines: list[str]) -> list[dict[str, str]]:
     previous = ""
     seen: set[str] = set()
     generic_links: Counter[str] = Counter()  # per heading
-    for line in lines:
+    # Above the page's own title is the site's menu. Open Science Labs' menu has headings,
+    # and its links took the 40 places before the sub-projects' ideas pages.
+    start = next(
+        (
+            n
+            for n, x in enumerate(lines)
+            if (h := _heading(x)) and h[0] == 1 and _is_page_title(h[1].lower())
+        ),
+        0,
+    )
+    for line in lines[start:]:
         head = _heading(line)
         if head:
             current = _without_urls(head[1])
@@ -1240,7 +1428,9 @@ def ideas_from_link_list(doc: IdeasDocument, *, page_url: str, section: str) -> 
         title = page["title"]
         if not title or title == page.get("section") or _GENERIC_LINK_TEXT.match(title):
             title = _slug_name(page["url"])  # the page's own name, such as "BOA"
-        if not title:
+        if not title or _GUIDANCE_RE.search(title) or _IDEAS_YEAR_RE.search(title):
+            # "Main GSoC page: How to apply, deadlines, ..." (The Linux Foundation), and
+            # each past year's ideas page in the menu of OSGeo's wiki.
             continue
         # A proposal the page links to is an idea, not a heading that may be one, so it
         # is not marked "?" (every row of ML4SCI's table was). Liquid Galaxy's one link,
@@ -1258,12 +1448,28 @@ def ideas_from_link_list(doc: IdeasDocument, *, page_url: str, section: str) -> 
     return ideas
 
 
-_TEMPLATE_TITLES = {"title", "project title", "idea title", "your title", "name of the project"}
+# A link to a year's ideas page: "Google Summer of Code 2025 Ideas", "2008 SoC Merged Ideas".
+_IDEAS_YEAR_RE = re.compile(r"\b20\d\d\b.*\bideas\b|\bideas\b.*\b20\d\d\b", re.I)
+
+_TEMPLATE_TITLES = {
+    *("title", "project title", "idea title", "your title", "name of the project"),
+    *("title of idea", "a descriptive title", "one line project"),
+}
+# A place for the reader's own idea, or a blank to fill in: "Your Own Idea" (stdlib),
+# "{Your own project}" (JabRef), "Or Create Your Own" and "[PLACEHOLDER] Project name"
+# (Django), "Add {your research idea} to GRASS", "[Your Project Here] (175 hours)".
+# Not "Bring your own Adventure or RPG Reimplementation" (ScummVM), which names the work.
+_OWN_IDEA_RE = re.compile(
+    r"\byour own (?:project |research )?(?:projects?|ideas?)\b|\bcreate your own\W*$|"
+    r"\badd your idea\b|\bcustom project proposals?\b|"
+    r"[\[{<]\s*(?:your\b[^\]}>]*\b(?:idea|project)|placeholder\b|project title: e\.g)",
+    re.I,
+)
 
 
 # Headings that tell applicants what to send, not what to build.
 _GUIDANCE_RE = re.compile(
-    r"\bhow to apply\b|\bwhat to include\b|\byour (?:proposal|application)\b|"
+    r"\bhow to apply\b|\bapply as a\b|\bwhat to include\b|\byour (?:proposal|application)\b|"
     r"\b(?:proposal|application) (?:template|guidelines?|format|pdf)\b",
     re.I,
 )
@@ -1272,9 +1478,11 @@ _GUIDANCE_RE = re.compile(
 def _is_template(idea: ProjectIdea) -> bool:
     """A blank template for new ideas, or advice on what to put in a proposal."""
     title = re.sub(r"[<>\[\]{}]", "", idea.title).strip().lower()
+    title = re.sub(r"\s*\([^()]*\)$", "", title)  # Synfig: "A descriptive title (175 hrs)"
     section = (idea.section or "").strip().lower()
     return (
         title in _TEMPLATE_TITLES
+        or bool(_OWN_IDEA_RE.search(idea.title))
         or "template" in section
         or title.startswith("template")
         or bool(_GUIDANCE_RE.search(f"{section} / {title}"))
@@ -1447,12 +1655,23 @@ def extract_ideas(lines: list[str], *, source_url: str) -> IdeasDocument:
 
     # Try every candidate level; keep the one whose blocks carry the most labelled fields.
     best: tuple[tuple[int, ...], int, list[ProjectIdea], list[str]] | None = None
-    for level in levels:
-        blocks, outside = _split_blocks(lines, level)
+    # The first heading that calls itself an idea gives one more reading: only such
+    # headings are ideas. It wins when the best other reading found fields only under
+    # headings that do not: Open Science Labs' sub-projects write "## Project Idea 1: ..."
+    # and state the fields under "### Details".
+    marked = next((h[0] for x in lines if (h := _heading(x)) and _NUMBERED_RE.match(h[1])), None)
+    readings = [(level, False) for level in levels]
+    if marked:
+        readings.append((marked, True))
+    numbered = False
+    for level, by_number in readings:
+        blocks, outside = _split_blocks(lines, level, numbered=by_number)
         ideas: list[ProjectIdea] = []
         sections: list[str] = []
         for t, b, s in blocks:
             if _links_to_post(t):
+                continue
+            if _NO_IDEAS_UNDER_RE.match(s or "") or _FINISHED_RE.match(t):
                 continue
             if _is_page_part(t, b, source_url):
                 # A page's own section can still state its AI policy: OpenVINO's sits
@@ -1460,13 +1679,27 @@ def extract_ideas(lines: list[str], *, source_url: str) -> IdeasDocument:
                 sections.extend(_policy_text(b))
                 continue
             ideas.append(_parse_block(t, b, section=s, source_url=source_url))
+            sections.extend(_policy_text(b, ai_rules_only=True))
         yield_ = sum(_labelled(i) for i in ideas)
         # When as many blocks carry as many fields, the deeper level wins: LibreOffice's
         # "## Filters" holds one "### Add JPEG XL import support", and its empty groups
         # ("## Draw") are not ideas. With no fields anywhere, more blocks still win.
         labelled = sum(1 for i in ideas if _labelled(i))
         key = (yield_, labelled, level if labelled else len(ideas), len(ideas), level)
-        if best is None or key > best[0]:
+        if by_number and ideas and best:
+            stated = [i for i in best[2] if _labelled(i)]
+            numbered = not stated or (
+                # Not a part of a named idea: UC OSPO's Omni-ST has a "Project Idea:" below it.
+                level <= best[1]
+                # Nor a group: "Project 1: Compiler" above two ideas of its own.
+                and (
+                    len({i.title for i in stated}) <= len(ideas)
+                    or (len(ideas) == 1 and level < best[1])
+                )
+                and not any(_NUMBERED_RE.match(i.title) for i in stated)
+                and yield_ >= max(map(_labelled, stated))
+            )
+        if best is None or numbered or (key > best[0] and not by_number):
             best = (key, level, ideas, [*outside, *sections])
     assert best is not None
     _, level, ideas, outside = best
@@ -1505,7 +1738,15 @@ def extract_ideas(lines: list[str], *, source_url: str) -> IdeasDocument:
         ideas = [i for i in ideas if i.labelled_fields or i.links]
     with_links = sum(1 for i in ideas if i.links)
     high_blocks = sum(1 for i in ideas if i.confidence == "high")
-    if ideas and high_blocks == 0 and with_links >= max(1, len(ideas) // 2):
+    own = [i for i in ideas if not _is_section_title(i)]
+    first = next((n for n, i in enumerate(own) if i.labelled_fields), 0)
+    if 0 < first <= high_blocks and all(i.labelled_fields for i in own[first:]):
+        # Every idea on this page states its fields, so what stands above the first one is
+        # the page's own text: libssh's "Requirements before starting search for mentor:",
+        # AnkiDroid's three sentences on whom to ask. GCC's first idea, "Rust Front-End",
+        # states none and stays, because another of its ideas states none either.
+        ideas = own[first:]
+    if ideas and not numbered and high_blocks == 0 and with_links >= max(1, len(ideas) // 2):
         # No block is clearly an idea and most link elsewhere: an index of other
         # pages. A stray label in prose does not change that.
         doc.layout = "index"
@@ -1513,9 +1754,21 @@ def extract_ideas(lines: list[str], *, source_url: str) -> IdeasDocument:
         # Blocks with some labels or paragraphs of prose may still be the ideas
         # themselves; keep them for when the links lead nowhere.
         prose = sum(len(i.description) for i in ideas) / len(ideas) >= 240
-        if labelled_blocks or prose:
-            doc.fallback_ideas = ideas
+        # Prose alone is not enough on a page that never says "project" or "idea": the
+        # address of Gambit's 2026 ideas now shows its home page.
+        named = any(re.search(r"idea|project", heading, re.I) for heading in doc.headings)
+        if labelled_blocks or (prose and named):
+            doc.fallback_ideas = [i for i in ideas if not _is_section_title(i)]
         return _or_bold_leads(doc, lines)
+    stated = [i for i in ideas if i.labelled_fields]
+    about_ideas = any(re.search(r"\bideas\b", h, re.I) for h in [*doc.headings, source_url])
+    if not (about_ideas or numbered or high_blocks) and len(stated) * 4 < len(ideas):
+        # Hardly any block says anything an idea says: these are the sections of a page
+        # about something else. Open Science Labs' menu led to its incubation policy, and
+        # its 22 headings ("Graduation Review Workflow") became the organization's ideas.
+        # A page that says it is about ideas keeps them: some state no field at all.
+        ideas = stated
+    ideas = [i for i in ideas if not _is_section_title(i)]
     if not ideas:
         doc.layout = "unstructured"
         doc.sub_pages = _sub_pages(lines)
@@ -1605,8 +1858,38 @@ def rank_ideas(
 # ------------------------------------------------------------------ fetch
 
 
-def fetch_ideas_document(http: CachedHttpClient, url: str | None, ttl: int) -> IdeasDocument | None:
-    """Fetch and parse an ideas page; None when it cannot be read as a document."""
+def _read_as_linked_page(doc: IdeasDocument, lines: list[str], title: str) -> None:
+    """Settle what a page linked from an index holds: several ideas, one idea, or none.
+
+    On a page of ideas one block states two idea fields, or most blocks state one
+    (HoloViz), or the headings number them (FURY), or a heading says "GSoC ideas"; that
+    held for every such page of the 2026 organizations. On GeomScale and DBpedia each
+    page is one idea instead, with a heading for each field ("Size", "Skills"), so the
+    link names it. Any other page is about something else: Zulip's guide to writing
+    integration docs gave "Be easy to follow" as an idea.
+    """
+    labelled = sum(1 for i in doc.ideas if _labelled(i))
+    if labelled >= max(2, len(doc.ideas) / 2) or any(
+        i.confidence == "high" or _NUMBERED_RE.match(i.title) for i in doc.ideas
+    ):
+        return
+    if doc.ideas and any(_is_page_title(heading.lower()) for heading in doc.headings):
+        return
+    doc.ideas, doc.fallback_ideas = [], []
+    fields = {_norm_label(h) for h in doc.headings} & _LABEL_LOOKUP.keys()
+    if len(fields) >= 2 and len(title.split()) >= 3 and not _GENERIC_LINK_TEXT.match(title):
+        idea = _parse_block(title, lines, section=None, source_url=doc.source_url)
+        if idea.confidence == "high":
+            doc.layout, doc.ideas = "headings", [idea]
+
+
+def fetch_ideas_document(
+    http: CachedHttpClient, url: str | None, ttl: int, *, linked_as: str | None = None
+) -> IdeasDocument | None:
+    """Fetch and parse an ideas page; None when it cannot be read as a document.
+
+    `linked_as` is the text of the link that led here from an index page.
+    """
     target = ideas_document_url(url) if url else None
     if not url or not target:
         return None
@@ -1667,6 +1950,8 @@ def fetch_ideas_document(http: CachedHttpClient, url: str | None, ttl: int) -> I
             doc.ideas, doc.fallback_ideas, doc.sub_pages = ideas, [], []
             doc.layout = "templates"
             doc.fetched_url = wikitext_url
+    if linked_as and not ideas_from_link_list(doc, page_url=url, section=linked_as):
+        _read_as_linked_page(doc, lines, linked_as)
     return doc
 
 
