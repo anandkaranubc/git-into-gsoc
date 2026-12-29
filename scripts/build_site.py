@@ -22,7 +22,7 @@ from datetime import UTC, datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 from git_into_gsoc import videos
 from git_into_gsoc.coach import GSOC_FAQ_URL, GSOC_LENGTH_URL, GSOC_RULES_URL
@@ -471,7 +471,11 @@ def first_contact(channels: list[dict[str, str]]) -> dict[str, str] | None:
         and not _NOT_A_ROOM.search(c["value"])
     ]
     # An issue tracker or a wiki page listed as "chat" is a last resort.
-    rooms.sort(key=lambda c: "github.com/" in c["value"] and "/discussions" not in c["value"])
+    rooms.sort(
+        key=lambda c: (
+            urlsplit(c["value"]).hostname == "github.com" and "/discussions" not in c["value"]
+        )
+    )
     if not rooms:
         return None
     return {"place": contact_place(rooms[0]["kind"], rooms[0]["value"]), "url": rooms[0]["value"]}

@@ -559,6 +559,26 @@ def test_a_player_closed_while_it_loads_stays_closed(browser: Any, site: Path) -
     page.context.close()
 
 
+def test_the_player_docks_after_a_jump_up_and_back_down(browser: Any, site: Path) -> None:
+    # A busy page hears of both changes in one call, oldest first. Read from the first, the
+    # player was neither in its place nor in the corner (found by a CI run, 2026-12-29).
+    page = _open(browser, site, LONG_VIDEO, 1366, 768)
+    page.context.route(
+        "https://www.youtube-nocookie.com/**",
+        lambda route: route.fulfill(content_type="text/html", body=STAND_IN),
+    )
+    page.evaluate("""() => { window.IntersectionObserver = class {
+      constructor(callback) { window.changed = callback; }
+      observe() {}
+    }; }""")
+    page.locator(".player a").first.click()
+    page.wait_for_function("Boolean(window.changed)")
+    for seen, docked in (([True, False], True), ([False, True], False)):
+        page.evaluate("seen => changed(seen.map(isIntersecting => ({ isIntersecting })))", seen)
+        assert bool(page.locator(".player.docked").count()) is docked, seen
+    page.context.close()
+
+
 @pytest.mark.parametrize(("width", "height"), [(390, 844), (820, 1180), (1366, 768)])
 def test_the_docked_player_covers_no_focused_link_and_can_be_closed(
     browser: Any, site: Path, width: int, height: int
