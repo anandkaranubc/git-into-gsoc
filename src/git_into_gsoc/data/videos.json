@@ -107,8 +107,7 @@
     ],
     "start_results": [
       {
-        "video": "choose-gsoc-organization",
-        "at": "12:52"
+        "video": "try-your-top-three-orgs"
       }
     ],
     "issue_available": [
@@ -167,7 +166,7 @@
         "I go through Google's GSoC 2027 announcement: why Google made changes, the new limit of two proposals, the AI usage policy every organization must publish, and why Google wants you in the community before you open pull requests.",
         "I also cover shorter project ideas, interviews, the focus on security and AI/ML, the official dates, and what to do now."
       ],
-      "outcome": "After this, you know what changed in GSoC 2027 and what to do before March.",
+      "outcome": "What changed in 2027, and what to do before March.",
       "for": "Anyone thinking about GSoC 2027, right after the announcement and before organizations are announced in February.",
       "published": "2026-12-09T20:45:19-08:00",
       "seconds": 447,
@@ -331,7 +330,7 @@
         "Google Summer of Code has a long list of organizations, and you have to pick one. I start with what not to do, then walk through the six steps I'd use for GSoC 2027: pick your area, start from the official list, check whether a project is alive, shortlist three, contribute to all three for a week or two, then go all in on one.",
         "At the end I run the same search with git-into-gsoc, the free tool I built, inside Claude Code."
       ],
-      "outcome": "After this, you can check if a project is alive and narrow three orgs down to one.",
+      "outcome": "Check that a project is active, then narrow three organizations down to one.",
       "for": "Anyone preparing for GSoC 2027 who has not picked an organization yet, best watched before the 2027 organization list comes out.",
       "published": "2026-11-29T05:00:36-08:00",
       "seconds": 1321,
@@ -493,7 +492,7 @@
         "I pick MDAnalysis, a Python project I had never worked on, and go from its GitHub page to an open pull request (PR). I read the contributing guide and AI policy, fork and clone the code, set it up, and run the tests before changing anything.",
         "My first issue was already taken, so I show how I found another, changed three lines of test code, explained a tolerance choice to reviewers, and disclosed how I used Claude."
       ],
-      "outcome": "After this, you can take an unfamiliar repository to your first open pull request.",
+      "outcome": "From a repository you have never seen to an open pull request.",
       "for": "Anyone who has shortlisted a few GSoC organizations and is ready to make a first contribution, well before proposals are due.",
       "published": "2026-12-05T21:30:03-08:00",
       "seconds": 2900,
@@ -689,7 +688,7 @@
         "I walk through GSoC selection from both sides: who the four groups of people are, how organizations apply and get accepted, what goes into a proposal, and how mentors and organization admins filter and rank applications.",
         "Then I use a made-up example to show how Google's slot count decides who is funded, and answer common questions about pull requests, past contributions and rejection."
       ],
-      "outcome": "After this, you know who decides your GSoC result and what each step looks for.",
+      "outcome": "Who decides your result, and what each step looks for.",
       "for": "Anyone planning to apply to GSoC 2027, ideally before the contributor application period opens in March.",
       "published": "2026-12-12T06:30:13-08:00",
       "seconds": 1122,
@@ -933,7 +932,7 @@
         "I got rejected from Google Summer of Code in 2024. In 2025 I was a GSoC contributor at stdlib, and in 2026 I was a GSoC mentor there. This is that story, plus the lessons I'd give anyone preparing for GSoC 2027.",
         "I talk about why my first application fell short, how I picked an organization, the mistake I made by opening a batch of near-identical PRs in two days, the contribution that made me stand out (a benchmark fix that had no issue), and how contributing turned into mentoring."
       ],
-      "outcome": "After this, you know when to start for GSoC and how to stand out in one organization.",
+      "outcome": "When to start, and how to stand out in one organization.",
       "for": "Anyone thinking about GSoC 2027, best watched early, before you pick an organization or write a proposal.",
       "published": "2026-11-23T05:00:09-08:00",
       "seconds": 1472,
@@ -2127,7 +2126,7 @@
         "In the first episode of recess, I talk with Gunj Joshi, my mentor at stdlib. Gunj was a GSoC contributor in 2024 and a mentor in 2025 and 2026. We go from the poster that got him interested to his first pull requests, his proposal and his move into mentoring.",
         "Gunj explains what he asks after reading a proposal, how he sees AI-assisted pull requests, and what he would do in December to prepare for GSoC 2027. We share our own experiences, and each organization evaluates proposals differently."
       ],
-      "outcome": "After this, you know what one GSoC mentor asks about a proposal, and what he would do before the organization list is out.",
+      "outcome": "What one GSoC mentor asks about a proposal, and what he would do before the organization list is out.",
       "for": "Anyone preparing for GSoC 2027, especially if you are choosing an organization or have a proposal in mind.",
       "published": "2026-12-16T14:30:21+00:00",
       "seconds": 2367,
@@ -2369,7 +2368,7 @@
         "I go through three things I look for in a GSoC contributor: real interest in the organization, the quality of your contributions, and how you take part in the community. I also share my own mistake of opening about 20 pull requests before the first one was reviewed.",
         "Then I cover four red flags, and why being a beginner is not one of them. This is my view as a contributor and mentor at stdlib. Every organization has its own process."
       ],
-      "outcome": "After this, you know what I look for as a mentor and which habits cost you a reviewer's trust.",
+      "outcome": "What I look for as a mentor, and the habits that cost you a reviewer's trust.",
       "for": "Anyone contributing to an organization before GSoC 2027, best watched before you open your next pull request.",
       "published": "2026-12-18T15:00:11+00:00",
       "seconds": 781,

@@ -1,10 +1,10 @@
-# 2. Install the tool
+# Install the tool
 
 You will install one command, `git-into-gsoc`. A **terminal** is the application where you type the commands below: Terminal on macOS, your distribution's terminal on Linux, PowerShell on Windows.
 
 ## One command
 
-You need an internet connection and nothing else. On macOS, Linux, or Windows with [WSL](https://learn.microsoft.com/en-us/windows/wsl/install) (Windows Subsystem for Linux):
+On macOS, Linux, or Windows with [WSL](https://learn.microsoft.com/en-us/windows/wsl/install) (Windows Subsystem for Linux):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/anandkaranubc/git-into-gsoc/main/install.sh | bash
@@ -16,7 +16,7 @@ On Windows PowerShell:
 irm https://raw.githubusercontent.com/anandkaranubc/git-into-gsoc/main/install.ps1 | iex
 ```
 
-The installer downloads the newest release from [PyPI](https://pypi.org/project/git-into-gsoc/), the Python Package Index. It uses [uv](https://docs.astral.sh/uv/) or pipx if you have one, otherwise Python 3.11 or newer in a private folder in your home directory. If you have none of these, it offers to install uv, a free tool that brings its own Python: answer yes. Then it connects every AI assistant it finds ([chapter 3](03-connect-your-ai-assistant.md)) and prints what it changed and what to do next. It is safe to run again.
+The installer downloads the newest release from [PyPI](https://pypi.org/project/git-into-gsoc/), the Python Package Index. It uses [uv](https://docs.astral.sh/uv/) or pipx if you have one, otherwise Python 3.11 or newer in a private folder in your home directory. If you have none of these, it offers to install uv, a free tool that brings its own Python: answer yes. Then it connects every AI assistant it finds ([how that works](03-connect-your-ai-assistant.md)) and prints what it changed and what to do next. It is safe to run again.
 
 <details>
 <summary>Skip the question about uv</summary>
@@ -112,12 +112,6 @@ uv tool uninstall git-into-gsoc       # or: pipx uninstall git-into-gsoc
 
 If the installer used its private folder instead of uv or pipx, delete the `venv` folder inside `~/.local/share/git-into-gsoc` and the `~/.local/bin/git-into-gsoc` link (on Windows, the `venv` folder inside `%LOCALAPPDATA%\git-into-gsoc`). Run `git-into-gsoc doctor` first to see where your progress file lives. Keep it, and a later install picks up where you left off.
 
-You understood the program in chapter 1 and the tool works, so mark the first phase done:
-
-```bash
-git-into-gsoc progress complete_phase --phase learn
-```
-
 **Ready to move on:** `git-into-gsoc program` prints a timeline. If not, use [troubleshooting](../troubleshooting.md).
 
-[Next: connect an assistant (optional)](03-connect-your-ai-assistant.md) · [Skip to finding organizations](04-find-organizations.md) · [Guide contents](../README.md)
+[Find organizations](04-find-organizations.md) · [Connect an AI assistant (optional)](03-connect-your-ai-assistant.md)

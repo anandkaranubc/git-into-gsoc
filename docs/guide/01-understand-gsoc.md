@@ -1,6 +1,6 @@
-# 1. Understand GSoC
+# Understand GSoC
 
-**Google Summer of Code (GSoC)** is an online program where contributors work on open-source software with guidance from mentors. Accepted contributors receive a stipend, subject to the program's rules and evaluations. It is not a job at Google. Read the [official FAQ](https://developers.google.com/open-source/gsoc/faq) for eligibility and how the program works.
+**Google Summer of Code (GSoC)** is an online program where contributors work on open-source software with guidance from mentors. Accepted contributors receive a [stipend](https://developers.google.com/open-source/gsoc/help/student-stipends) that depends on the project's size and the country they live in, subject to the program's rules and evaluations. It is not a job at Google. Read the [official FAQ](https://developers.google.com/open-source/gsoc/faq) for eligibility and how the program works.
 
 **Open source** means a project's code is shared under a license that lets people use, study, and contribute to it. A **mentoring organization** is a community participating in GSoC. Its **mentors** help contributors plan and carry out a project. **Maintainers** look after a project's code, documentation, and reviews; not every maintainer is a GSoC mentor.
 
@@ -16,34 +16,20 @@ Organizations may ask for contributions or other preparation before applying. Fo
 
 ## Start with what you know
 
-Write a few lines for yourself:
+[Answer four questions in your browser](https://gitintogsoc.me/start/) and get three organizations that fit what you know, with the reasons. There is nothing to install.
 
-```text
-Languages or tools I have tried:
-Topics I enjoy:
-Time I can spend preparing each week:
-My time zone and upcoming exams, work, or travel:
-One thing I would like to learn:
-```
-
-In the next step you install the tool and give `git-into-gsoc start` these same answers, so every recommendation fits you.
+Then note your exams, work and travel between May and August. You will need them when you choose a project size.
 
 ## Where you are in the year
 
-After [installing the tool](02-install.md), run:
+[The dates and rules for this year](https://gitintogsoc.me/gsoc-2027/) are on one page. Confirm a date on the [official timeline](https://developers.google.com/open-source/gsoc/timeline) before you act on it. In a terminal, `git-into-gsoc program` shows the same dates and what to do now.
 
-```bash
-git-into-gsoc program
-```
-
-It shows the current phase (for example "Proposal window is open"), what to do now, and the timeline, with each date marked **official** or **estimate**. Confirm dates on the [official timeline](https://developers.google.com/open-source/gsoc/timeline) before acting on them.
-
-Starting before the program is announced gives you time to learn a project and get feedback, and organizations that took part last year are the most likely to return. You can still begin at any point in the year. [From GSoC Rejection to Mentor](https://gitintogsoc.me/videos/gsoc-rejection-to-mentor/) (25 minutes, with a transcript) follows one applicant who started too late, then tried again and got in.
+Starting before the organizations are announced gives you time to learn a project and get feedback, and organizations that took part last year are the most likely to return. You can still begin at any point in the year. [From GSoC Rejection to Mentor](https://gitintogsoc.me/videos/gsoc-rejection-to-mentor/) (25 minutes, with a transcript) follows one applicant who started too late, then tried again and got in.
 
 ## AI assistance
 
 Before using AI for a contribution or proposal, read [Google's AI guidance](https://developers.google.com/open-source/gsoc/resources/ai_guidance) and the organization's own policy. Ask if the policy is unclear. You are responsible for understanding and checking anything you submit. Some organizations allow no AI tools at all, even for writing a proposal, and the [GSoC FAQ](https://developers.google.com/open-source/gsoc/faq) says not to use AI to write your proposal: many mentors reject one at once. Write your proposal in your own words.
 
-**Ready to move on:** you can describe GSoC, know where to check the rules, and have written down your interests.
+**Ready to move on:** you can describe GSoC, know where to check the rules, and have three organizations to look at.
 
-[Next: install the tool](02-install.md) · [Guide contents](../README.md)
+[Next: find organizations](04-find-organizations.md)

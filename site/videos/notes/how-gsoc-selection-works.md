@@ -24,8 +24,6 @@
 
 **Rejection is not failure.** I have met people who were not selected and went on to make great open source contributions. Others stayed with their organization, kept contributing and were selected the next year. [17:40](#t-1060)
 
-Selection criteria differ between organizations, and these are my observations as a mentor. Google's rules and FAQ are authoritative for the proposal limit, project sizes and results.
-
 ## Step by step
 
 1. Google opens organization applications. Organization admins find available mentors, write project ideas (title, description, expected deliverables, estimated size) and apply. [2:12](#t-132)

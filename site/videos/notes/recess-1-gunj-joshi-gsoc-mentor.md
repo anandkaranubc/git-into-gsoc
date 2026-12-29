@@ -1,6 +1,6 @@
 ## Key takeaways
 
-Gunj Joshi mentored me at stdlib. He was a GSoC contributor there in 2024 and a mentor in 2025 and 2026. We share our own experiences, not Google's or stdlib's position. Each organization evaluates proposals differently.
+We share our own experiences, not Google's or stdlib's position.
 
 **Be ready to explain your proposal.** Gunj says maintainers try asking follow-up questions, even about a neatly written proposal: how will you do this, and how would you handle this case? They want to see that you understand the work and did not rely fully on AI. [20:39](#t-1239), [20:56](#t-1256)
 

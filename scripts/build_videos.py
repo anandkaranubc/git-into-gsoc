@@ -39,10 +39,11 @@ TIME_LINK = re.compile(r'<a href="#t-(\d+)">')
 # groups its questions the same way, so a visitor meets the same path everywhere.
 STEPS = (
     ("understand", "Understand GSoC", "docs/guide/01-understand-gsoc/", ("learn",)),
-    ("choose", "Choose an organization", "docs/guide/04-find-organizations/", ("discover", "evaluate")),
-    ("issue", "Find an issue and join in", "docs/guide/05-choose-an-issue/", ("orient", "find_issues", "community")),
+    ("choose", "Find organizations", "docs/guide/04-find-organizations/", ("discover", "evaluate")),
+    ("issue", "Pick a repository and an issue", "docs/guide/05-choose-an-issue/", ("orient", "find_issues", "community")),
     ("contribute", "Make your first contribution", "docs/guide/06-first-contribution/", ("contribute", "iterate")),
-    ("proposal", "Write a proposal and get selected", "docs/guide/07-prepare-a-proposal/", ("proposal", "track")),
+    ("proposal", "Prepare your proposal", "docs/guide/07-prepare-a-proposal/", ("proposal",)),
+    ("after", "After you apply", "docs/guide/07-prepare-a-proposal/#after-the-results", ("track",)),
 )  # fmt: skip
 # Shown under the videos index's question box, so a visitor sees what it can answer.
 EXAMPLES = (
@@ -50,27 +51,21 @@ EXAMPLES = (
     "how do mentors rank proposals?",
     "is AI allowed in GSoC 2027?",
 )
-# What a Short's page offers to do next, by its journey phase: one command (OWNER/REPO and
-# the like are placeholders) and the guide section that explains it.
-TRY_NOW = {
-    "learn": ("See where the GSoC year stands and what to do in it.", f"git-into-gsoc program --year {PLAN_YEAR}", f"gsoc-{PLAN_YEAR}/"),
-    "discover": ("Find three organizations that fit what you know and like.", "git-into-gsoc start", "start/"),
-    "evaluate": ("Check whether a repository is active and merges newcomers' work.", "git-into-gsoc repo OWNER/REPO", "docs/guide/05-choose-an-issue/#will-a-newcomers-pr-land-here"),
-    "orient": ("Find the contributing guide, setup steps and tests of a repository.", "git-into-gsoc orient OWNER/REPO", "docs/guide/05-choose-an-issue/#get-your-bearings-in-the-repository"),
-    "community": ("Draft an introduction in your own words, from the organization's own channels.", 'git-into-gsoc draft intro --org "ORGANIZATION"', "docs/guide/05-choose-an-issue/#introduce-yourself-to-the-community"),
-    "find_issues": ("Check whether an issue is free before you comment on it.", "git-into-gsoc issue OWNER/REPO#NUMBER", "docs/guide/05-choose-an-issue/#find-an-issue-that-is-actually-free"),
-    "contribute": ("Check your pull request against the project's own rules before you ask for review.", "git-into-gsoc pr-check OWNER/REPO#NUMBER", "docs/guide/06-first-contribution/"),
-    "iterate": ("See what to do next, with your tracked issues re-checked.", "git-into-gsoc next", "docs/guide/06-first-contribution/#see-it-through-review"),
-    "proposal": ("Check a proposal draft against the checklist mentors use.", "git-into-gsoc proposal draft.md", "docs/guide/07-prepare-a-proposal/"),
-    "track": ("Keep a weekly note of what you tried and learned.", 'git-into-gsoc log --done "WHAT YOU DID"', "docs/guide/08-track-progress/"),
+# What a Short's page offers to do next, by its journey phase: a page that works anywhere, and
+# the command that does it (OWNER/REPO and the like are placeholders).
+GUIDE_05 = "docs/guide/05-choose-an-issue/"
+DO_NEXT = {
+    "learn": (f"See the GSoC {PLAN_YEAR} dates and rules", f"gsoc-{PLAN_YEAR}/", f"git-into-gsoc program --year {PLAN_YEAR}"),
+    "discover": ("Find three organizations that fit you", "start/", "git-into-gsoc start"),
+    "evaluate": ("Check that a repository welcomes newcomers", f"{GUIDE_05}#will-a-newcomers-pr-land-here", "git-into-gsoc repo OWNER/REPO"),
+    "orient": ("Get your bearings in a repository", f"{GUIDE_05}#get-your-bearings-in-the-repository", "git-into-gsoc orient OWNER/REPO"),
+    "community": ("Write your first message to an organization", f"{GUIDE_05}#introduce-yourself-to-the-community", 'git-into-gsoc draft intro --org "ORGANIZATION"'),
+    "find_issues": ("Check that an issue is free before you comment", f"{GUIDE_05}#find-an-issue-that-is-actually-free", "git-into-gsoc issue OWNER/REPO#NUMBER"),
+    "contribute": ("Make your first contribution, step by step", "docs/guide/06-first-contribution/", "git-into-gsoc pr-check OWNER/REPO#NUMBER"),
+    "iterate": ("See a pull request through review", "docs/guide/06-first-contribution/#see-it-through-review", "git-into-gsoc next"),
+    "proposal": ("Prepare your proposal, step by step", "docs/guide/07-prepare-a-proposal/", "git-into-gsoc proposal draft.md"),
+    "track": ("Keep a weekly note of what you learned", "docs/guide/08-track-progress/", 'git-into-gsoc log --done "WHAT YOU DID"'),
 }  # fmt: skip
-KIND_GROUPS = {
-    "story": "The story behind these lessons",
-    "walkthrough": "More walkthroughs",
-    "explainer": "More explainers",
-    "update": "Program news",
-    "conversation": "recess with Karan Anand, the podcast",
-}
 # The site speaks as the person in the videos; the CLI and MCP say the same in NOTE.
 PAGE_NOTE = (
     "My experience as a contributor and mentor, not program rules: Google's pages decide those."
@@ -79,13 +74,6 @@ PAGE_NOTE = (
 CONVERSATION_NOTE = (
     "Our experience as contributors and mentors, not program rules: Google's pages decide those."
 )
-KIND_WORDS = {
-    "story": "A story",
-    "walkthrough": "A walkthrough",
-    "explainer": "An explainer",
-    "update": "Program news",
-    "conversation": "A conversation",
-}
 
 
 def load(registry: Path = REGISTRY, source: Path = SOURCE) -> dict[str, Any]:
@@ -225,6 +213,19 @@ def notes_html(text: str, video: dict[str, Any]) -> str:
         ),
         html,
     )
+    # "Program rules: https://..." printed whole addresses; the name before one is the link.
+    html = re.sub(
+        r'<li>([^<]+): <a href="([^"]+)">https?://[^<]+</a></li>',
+        r'<li><a href="\2">\1</a></li>',
+        html,
+    )
+    # The first section stays open. The rest retell the video for whoever wants it, and open they
+    # were four screens beside the player.
+    first, *rest = re.split(r"(?=<h2>)", html.removeprefix("<h2>"))
+    html = "<h2>" + first if html.startswith("<h2>") else first
+    for section in rest:
+        heading, _, content = section.partition("</h2>")
+        html += f"<details><summary>{heading}</h2></summary>{content}</details>\n"
     html = html.replace("<h2>", '<h2 class="notes-h">')
     # A long command scrolls sideways, and a keyboard can only scroll what it can focus.
     return re.sub(
@@ -371,7 +372,7 @@ def video_page(video: dict[str, Any], registry: dict[str, Any], transcript: str,
     quick = ""
     if shorts:
         quick = f"""    <section class="quick" aria-labelledby="quick">
-      <h2 id="quick">The same lessons as Shorts</h2>
+      <h2 id="quick">In a minute each</h2>
       {shelf(shorts, root, "video")}
     </section>
 """
@@ -389,10 +390,10 @@ def video_page(video: dict[str, Any], registry: dict[str, Any], transcript: str,
     )
     html += f"""  <div class="wrap">
   <article class="doc video long">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="{root}">git into gsoc</a> / <a href="../">Videos</a></nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Videos</a></nav>
     <h1>{escape(video["title"])}</h1>
     {notice(video, root)}
-    <p class="meta"><span>{_minutes(video["seconds"])}</span> <span>{KIND_WORDS[video["kind"]]} by <a href="{escape(registry["channel"]["url"])}">{escape(registry["channel"]["name"])}</a></span> <span>{_day(video["published"])}</span></p>
+    <p class="meta"><span>{_minutes(video["seconds"])}</span> <span>By <a href="{escape(registry["channel"]["url"])}">{escape(registry["channel"]["name"])}</a></span> <span>{_day(video["published"])}</span></p>
     <div class="stage">
       <div class="screen">
 {player(video, root + "videos/" + video["thumbnail"])}{_channel_line(video, registry["channel"])}      <details class="chapters-box" open>
@@ -403,6 +404,7 @@ def video_page(video: dict[str, Any], registry: dict[str, Any], transcript: str,
       <div class="video-body">
       <div class="lead">
         {lead}
+        <p><a class="btn ghost" href="{root}start/" data-out="video/start">Find organizations that fit you</a></p>
       </div>
       <div class="notes">
 {notes}
@@ -412,7 +414,7 @@ def video_page(video: dict[str, Any], registry: dict[str, Any], transcript: str,
       </div>
 {quick}{transcript_block}      </div>
     </div>
-{up_next(video, registry, root)}  </article>
+  </article>
   </div>
 <script src="{root}video.js" defer></script>
 <script src="{root}short.js" defer></script>
@@ -431,16 +433,6 @@ def following(video: dict[str, Any], registry: dict[str, Any], root: str) -> str
         f'<p class="up"><span>Up next</span> <a href="{root}videos/{nxt["slug"]}/" data-out="video/next">'
         f"{escape(nxt['title'])}</a> <small>{_minutes(nxt['seconds'])}</small></p>"
     )
-
-
-def up_next(video: dict[str, Any], registry: dict[str, Any], root: str) -> str:
-    """The one step the site asks of everyone once they have watched."""
-    return f"""    <aside class="next" aria-labelledby="next-title">
-      <h2 id="next-title">Try it on your own interests</h2>
-      <p>Answer four questions and get three organizations to try a first pull request with.</p>
-      <p><a class="btn" href="{root}start/" data-out="video/start">git in</a> <a href="{root}orgs/">or browse every organization</a></p>
-    </aside>
-"""
 
 
 def short_page(video: dict[str, Any], registry: dict[str, Any]) -> str:
@@ -469,9 +461,10 @@ def short_page(video: dict[str, Any], registry: dict[str, Any]) -> str:
     if origin:
         long = slugs[origin["video"]]
         chapter = next(c for c in long["chapters"] if c["at"] == origin["at"])
+        title = re.sub(r"^(?:Step|Lesson) \d+: ", "", chapter["title"])
         deeper = (
-            f'<p class="deeper"><span class="lede">The longer version</span><a href="../{escape(long["slug"])}/?t={seconds(origin["at"])}" data-out="short/deeper">'
-            f"{escape(chapter['title'])}</a><small>from {escape(origin['at'])} in {escape(long['title'])}</small></p>"
+            f'<p>The longer version: <a href="../{escape(long["slug"])}/?t={seconds(origin["at"])}" data-out="short/deeper">'
+            f"{escape(title)}</a>, from {escape(origin['at'])} in {escape(long['title'])}.</p>"
         )
     official = video.get("official")
     rule = (
@@ -479,13 +472,12 @@ def short_page(video: dict[str, Any], registry: dict[str, Any]) -> str:
         if official
         else ""
     )
-    text, command, guide = TRY_NOW[video["phase"]]
-    try_now = (
-        f'<section class="try-now" aria-labelledby="try-now"><h2 id="try-now">Try it now</h2><p>{escape(text)}</p>'
-        f'<div class="code"><button type="button" class="copy" data-copy-code>copy</button>'
+    text, href, command = DO_NEXT[video["phase"]]
+    do_next = (
+        f'<p class="next-step"><a href="{root}{href}" data-out="short/guide"><small>Do this next</small> {escape(text)}</a></p>'
+        f'<details class="in-terminal"><summary>In a terminal</summary><div class="code"><button type="button" class="copy" data-copy-code>copy</button>'
         f'<pre tabindex="0"><code>{escape(command)}</code></pre></div>'
-        f'<p class="fine"><a href="{root}{guide}" data-out="short/guide">How this step works</a> '
-        f'<a href="{root}#install">Install the tool</a></p></section>'
+        f'<p class="fine"><a href="{root}docs/guide/02-install/">Install the free tool first</a></p></details>'
     )
     spoken = "".join(f"<p>{escape(p)}</p>" for p in video.get("transcript", []))
     words = (
@@ -505,28 +497,32 @@ def short_page(video: dict[str, Any], registry: dict[str, Any]) -> str:
     ]
     more = ""
     if siblings:
-        picks = sorted(siblings, key=lambda v: v["published"], reverse=True)[:6]
+        # The ones after this in the group, round to its start: the newest six on every page
+        # left 21 Shorts that no other page linked to.
+        siblings.sort(key=lambda v: v["published"], reverse=True)
+        later = [v for v in siblings if v["published"] < video["published"]]
+        picks = (later + siblings)[: min(6, len(siblings))]
         rows = shelf(picks, root, "short")
         more = (
-            f'<section class="more" aria-labelledby="more"><h2 id="more">More short answers for this step</h2>'
+            f'<section class="more" aria-labelledby="more"><h2 id="more">More short answers</h2>'
             f"{rows}"
-            f'<p><a href="../#{group[0]}">Every question on this step</a></p></section>'
+            f'<p><a href="../#{group[0]}">All {len(siblings) + 1} on this step</a></p></section>'
         )
     html += f"""  <div class="wrap">
   <article class="doc video short">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="{root}">git into gsoc</a> / <a href="../">Videos</a> / <a href="../#{group[0]}">{escape(group[1])}</a></nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Videos</a> / <a href="../#{group[0]}">{escape(group[1])}</a></nav>
     <div class="short-page">
       <div class="head">
         <h1>{escape(video["question"])}</h1>
         {notice(video, root)}
-        <p class="meta"><span>{clock(video["seconds"])}</span> <span>A Short by <a href="{escape(registry["channel"]["url"])}">{escape(registry["channel"]["name"])}</a></span> <span>{_day(video["published"])}</span></p>
+        <p class="meta"><span>{clock(video["seconds"])}</span> <span>By <a href="{escape(registry["channel"]["url"])}">{escape(registry["channel"]["name"])}</a></span> <span>{_day(video["published"])}</span></p>
       </div>
 {player(video, root + "videos/" + video["thumbnail"])}      <div class="body">
         {answer}
         {rule}
         {deeper}
-        {try_now}
         {words}
+        {do_next}
         {_channel_line(video, registry["channel"])}
       </div>
     </div>
@@ -593,9 +589,8 @@ def index_page(registry: dict[str, Any]) -> str:
             f'<li><a class="thumb" href="{slug}/" tabindex="-1" aria-hidden="true">'
             f'<img src="{escape(small(video))}" srcset="{escape(small(video))} 640w, {escape(video["thumbnail"])} 1280w" '
             f'sizes="(max-width: 640px) 120px, 280px" width="1280" height="720" alt="" loading="lazy"></a>'
-            f'<div>{mark}<h3><a href="{slug}/">{escape(video["title"])}</a></h3>'
-            f'<p class="meta"><span>{_minutes(video["seconds"])}</span> <span>{KIND_WORDS[video["kind"]]}</span></p>'
-            f"<p>{escape(video['outcome'])}</p></div></li>"
+            f'<div>{mark}<h3><a href="{slug}/">{escape(video["label"])}</a></h3>'
+            f"<p>{escape(video['outcome'])} <small>{_minutes(video['seconds'])}</small></p></div></li>"
         )
 
     path_rows = []
@@ -610,21 +605,10 @@ def index_page(registry: dict[str, Any]) -> str:
         for v in sorted(registry["videos"], key=lambda v: v["published"], reverse=True)
         if v["kind"] != "short" and v["slug"] not in path and not expired(v)
     ]
-    # Long videos off the path, grouped by kind, so podcasts or new walkthroughs get their own
-    # heading once they exist and no empty heading shows before then.
-    also = ""
-    for kind, heading in KIND_GROUPS.items():
-        mine = [v for v in others if v["kind"] == kind]
-        if mine:
-            also += f'<h3 class="also">{heading}</h3><ul class="video-path">{"".join(card(v) for v in mine)}</ul>'
-    newest = max(
-        (v for v in registry["videos"] if not expired(v) and not v.get("same_as")),
-        key=lambda v: v["published"],
-    )
-    latest = (
-        f'<p class="latest">Newest: <a href="{newest["slug"]}/">'
-        f"{escape(newest['question'] if newest['kind'] == 'short' else newest['title'])}</a> "
-        f"<small>{_day(newest['published'])}</small></p>"
+    also = (
+        f'<h2>When you have more time</h2><ul class="video-path">{"".join(map(card, others))}</ul>'
+        if others
+        else ""
     )
     groups = []
     for key, name, _guide, phases in STEPS:
@@ -647,9 +631,6 @@ def index_page(registry: dict[str, Any]) -> str:
             f'<section class="step-group" id="{key}" aria-labelledby="{key}-h"><h3 id="{key}-h">{escape(name)}</h3>'
             f"{rows}</section>"
         )
-    jump = " ".join(
-        f'<a href="#{k}">{escape(n)}</a>' for k, n, _, p in STEPS if f'id="{k}"' in "".join(groups)
-    )
     # The word tables travel with the index, so the page ranks exactly as the CLI does.
     index = json.dumps(
         {**search_tables(), "items": search_index(registry)}, ensure_ascii=False
@@ -676,11 +657,10 @@ def index_page(registry: dict[str, Any]) -> str:
     <div class="videos-top">
     <div class="videos-ask">
     <h1 class="pixel">videos</h1>
-    <p class="intro">Each step of getting into Google Summer of Code, shown by <a href="{escape(channel["url"])}">{escape(channel["name"])}</a>, a GSoC contributor and mentor at stdlib. Every video has chapters and notes.</p>
-    {latest}
+    <p class="intro">Each step of getting into Google Summer of Code, shown by <a href="{escape(channel["url"])}">{escape(channel["name"])}</a>, a GSoC contributor and mentor at stdlib.</p>
     <form class="find-moment" role="search" hidden>
-      <label for="ask">Ask a question</label>
-      <div class="find-row"><span class="prompt" aria-hidden="true">&gt;</span><input id="ask" type="search" autocomplete="off" placeholder="type a question about GSoC"></div>
+      <label class="visually-hidden" for="ask">Search the videos</label>
+      <div class="find-row"><span class="prompt" aria-hidden="true">&gt;</span><input id="ask" type="search" autocomplete="off" placeholder="search the videos"></div>
 
       <p class="visually-hidden" aria-live="polite" data-count></p>
       <ol class="answers"></ol>
@@ -689,19 +669,16 @@ def index_page(registry: dict[str, Any]) -> str:
     </div>
     <script type="application/json" id="moments">{index}</script>
     <section class="start-here" aria-labelledby="start">
-      <h2 id="start">Start here</h2>
-      <p class="sub">In order, {_minutes(total)} in all.</p>
+      <h2 id="start">Start here <small>{_minutes(total)}, in order</small></h2>
       <ol class="video-path">{"".join(path_rows)}</ol>
       {also}
     </section>
     </div>
     <section aria-labelledby="questions">
       <h2 id="questions">Short answers <small>{count}</small></h2>
-      <p class="jump">{jump}</p>
       {"".join(groups)}
     </section>
-    <p class="note">{PAGE_NOTE}</p>
-    <p class="follow"><a href="{escape(channel["url"])}?sub_confirmation=1" data-out="video/subscribe">Subscribe on YouTube</a> for new walkthroughs.</p>
+    <p class="fine">{PAGE_NOTE} <a href="{escape(channel["url"])}?sub_confirmation=1" data-out="video/subscribe">Subscribe on YouTube</a></p>
   </article>
   </div>
 <script src="../video.js" defer></script>

@@ -161,10 +161,11 @@ The site counts page views and a few named clicks with GoatCounter; [docs/privac
 
 | Event | Question |
 |---|---|
-| `copy/unix`, `copy/windows`, `copy/setup` | Which install commands get copied? |
+| `copy/unix`, `copy/windows` | Which install command gets copied? |
 | `install/<app>` | Which one-click assistant install is used? |
 | `start/submit`, `start/results` | How often does a run on the start page end with organizations? `start/submit` is one press of the button with at least one answer. `start/results` is one such run that showed organizations. Results divided by submits is the share of runs that finish. A run the page repeats from saved answers counts as neither. |
-| `org-link/<kind>` | Which links do visitors follow off an organization page (ideas, website, guide, source, contact, ai-policy)? |
+| `start/org`, `start/hello`, `start/issue` | After an answer, does anyone take a next step: open an organization, read how to write a first message, or read how to find an issue? |
+| `org-link/<kind>` | Which links do visitors follow off an organization page (ideas, website, guide, source, contact, issues, ai-policy)? |
 | `to-start/<page>` | Which kinds of page (home, orgs, org, docs, video) send visitors to the start page? Answering the home page's first question counts as `to-start/home`. |
 | `orgs/filter` | Does anyone use the organization filters (the search box, a technology, or a category), or only scroll? Counted once per visit; nothing typed is sent. |
 | `out/<host>` | Where else do visitors leave to? |
@@ -175,7 +176,7 @@ The site counts page views and a few named clicks with GoatCounter; [docs/privac
 | `video/youtube`, `video/subscribe`, `video/comment` | Do visitors go on to YouTube, follow the channel, or take a question to the comments? |
 | `video/try`, `video/next`, `video/start` | After a chapter or a video, does anyone try the step it shows, watch the next one, or answer the start page's questions? |
 | `videos/search`, `video/ask`, `videos/none` | Does anyone use the question box on the videos index, open an answer from it, or find nothing (once a visit: a sign of questions no video answers yet)? The words typed are never sent. |
-| `short/guide` | Does a Short's "Try it now" lead anyone to the guide step? |
+| `short/guide` | Does a Short's "Do this next" lead anyone to the step it names? |
 | `film/play`, `film/half`, `film/end`, `film/transcript` | Does the home page film get played, and is it watched past the middle and to the end? Sent by `site/film.js`, once each per visit. |
 
 Add an event only with a question beside it, and never send anything a visitor typed. Local previews are not counted. To keep your own visits out, open https://gitintogsoc.me/#toggle-goatcounter once in each browser. The numbers live in the owner's GoatCounter account.
@@ -207,7 +208,7 @@ Every published video lives in one registry, `src/git_into_gsoc/data/videos.json
 3. Fix its guesses. It prints each one: the slug (keep it short and stable, since it becomes the address), `description` (the search snippet, 160 characters at most), each chapter's journey `phase`, and for a Short its `label`, `question`, `phase` and `from` (the chapter of a long video it was cut from, guessed from shared words). Watch the video while you do this; titles mislead.
 4. For a long video, write `answers` for each chapter (one to three questions a newcomer would type that the chapter answers: search ranks by them), a `try` link where one next step is obvious, `outcome` and `for`, and the notes. Notes are Markdown with `##` sections; link a moment to `#t-` and its second (for 2:40, the target is `#t-160`) and it becomes a link that starts the player there. Say only what the video says, and link Google's page for any rule or date. The build fails while the notes still say TODO.
 5. If what the video says stops being true on a known date (the organization list comes out, the program year ends), give the video or one chapter `"expires": {"on": "YYYY-MM-DD", "note": "what changed", "href": "where to look"}`. From that day the site, the CLI and the MCP server stop listing it, each placement falls back to its next pick, and the page shows the note. The Pages workflow rebuilds every Monday, so this happens without a push. `python3 scripts/add_video.py --stale` lists what dates in the next 60 days.
-6. To show a moment on the site and in assistants, point a context at it in `placements`: a journey phase (`learn` to `track`, used by the home page steps, the guide pages and `gsoc_journey_guide`), `org_page`, `start_results`, `issue_available`, `plan` or `ai_policy`. The first current entry wins. The home page's step links are refreshed from these picks at every build. `orgs` gives an organization a video that shows it, as a card on its page.
+6. To show a moment on the site and in assistants, point a context at it in `placements`: a journey phase (`learn` to `track`, used by the home page's five steps, the guide pages and `gsoc_journey_guide`), `org_page`, `start_results`, `issue_available`, `plan` or `ai_policy`. The first current entry wins. The home page's step links are refreshed from these picks at every build. `orgs` gives an organization a video that shows it, as a card on its page.
 7. Run the three site scripts with `--out` pointing at an empty folder, copy `brand/` into it as the Pages workflow does, serve it with `python3 -m http.server -d FOLDER` (YouTube refuses to play inside a `file://` page), and press play.
 
 `python3 scripts/add_video.py --new` lists every upload newer than the registry that is not in it yet, and `--kit SLUG` prints a YouTube description and pinned comment for a long video. `tests/unit/test_build_videos.py` and `tests/unit/test_videos.py` check every entry: ids and slugs, chapter order, that each `from` and placement names a real chapter start, that every link into a video reaches a page the site builds, and that no page asks YouTube for anything before play.

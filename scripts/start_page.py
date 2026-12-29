@@ -11,9 +11,17 @@ browser has only those.
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
-from git_into_gsoc.coach import hours_note
+from git_into_gsoc.coach import (
+    GSOC_LENGTH_URL,
+    PROJECT_HOURS,
+    fitting_size,
+    longest_weeks,
+    project_weeks,
+    standard_weeks,
+)
 from git_into_gsoc.matching.profile import build_profile
 from git_into_gsoc.matching.rank import OrgIndex, OrgMatch
 from git_into_gsoc.models import OrgSummary
@@ -57,42 +65,111 @@ def shell_quote(value: str) -> str:
     return '"' + " ".join(kept.split()) + '"'
 
 
-def _org(match: OrgMatch) -> dict[str, Any]:
-    # The same slices `start` prints: three reasons, one readiness line, two caveats.
-    reasons = [r for r in match.reasons() if not r.startswith("Accepted in")]
+def ideas_line(ideas: dict[str, Any], year: int | None) -> str:
+    """An organization's ideas in one short line; "" when none could be read."""
+    count = int(ideas.get("count") or 0)
+    if not count:
+        return ""
+    line = f"{count} idea{'s' if count != 1 else ''}" + (f" in {year}" if year else "")
+    difficulty = {k: int(v) for k, v in (ideas.get("difficulty") or {}).items()}
+    spread = ", ".join(
+        f"{difficulty[d]} {d}" for d in ("easy", "medium", "hard") if difficulty.get(d)
+    )
+    stated = sum(difficulty.values())
+    if not spread:
+        return line
+    if stated < count:
+        return f"{line}; {stated} say how hard: {spread}"
+    return f"{line}: {spread}"
+
+
+def _org(match: OrgMatch, ideas: dict[str, Any], year: int) -> dict[str, Any]:
+    # Why it matched, in words; the ideas have a line of their own, and history is on its page.
+    history = ("Accepted in", "Took part")
+    reasons = [
+        r.removeprefix("Topic: ")
+        for r in match.reasons()
+        if not r.startswith(history) and "ideas page" not in r and " accepted in " not in r
+    ]
     return {
         "name": match.org.name,
         "slug": match.org.slug,
         "description": match.org.description,
         "fit": match.fit,
         "why": reasons[:3],
+        "ideas": ideas_line(ideas, year),
         "evidence": match.evidence(),
-        # the readiness line often repeats a reason (the ideas count), so it is shown once
-        "readiness": [r for r in match.readiness[:1] if r not in reasons[:3]],
-        "caveats": match.caveats[:2],
-        "skills_to_learn": match.skills_to_learn,
+        # What the visitor's hours allow is said once, under the cards (hours_advice): two cards
+        # and a paragraph once gave the same warning three times.
+        "caveats": [c for c in match.caveats if not SAID_ELSEWHERE.match(c)][:2],
     }
 
 
-def shared_fit(organizations: list[dict[str, Any]]) -> str | None:
-    """One line said above the cards when every card has the same fit, instead of a badge each.
+# Caveats another line already gives: the hours (below the cards) and the card's ideas line.
+SAID_ELSEWHERE = re.compile(
+    r"At \d+ hours a week its |\d+ of the \d+ ideas that state a difficulty"
+)
 
-    The first recording of the page showed "good fit" on all three cards, and OpenVINO
-    Toolkit's "1 idea" above CERN-HSF's "39 ideas", with nothing to say why. The order
-    came from match strength and the tie-breakers, never from how many ideas a page lists.
-    """
+
+def shared_fit(organizations: list[dict[str, Any]]) -> str | None:
+    """The fit every card has, said once above them instead of a badge on each."""
     fits = {org["fit"] for org in organizations}
-    if len(organizations) < 2 or len(fits) != 1 or None in fits:
+    return fits.pop() if len(fits) == 1 else None
+
+
+def _and(words: list[str]) -> str:
+    return " and ".join(words)
+
+
+def hours_advice(hours: int | None) -> dict[str, str] | None:
+    """Which project sizes fit the visitor's hours, starting with what is possible.
+
+    The sums are the package's own (coach.py), so the page and `start` never disagree; the
+    words are the page's, because the terminal's one long sentence read as "you cannot".
+    None when every size fits with room to spare.
+    """
+    if not hours:
         return None
-    who = {2: "Both are", 3: "All three are"}.get(
-        len(organizations), f"All {len(organizations)} are"
-    )
-    return (
-        f"{who} a {fits.pop()} fit for what you asked. The order between them comes from "
-        "smaller differences: first how closely each one matches your answers, then its "
-        "years in GSoC, its projects last year, and how ready its ideas page is for "
-        "beginners. The number of ideas on a page does not change the order."
-    )
+    weeks, fit = project_weeks(hours), fitting_size(hours)
+    if not fit["too_long"] and not fit["tight"]:
+        return None
+    most = longest_weeks(PROJECT_HOURS["small"])
+    if "small" in fit["too_long"]:
+        return {
+            "lead": f"{hours} hours a week is enough to start contributing now.",
+            "rest": f"It is not enough for a GSoC project yet: a small one is about "
+            f"{PROJECT_HOURS['small']} hours, and Google allows it {most} weeks at most. Apply "
+            "when you have about 12 hours a week, or at least 8 if your mentor and the "
+            "organization's admin agree to a longer project.",
+            "url": GSOC_LENGTH_URL,
+        }
+    # When every size that fits is tight, only the smallest is worth advising.
+    choose = fit["comfortable"] or fit["tight"][:1]
+    expect = [
+        f"about {weeks[size]} weeks for a {size} one ({PROJECT_HOURS[size]} hours)"
+        for size in choose
+    ]
+    rest = f"Expect {_and(expect)}."
+    longer = [s for s in choose if weeks[s] > standard_weeks(PROJECT_HOURS[s])]
+    if longer:
+        standard = _and([str(standard_weeks(PROJECT_HOURS[s])) for s in longer])
+        rest += (
+            f" The standard is {standard}, so agree the longer dates with your mentor and the "
+            "organization's admin."
+        )
+    rushed = [s for s in fit["tight"] if s not in choose]
+    if rushed:
+        rest += (
+            f" A {_and(rushed)} one would leave little room for exams or setbacks in the "
+            f"{longest_weeks(PROJECT_HOURS[rushed[0]])} weeks Google allows."
+        )
+    if fit["too_long"]:
+        rest += f" A {_and(fit['too_long'])} one does not fit."
+    return {
+        "lead": f"{hours} hours a week is enough for a {' or '.join(choose)} project.",
+        "rest": rest,
+        "url": GSOC_LENGTH_URL,
+    }
 
 
 def answer(
@@ -120,7 +197,9 @@ def answer(
     matches = index.rank(person, limit=limit + SPARES) if not person.empty else []
     sitting_out = [m for m in matches if (m.participation or {}).get("status") == "not_taking_part"]
     ordered = [m for m in matches if m not in sitting_out] + sitting_out
-    shown = [_org(m) for m in ordered[:limit]]
+    ideas = {p.org.slug: p.ideas for p in index.profiles}
+    year = index.signals_year or index.reference_year
+    shown = [_org(m, ideas.get(m.org.slug) or {}, year) for m in ordered[:limit]]
     set_aside = [
         {"name": m.org.name, **(m.participation or {})} for m in ordered[limit:] if m in sitting_out
     ]
@@ -144,7 +223,7 @@ def answer(
     return {
         "matched_on": person.summary(),
         "read_as": person.notes,
-        "hours_note": hours_note(hours),
+        "hours_advice": hours_advice(hours),
         "organizations": shown,
         "shared_fit": shared_fit(shown),
         "set_aside": set_aside,

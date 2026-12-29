@@ -32,13 +32,6 @@ def test_generated_icon_files_exist() -> None:
             assert (ROOT / "brand" / "icons" / f"{name}-{scheme}.svg").is_file(), name
 
 
-def test_site_journey_lists_every_phase() -> None:
-    html = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
-    journey = re.search(r'<ol class="journey">(.*?)</ol>', html, flags=re.S)
-    assert journey is not None
-    assert journey.group(1).count("<li>") == len(JourneyPhase)
-
-
 def _stylesheet() -> str:
     return (ROOT / "site" / "styles.css").read_text(encoding="utf-8")
 

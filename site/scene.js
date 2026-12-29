@@ -271,7 +271,7 @@
   }
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (entries) {
-      visible = entries[0].isIntersecting;
+      visible = entries[entries.length - 1].isIntersecting;
       if (visible) wake();
     }).observe(scene);
   }

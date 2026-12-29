@@ -44,14 +44,7 @@
       <svg class="tile" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="4.5" fill="#15121E"/><g transform="translate(1,2)"><path d="M0 2H1V1H2V0H18V1H19V2H20V6H16V4H5V5H4V15H5V16H10V12H20V18H19V19H18V20H2V19H1V18H0Z" fill="#7A5AF8"/><path d="M18 7H21V11H18Z" fill="#C6F432"/></g></svg>
       <span class="name pixel">git into gsoc</span>
     </a>
-    <ul class="nav-links">
-      <li><a href="orgs/">organizations</a></li>
-      <li><a href="docs/">guide</a></li>
-      <li><a href="videos/">videos</a></li>
-      <li><a href="https://github.com/anandkaranubc/git-into-gsoc">github</a></li>
-      <li class="tools"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">dark</button></li>
-      <li class="cta"><a href="start/" aria-label="git in: answer four questions in your browser">git in</a></li>
-    </ul>
+    <ul class="nav-links"><li><a href="orgs/"><span class="wide">organizations</span><span class="narrow">orgs</span></a></li><li><a href="gsoc-2027/">dates</a></li><li><a href="docs/">guide</a></li><li><a href="videos/">videos</a></li><li class="cta"><a href="start/">find my fit</a></li></ul>
   </nav>
 </header>
 
@@ -150,7 +143,7 @@
     <div class="wrap">
       <div class="section-head">
         <h2 id="color-title" class="pixel">colour.</h2>
-        <p>Violet is the colour of a merged pull request, which is the point of all this. Lime is the cursor and nothing else. Both have deeper siblings for body text so every pairing clears WCAG AA.</p>
+        <p>Violet is the colour of a merged pull request, which is the point of all this. Lime is the cursor, and the one button that matters. Both have deeper siblings for body text so every pairing clears WCAG AA.</p>
       </div>
       <ul class="swatches">
         <li class="swatch chips" style="background:#7A5AF8;color:#15121E"><b>merge</b><code>#7A5AF8</code><span>fills, display text</span></li>
@@ -185,7 +178,7 @@
           <ul>
             <li>Lowercase only. Uppercase letters map to the lowercase drawings, so shouting is impossible.</li>
             <li>Use it at 32, 48, 64, 80, or 96 px. A cell is one sixteenth of an em, so those sizes land on whole pixels.</li>
-            <li>Headlines, section titles, stickers, and the one-line tagline. Never body copy, never below 32 px.</li>
+            <li>Headlines, section titles, stickers, and the one-line tagline. Never body copy.</li>
             <li>Files: <a href="brand/font/GigPixel.woff2">GigPixel.woff2</a>, <a href="brand/font/GigPixel.ttf">GigPixel.ttf</a>, <a href="brand/font/specimen.svg">specimen.svg</a>. MIT licensed like the rest.</li>
           </ul>
         </div>
@@ -296,16 +289,30 @@
   <div class="wrap cols">
     <div>
       <p class="tagline pixel">git in.<span class="cursor" aria-hidden="true"></span></p>
-      <p>git into gsoc is an independent, MIT-licensed project. It is not affiliated with or endorsed by Google. Google Summer of Code and GSoC are trademarks of Google LLC.</p>
+      <p>git into gsoc is an independent, MIT-licensed project, not affiliated with or endorsed by Google. Google Summer of Code and GSoC are trademarks of Google LLC. Verify dates, organizations, and rules on the <a href="https://summerofcode.withgoogle.com">official program site</a> and follow each organization's <a href="https://developers.google.com/open-source/gsoc/resources/ai_guidance">AI policy</a>.</p>
     </div>
-    <ul>
-      <li><a href="./">Home</a></li>
-      <li><a href="https://github.com/anandkaranubc/git-into-gsoc">Source on GitHub</a></li>
-      <li><a href="https://github.com/anandkaranubc/git-into-gsoc/tree/main/brand">All brand files</a></li>
+    <ul aria-label="Prepare">
+      <li><a href="start/">Four questions</a></li>
+      <li><a href="orgs/">All organizations</a></li>
+      <li><a href="gsoc-2027/">GSoC 2027 dates and rules</a></li>
+      <li><a href="docs/">Beginner guide</a></li>
+      <li><a href="videos/">Videos</a></li>
+    </ul>
+    <ul aria-label="The free tool">
+      <li><a href="docs/guide/02-install/">Install the tool</a></li>
+      <li><a href="docs/cli/">Command reference</a></li>
+      <li><a href="docs/sources/">Sources and limitations</a></li>
+      <li><a href="docs/privacy/">Privacy</a></li>
+    </ul>
+    <ul aria-label="This project">
+      <li><a href="https://github.com/anandkaranubc/git-into-gsoc/">GitHub</a></li>
+      <li><a href="https://github.com/anandkaranubc/git-into-gsoc/blob/main/CONTRIBUTING.md">Improve this project</a></li>
+      <li><a href="https://github.com/anandkaranubc/git-into-gsoc/issues/new?template=feedback.yml">Send feedback on GitHub</a></li>
+      <li><a href="brand.html">Brand</a></li>
+      <li><button class="theme-toggle" type="button" data-theme-toggle>Dark theme</button></li>
     </ul>
   </div>
 </footer>
-
 <script>
   (function () {
     var root = document.documentElement;
@@ -315,12 +322,8 @@
       if (set) return set;
       return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     }
-    function paint() {
-      var dark = current() === "dark";
-      btn.textContent = dark ? "light" : "dark";
-      btn.setAttribute("aria-pressed", String(dark));
-      btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
-    }
+    // Names what a press does, so it needs no pressed state beside it.
+    function paint() { btn.textContent = current() === "dark" ? "Light theme" : "Dark theme"; }
     btn.addEventListener("click", function () {
       var next = current() === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
@@ -328,19 +331,6 @@
       paint();
     });
     paint();
-    // On a phone the theme switch and "git in" stand in the row above the page links. They are
-    // moved there in the page too, so the Tab key goes along each row in the order shown.
-    var links = document.querySelector(".nav-links");
-    var narrow = window.matchMedia("(max-width: 40em)");
-    function order() {
-      var ends = [links.querySelector(".tools"), links.querySelector(".cta")];
-      if (narrow.matches) links.prepend(ends[0], ends[1]);
-      else links.append(ends[0], ends[1]);
-    }
-    if (links && links.prepend) {
-      order();
-      if (narrow.addEventListener) narrow.addEventListener("change", order);
-    }
   })();
 </script>
 </body>

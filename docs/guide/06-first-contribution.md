@@ -1,10 +1,12 @@
-# 6. Make your first contribution
+# Make your first contribution
 
 Your goal is one useful change that you understand. Fixing a confusing instruction can be as valuable as fixing a bug.
 
 ## Set up the project
 
-Start from the "Getting set up" section of `git-into-gsoc repo OWNER/REPO`: it lists the toolchain files in the repository, whether a dev container exists, and the CONTRIBUTING link. If there is a dev container, opening the repository in GitHub Codespaces or VS Code gives you a working environment with no local setup. Otherwise follow the project's README and contribution guide. First get the unchanged project running; this helps distinguish setup problems from problems caused by your change.
+You need **Git**, the program that copies a project and records your changes. If `git --version` prints nothing in a terminal, [install it](https://git-scm.com/downloads), then [tell it your name and email](https://docs.github.com/en/get-started/git-basics/set-up-git).
+
+Follow the project's README and contribution guide. If the repository has a dev container (a `.devcontainer` folder), opening it in GitHub Codespaces or VS Code gives you a working environment with no local setup. First get the unchanged project running; this helps distinguish setup problems from problems caused by your change. With the tool, `git-into-gsoc repo OWNER/REPO` lists the setup files, any dev container, and the guide.
 
 Some projects, such as GNOME, KDE, and the Linux kernel, build only on Linux. On Windows, [WSL](https://learn.microsoft.com/windows/wsl/install) (Windows Subsystem for Linux) gives you one: run `wsl --install` in PowerShell and restart. The project's contributor guide says which systems it supports.
 
@@ -42,9 +44,7 @@ Read every changed line. Leave out temporary files, credentials, unrelated forma
 
 ## Ask for review
 
-In the commands below, `OWNER`, `REPO` and `NUMBER` are placeholders; replace them with the appropriate organization, repository and issue you chose.
-
-`git-into-gsoc draft pr --repo OWNER/REPO --issue OWNER/REPO#NUMBER` prints a skeleton that follows the repository's pull request rules (template, sign-off, commit style). A useful pull request description answers:
+Follow the repository's pull request template if it has one. A useful description answers:
 
 ```text
 Problem: What was confusing or broken? Link the issue if there is one.
@@ -53,26 +53,18 @@ Validation: What commands or manual checks did you run? What happened?
 Questions: Is there anything you still need help with?
 ```
 
+With the tool, `git-into-gsoc draft pr --repo OWNER/REPO --issue OWNER/REPO#NUMBER` prints a skeleton that follows the repository's own rules.
+
 The project's **continuous integration (CI)** checks are automated tests that run after you push. Open their logs if they fail. A draft PR can be useful for early feedback when the project welcomes drafts. Explain what is unfinished.
 
 Before you ask for review, run `git-into-gsoc pr-check https://github.com/OWNER/REPO/pull/NUMBER` on your pull request. It checks your pull request against what the repository itself asks for: a linked issue, the template's checklist, a sign-off on every commit if the project requires one, tests next to code changes, a changelog entry if the project keeps one, and failing checks or merge conflicts. Each finding says where the rule came from, so you can confirm it. It cannot tell whether your change is right; only reviewers can.
-
-When your pull request is open and has had a first review, mark the step done:
-
-```bash
-git-into-gsoc progress complete_phase --phase contribute
-```
 
 ## See it through review
 
 Reviews often ask for changes. That is a normal part of collaboration, and how you respond matters as much as the code. Reply to every review comment within a day, even if only to say when you will get to it. Make the requested updates, push them as new commits to the same branch, and say what changed. If you disagree, explain your reasoning with an example. If you are stuck, ask one focused question instead of going quiet; a pull request that falls silent is usually closed. `git-into-gsoc draft review-reply --repo OWNER/REPO --issue OWNER/REPO#NUMBER` gives you a respectful structure for answering a review. If the project declines the change, thank them, note what you learned, and choose the next thing.
 
-Once your profile has your GitHub username, `git-into-gsoc next` also checks your open pull requests: it says which ones have a merge conflict, a failing check, requested changes, or a comment you have not answered, and which are simply waiting. When reviewers know you finish what you start, mark the step done:
-
-```bash
-git-into-gsoc progress complete_phase --phase iterate
-```
+Once your profile has your GitHub username, `git-into-gsoc next` also checks your open pull requests: it says which ones have a merge conflict, a failing check, requested changes, or a comment you have not answered, and which are simply waiting.
 
 **Ready to move on:** your change has been reviewed or is ready for review, and you can explain what it does and how you checked it.
 
-[Next: prepare a proposal](07-prepare-a-proposal.md) · [Track your progress](08-track-progress.md) · [Guide contents](../README.md)
+[Next: prepare your proposal](07-prepare-a-proposal.md)

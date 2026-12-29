@@ -1,4 +1,4 @@
-# 3. Connect your AI assistant (optional)
+# Connect your AI assistant
 
 Skip this page if you prefer the terminal. Both routes use the same underlying tools.
 
@@ -9,7 +9,7 @@ An assistant gets two things:
 
 ## Connect it
 
-**If you ran the one-line installer** in [chapter 2](02-install.md), it already ran `git-into-gsoc setup` for every assistant it found. Restart your assistant and skip to [your first question](#your-first-question). Installed another assistant since? Run setup again:
+**If you ran the one-line installer** in [Install the tool](02-install.md), it already ran `git-into-gsoc setup` for every assistant it found. Restart your assistant and skip to [your first question](#your-first-question). Installed another assistant since? Run setup again:
 
 ```bash
 git-into-gsoc setup                                # every assistant it finds
@@ -47,6 +47,6 @@ You should see a tool call and a short, sourced answer. A confident answer alone
 
 ## GitHub token for the assistant
 
-The server finds your token the same way the terminal command does, so the `gh auth login` from [step 2](02-install.md#let-github-know-who-you-are-recommended) covers it, whichever terminal started the assistant. Never put a real token in a committed file or paste it into chat. [Configuration](../configuration.md) has the other ways.
+The server finds your token the same way the terminal command does, so the `gh auth login` from [the installation](02-install.md#let-github-know-who-you-are-recommended) covers it, whichever terminal started the assistant. Never put a real token in a committed file or paste it into chat. [Configuration](../configuration.md) has the other ways.
 
-[Next: find organizations](04-find-organizations.md) · [Guide contents](../README.md)
+[Find organizations](04-find-organizations.md)

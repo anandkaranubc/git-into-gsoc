@@ -154,7 +154,9 @@
       });
       box.append(undock);
       new IntersectionObserver(function (entries) {
-        away = !entries[0].isIntersecting;
+        // The newest: a jump up and back down between two frames brings both changes at once,
+        // and read from the older one the player stayed out of its corner.
+        away = !entries[entries.length - 1].isIntersecting;
         if (!away) closed = false;
         settle();
       }, { threshold: 0.25 }).observe(box);

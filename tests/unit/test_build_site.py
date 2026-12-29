@@ -8,8 +8,9 @@ import re
 import shutil
 import sys
 import zipfile
+from datetime import UTC, datetime
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -18,18 +19,25 @@ from scripts import build_site  # noqa: E402
 from scripts.build_site import (  # noqa: E402
     ANALYTICS,
     KEEP_ANSWER_LOCAL,
+    PATH,
     PLAN_PATH,
     PLAN_YEAR,
     PYODIDE_URL,
     SITE_URL,
     START_SCRIPT,
     WHEELS,
+    beginner_issues_url,
     breadcrumbs,
     build,
+    first_contact,
     history_for,
     ideas_line,
+    next_list,
+    org_facts,
     plan_page,
     related_orgs,
+    season_line,
+    start_here,
 )
 
 from git_into_gsoc.coach import (  # noqa: E402
@@ -52,6 +60,33 @@ def test_builds_one_page_per_official_organization(tmp_path: Path) -> None:
         assert f'href="{org["slug"]}/"' in index
     sitemap = (tmp_path / "sitemap.xml").read_text(encoding="utf-8")
     assert sitemap.count("<loc>") == len(slugs) + 5
+
+
+def test_the_home_page_and_the_guide_name_the_same_five_steps() -> None:
+    # The home page counted ten steps, the guide eight and the dates page five.
+    home = (ROOT / "site/index.html").read_text(encoding="utf-8")
+    guide = (ROOT / "docs/README.md").read_text(encoding="utf-8")
+    journey = home.split('<ol class="journey">')[1].split("</ol>")[0]
+    assert journey.count("<li>") == len(PATH)
+    for number, (name, href, says) in enumerate(PATH, 1):
+        assert f'<h3><a href="{href}">{name}</a></h3>' in journey
+        source = f"{href.removeprefix('docs/').rstrip('/')}.md"
+        assert f"{number}. [{name}]({source}): {says[0].lower()}{says[1:]}" in guide
+        assert (ROOT / "docs" / source).read_text(encoding="utf-8").startswith(f"# {name}\n")
+
+
+def test_the_home_page_says_where_the_season_is_on_every_day_of_it() -> None:
+    def on(*day: int) -> str:
+        return season_line(2027, now=datetime(*day, tzinfo=UTC))
+
+    assert "organizations are named on 18" in on(2026, 12, 29)
+    assert "named on 18" in on(2027, 2, 18, 17) and "are out" in on(2027, 2, 18, 18)
+    assert "Proposals open on 15" in on(2027, 3, 1)
+    assert "proposals are open until 30" in on(2027, 3, 20)
+    assert "proposals are closed" in on(2027, 3, 30, 18)
+    # an organization's page and the list of them turn on the same hour
+    assert "comes out on" in next_list(2027, now=datetime(2027, 2, 18, 17, tzinfo=UTC))
+    assert "Google has named" in next_list(2027, now=datetime(2027, 2, 18, 18, tzinfo=UTC))
 
 
 def test_every_page_carries_the_same_page_view_counter(tmp_path: Path) -> None:
@@ -121,17 +156,19 @@ def test_data_text_is_escaped_and_odd_slugs_are_refused(tmp_path: Path) -> None:
     assert 'href="https://example.org/ideas?a=1&amp;b=2" data-out="org-link/ideas"' in page
     # A link from the data is only a link when it is a web address.
     assert "javascript:alert(1)" in page and 'href="javascript:' not in page
-    assert "1 year in our archive, from 2025;" in page
+    # 2025 is a filled door and every other year a hollow one, so a gap shows as a gap.
+    assert '<i class=off title="2024: not in GSoC"></i><i title="2025: 2 projects"></i>' in page
     assert not (tmp_path / "escapee").exists()
 
 
-def test_ideas_line_matches_the_cli_evidence_wording() -> None:
+def test_ideas_line_says_how_many_state_a_difficulty_only_when_some_do_not() -> None:
     ideas = {"count": 6, "difficulty": {"easy": 4, "medium": 2}, "size": {"small": 3}, "mentors": 1}
-    assert ideas_line(ideas, 2026) == (
-        "6 ideas on its 2026 ideas page; of the 6 that state a difficulty: 4 easy, 2 medium. "
-        "Sizes: 3 small. 1 mentor named."
+    assert ideas_line(ideas, 2026) == "6 ideas in 2026: 4 easy, 2 medium"
+    assert ideas_line({"count": 114, "difficulty": {"hard": 9}}, None) == (
+        "114 ideas; 9 say how hard: 9 hard"
     )
-    assert ideas_line({}, 2026).startswith("Its ideas page could not be split")
+    assert ideas_line({"count": 1}, 2026) == "1 idea in 2026"
+    assert ideas_line({}, 2026) == ""
 
 
 def test_organization_pages_have_their_own_snippet_breadcrumbs_and_neighbours(
@@ -147,15 +184,44 @@ def test_organization_pages_have_their_own_snippet_breadcrumbs_and_neighbours(
     assert "BreadcrumbList" in page
     similar = page.split("<h2>Similar organizations</h2>")[1].split("</ul>")[0]
     assert similar.count('href="../') == 5
-    steps = page.split("<h2>Your next steps</h2>")[1].split("</ul>")[0]
-    for step in ("05-choose-an-issue", "06-first-contribution", "07-prepare-a-proposal"):
-        assert f'href="../../docs/guide/{step}/"' in steps
+    # The first moves are in the order Google's advice gives them: the guide, a hello, an issue.
+    steps = page.split("<h2>Start here</h2>")[1].split("</ol>")[0]
+    for step in ("#introduce-yourself-to-the-community", "#find-an-issue-that-is-actually-free"):
+        assert f'href="../../docs/guide/05-choose-an-issue/{step}"' in steps
+    assert steps.index("org-link/guide") < steps.index("org-link/contact")
+    assert steps.index("org-link/contact") < steps.index("find-an-issue")
     descriptions = {
         (p / "index.html").read_text(encoding="utf-8").split('name="description" content="')[1]
         for p in (tmp_path / "orgs").iterdir()
         if p.is_dir()
     }
     assert len(descriptions) > 150  # one snippet per organization, not one for all
+
+
+def test_the_first_moves_name_a_place_even_when_there_is_nothing_to_link() -> None:
+    # 21 pages said "say hello in public" with no link, and an old guide was called "its guide".
+    def moves(*channels: tuple[str, str], **org: str) -> str:
+        listed = [{"name": kind, "value": value} for kind, value in channels]
+        return start_here({**org, "direct_comm_methods": listed}, {}, 2026, has_ai_rules=False)
+
+    discord, twitter = ("chat", "https://discord.gg/x"), ("chat", "https://twitter.com/x")
+    assert ">Say hello on Discord</a>" in moves(twitter, discord)
+    assert "Say hello in the chat (#videolan on Libera.chat)" in moves(
+        ("chat", "#videolan on Libera.chat"), ("email", "a@b.org")
+    )
+    assert "lists only an email address, a@b.org" in moves(twitter, ("email", "a@b.org"))
+    assert "Say hello in public" in moves()
+    guide = "https://example.org/gsoc/2022/apply"
+    assert "</a> (from 2022)." in moves(contributor_guidance_url=guide)
+    assert "(from" not in moves(contributor_guidance_url="https://example.org/gsoc/2026")
+    assert 'href="https://github.com/x"' in moves(source_code="https://github.com/x")
+
+
+def test_the_beginner_issue_search_leaves_out_issues_that_are_taken() -> None:
+    url = unquote(beginner_issues_url(["laurent22", "joplin"]))
+    assert url.startswith("https://github.com/search?type=issues&q=user:laurent22 user:joplin ")
+    for part in ("is:open", "no:assignee", "-linked:pr", '"good first issue"'):
+        assert part in url
 
 
 def test_breadcrumbs_keep_a_script_end_tag_in_an_org_name_inert() -> None:
@@ -212,10 +278,11 @@ def test_plan_page_calls_published_dates_official(tmp_path: Path) -> None:
     build(tmp_path)
     page = (tmp_path / PLAN_PATH / "index.html").read_text(encoding="utf-8")
     assert (
-        'Dates from Google&#x27;s <a href="https://developers.google.com/open-source/gsoc/timeline">timeline page</a> and '
+        'From <a href="https://developers.google.com/open-source/gsoc/timeline">Google&#x27;s timeline</a>.'
         in page
     )
-    assert "<td>Program Announce Date</td><td>9 Dec 2026, 18:00</td>" in page
+    assert "<td>18 Feb</td><td>Organizations announced</td>" in page
+    assert "Each at 18:00 UTC, 23:30 in India." in page
     assert "stimate" not in page
 
 
@@ -228,17 +295,17 @@ def test_plan_page_says_the_hour_proposals_close() -> None:
             {"name": "proposal_deadline", "label": "Proposal Deadline", "datetime": close}
         ]
     }
-    page = plan_page(2099, {2099: program}, [], {})
+    page = plan_page(2099, {2099: program}, [])
     assert "Proposals close at 18:00 UTC on 30 Mar 2099." in page
     assert "That is 23:30 on 30 Mar 2099 in India" in page
     assert f'data-local="{close}" hidden' in page
     # An estimate is a day give or take weeks: it never gets an hour.
-    estimate = plan_page(2100, {2099: program}, [], {})
+    estimate = plan_page(2100, {2099: program}, [])
     assert "Proposals close at" not in estimate
     assert "18:00" not in estimate
     # Once it has passed, the sentence goes: "close" would be wrong.
     program["milestones"][0]["datetime"] = "2020-03-30T18:00:00Z"
-    assert "Proposals close at" not in plan_page(2099, {2099: program}, [], {})
+    assert "Proposals close at" not in plan_page(2099, {2099: program}, [])
 
 
 def test_plan_page_says_when_a_contributors_own_work_is_due() -> None:
@@ -248,18 +315,19 @@ def test_plan_page_says_when_a_contributors_own_work_is_due() -> None:
         {"name": "final_submission_deadline", "label": "x", "datetime": at, "project_size": size}
         for size, at in due
     ]
-    page = plan_page(2099, {2099: {"milestones": milestones}}, [], {})
+    page = plan_page(2099, {2099: {"milestones": milestones}}, [])
     assert "26 Jul 2099 for a standard small project" in page and "on 23 Aug 2099 for a" in page
-    assert "Your final work is due" not in plan_page(
-        2100, {2099: {"milestones": milestones}}, [], {}
-    )
+    assert "Your final work is due" not in plan_page(2100, {2099: {"milestones": milestones}}, [])
 
 
 def test_plan_page_puts_the_introduction_before_the_first_pull_request() -> None:
     # The steps said to land a pull request and then say hello. Google tells applicants
     # never to send one before contacting the organization (audit, 2026-12-23).
-    page = plan_page(2099, {}, [], {})
-    hello, land = page.index("say hello in its public channel"), page.index("Land one small pull")
+    page = plan_page(2099, {}, [])
+    hello, land = (
+        page.index("say hello in its public channel"),
+        page.index("Make your first contribution"),
+    )
     assert hello < land
     assert "gsoc/help/student-advice" in page
     # The rules carry their source, and the size limits match the ones the tool uses.
@@ -355,10 +423,9 @@ def test_the_start_page_recovers_from_a_matcher_that_failed() -> None:
     # kept, so a later press of the button never started a new one.
     fail = START_SCRIPT.split("function fail(reason) {")[1].split("\n    }\n")[0]
     assert "worker.terminate();" in fail and "worker = null;" in fail
-    assert "press the button to try again" in fail and "git-into-gsoc start" in fail
-    # one line of the error, and no "(undefined)" when there is none
-    assert '.split("\\n").pop().slice(0, 160)' in fail
-    assert '(why ? " (" + why + ")" : "")' in fail
+    assert "press the button to try again" in fail and "browse all organizations" in fail
+    # the browser's own words for it go to the console, not to the visitor
+    assert "console.warn(" in fail and "say(reason" not in fail
     assert "clearTimeout(slow);" in fail
 
 
@@ -376,7 +443,7 @@ def test_the_start_page_says_so_when_the_matcher_is_slow_and_keeps_loading() -> 
     # when the matcher does arrive, the message goes and a waiting run starts
     arrived = START_SCRIPT.split("if (data.ready) {")[1].split("return;")[0]
     assert "clearTimeout(slow);" in arrived and 'say("Matching...", true)' in arrived
-    assert 'late ? SLOW : "Still loading' in START_SCRIPT
+    assert 'late ? SLOW : "Still getting ready' in START_SCRIPT
 
 
 def test_saved_answers_come_back_only_to_the_page_that_ran_them() -> None:
@@ -417,7 +484,7 @@ def test_each_counted_event_has_something_to_listen_to_and_a_question(tmp_path: 
     for wanted in re.findall(r'getElementById\("([^"]+)"\)', track):
         assert f'id="{wanted}"' in orgs + start + home, wanted
     assert ".lane .cat" in track and 'class="lane"><button type="button" class="cat"' in orgs
-    assert 'querySelector("form.ask")' in track and '<form class="ask"' in home
+    assert 'querySelector("form.ask")' in track and '<form class="ask ' in home
     # Enter pressed twice while the door opens is one visit to the start page
     ask = track.split('querySelector("form.ask")')[1].split("\n")[2]
     assert 'count("to-start/"' in ask and ask.rstrip().endswith("{ once: true });")
@@ -471,7 +538,7 @@ def test_an_organization_page_from_an_older_list_says_so() -> None:
     org = {"name": "Example", "slug": "example", "description": "Tools."}
     plan = build_site.PLAN_YEAR
     before = build_site.org_page(org, {}, {}, plan - 1)
-    assert f"does not mean the organization is in GSoC {plan}" in before
+    assert f"does not mean it is in GSoC {plan}" in before
     assert "does not mean" not in build_site.org_page(org, {}, {}, plan)
 
 
@@ -487,10 +554,10 @@ def test_plan_page_links_the_new_list_only_once_the_site_has_it() -> None:
             }
         ]
     }
-    behind = plan_page(2020, {2020: program}, [], {}, listed=2019)
+    behind = plan_page(2020, {2020: program}, [], listed=2019)
     assert "programs/2020/organizations" in behind
     assert '<a href="../orgs/">see them</a>' not in behind
-    current = plan_page(2020, {2020: program}, [], {}, listed=2020)
+    current = plan_page(2020, {2020: program}, [], listed=2020)
     assert '<a href="../orgs/">see them</a>' in current
 
 
@@ -513,4 +580,46 @@ def test_an_organization_page_dates_its_ideas_by_when_they_were_read(tmp_path: P
     )
     page = (tmp_path / "orgs" / slug / "index.html").read_text(encoding="utf-8")
     assert f"GSoC {official['year'] + 1}" in page
-    assert f"on its {read} ideas page" in page
+    assert f"Project ideas from {read}" in page
+
+
+def test_an_organization_is_never_said_to_have_no_beginner_issues() -> None:
+    # The snapshot counts one year of the common labels. Rocket.Chat had 18 older ones open, and
+    # SymPy uses "Easy to Fix": both pages said "It labels none for beginners" (2026-12-29).
+    for count in (0, None):
+        html = start_here(
+            {}, {"owners": ["sympy"], "beginner_issues_year": count}, 2026, has_ai_rules=False
+        )
+        assert "Look for open beginner issues" in html
+        assert "If it shows none, ask" in html and "labels none" not in html
+
+
+def test_the_year_doors_stop_where_the_archive_does() -> None:
+    # Google's list can name a year before the archive has it. Every page is for an organization
+    # on that list, so a hollow door would say the opposite of the line beside it.
+    behind = org_facts({}, {}, {2025: 3, 2026: 5}, 2027)
+    assert "2027" not in behind and "of the last 11 years" in behind
+    current = org_facts({}, {}, {2025: 3, 2027: 5}, 2027)
+    assert "2026: not in GSoC" in current and "of the last 12 years" in current
+
+
+def test_a_hello_is_sent_to_the_place_the_link_opens() -> None:
+    def place(kind: str, url: str) -> str | None:
+        found = first_contact([{"kind": kind, "value": url}])
+        return found["place"] if found else None
+
+    assert place("chat", "https://community.kde.org/Matrix") == "on Matrix"
+    assert place("mailingList", "http://chat.metaflow.org/") == "in the chat"
+    assert place("mailingList", "https://github.com/ioos/gsoc") == "on GitHub"
+    assert place("mailingList", "https://lists.debian.org/debian-outreach") == "on the mailing list"
+    assert place("chat", "https://internal-team.matrix.instance") is None
+
+
+def test_the_dates_page_names_no_deadline_that_has_passed() -> None:
+    def page(at: str) -> str:
+        program = {"milestones": [{"name": "proposal_deadline", "label": "", "datetime": at}]}
+        return plan_page(2099, {2099: program}, [])
+
+    assert "What to do before then" in page("2099-03-30T18:00:00Z")
+    after = page("2020-03-30T18:00:00Z")
+    assert "How to prepare</h2>" in after and "before then" not in after
