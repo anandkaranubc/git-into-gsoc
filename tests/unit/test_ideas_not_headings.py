@@ -336,3 +336,18 @@ def test_an_inline_command_or_a_short_line_opens_no_fence() -> None:
         f"## Docs\n\n```\nmake\n```\nor\n```\nninja\n```\n\n{FIELDS}## Maps\n\n{FIELDS}"
     )
     assert _found(page) == ["Parser", "Editor", "Docs", "Maps"]
+
+
+def test_details_under_each_idea_does_not_take_its_name() -> None:
+    names = ["Parser rewrite", "New command", "Draw maps"]
+    below = "".join(f"## {n}\n\nText.\n\n### Details\n\n{FIELDS}" for n in names)
+    assert _found(below) == names
+    beside = "".join(f"## {n}\n\nMentor: Ann Example\n\n## Details\n\n{FIELDS}" for n in names)
+    assert _found(beside) == names
+
+
+def test_a_three_letter_underlined_title_opens_no_fence() -> None:
+    page = "".join(
+        f"{title}\n{'~' * len(title)}\n\n{FIELDS}" for title in ("GUI", "Faster parser", "New docs")
+    )
+    assert _found(page) == ["GUI", "Faster parser", "New docs"]

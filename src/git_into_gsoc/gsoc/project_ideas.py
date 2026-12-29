@@ -522,7 +522,7 @@ def _fenced_code(lines: list[str]) -> dict[int, bool]:
             # its text (Synfig's are up to two short). A fence is three marks, or four.
             # "```pip install x```" on one line is code in a sentence, not a fence.
             if "`" not in info and (
-                info.strip() or not above or len(marks) < max(4, min(len(above), 5))
+                info.strip() or len(above) < 3 or len(marks) < min(len(above), 5)
             ):
                 opened = number, marks
         elif not info.strip() and marks.startswith(opened[1]):
@@ -925,6 +925,11 @@ def _split_blocks(
     page's AI rules may stand there.
     """
     parts = _part_headings(lines, level)
+    # With nothing but parts at this level ("### Details" under every idea), the ideas are
+    # the headings above.
+    others = any(
+        (h := _heading(x)) and h[0] == level and _norm_label(h[1]) not in parts for x in lines
+    )
     blocks: list[tuple[str, list[str], str | None]] = []
     outside: list[str] = []
     section: str | None = None
@@ -948,7 +953,9 @@ def _split_blocks(
             below = lines[number + 1] if number + 1 < len(lines) else ""
             if _norm_label(name) == "idea title" and below and not _heading(below):
                 name = below  # HoloViz writes "### Idea Title" above each idea's name
-            elif not _is_repeated_idea(name, lines, number + 1, level, title, body):
+            elif not (title or others) or not _is_repeated_idea(
+                name, lines, number + 1, level, title, body
+            ):
                 name = None
         if name:
             if title is not None:
@@ -969,7 +976,7 @@ def _is_repeated_idea(
 ) -> bool:
     """Whether a heading that comes back is an idea each time: "Better docs" under three
     sub-projects, each with its own size and difficulty. Not when the idea above states
-    no field, as on LabLua's page: then these fields are that idea's."""
+    fewer than two fields, as on LabLua's page: then these fields are that idea's."""
     if _norm_label(name) in _PART_HEADINGS:
         return False
     # Read by index: a copy of the page's rest for each heading took 24 s on 50,000.
@@ -977,8 +984,8 @@ def _is_repeated_idea(
     own = list(takewhile(lambda line: (_heading(line) or (level + 1, ""))[0] > level, rest))
     if _labelled(_parse_block(name, own, section=None, source_url="")) < 2:
         return False
-    return not above or bool(
-        _labelled(_parse_block(above, above_body, section=None, source_url=""))
+    return not above or (
+        _labelled(_parse_block(above, above_body, section=None, source_url="")) >= 2
     )
 
 
