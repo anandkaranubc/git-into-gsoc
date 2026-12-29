@@ -199,14 +199,16 @@ def test_a_long_video_player_can_be_seen_at_every_size(browser: Any, site: Path)
 def test_a_phone_header_reaches_every_part_of_the_site(
     browser: Any, site: Path, width: int
 ) -> None:
-    # One row had no room, so below 540 px the guide and the videos were left out of the header.
+    # One row had no room for every link, so below 540 px the guide and the videos were left out
+    # of the header. Now they fit one row, in a shorter word for the longest.
     page = _open(browser, site, "orgs/index.html", width, 800, has_touch=True, is_mobile=True)
     links = page.evaluate(
         """() => [...document.querySelectorAll('.nav-links a, .nav-links button')]
           .filter(el => el.getBoundingClientRect().width > 0)
-          .map(el => ({ text: el.textContent.trim(), height: el.getBoundingClientRect().height }))"""
+          .map(el => ({ text: el.innerText.trim(), height: el.getBoundingClientRect().height, top: Math.round(el.getBoundingClientRect().top / 10) }))"""
     )
-    assert {"organizations", "guide", "videos", "git in"} <= {link["text"] for link in links}
+    assert [link["text"] for link in links] == ["orgs", "dates", "guide", "videos", "find my fit"]
+    assert width < 360 or len({link["top"] for link in links}) == 1, links
     # 40 px is the least a fingertip lands on reliably; the page links are 44.
     assert all(link["height"] >= 40 for link in links), links
     page.context.close()
@@ -278,13 +280,50 @@ def test_the_home_page_journey_keeps_its_narrow_number_column(browser: Any, site
 
 def test_a_phone_on_its_side_keeps_a_long_video_in_order(browser: Any, site: Path) -> None:
     # There the title stands beside the picture, and the parts under them are ordered by the
-    # stylesheet. The closing "try it" box once sorted first and sat above the summary.
+    # stylesheet. The last box once sorted first and sat above the summary.
     page = _open(browser, site, "videos/first-open-source-contribution/index.html", 844, 390)
     tops = page.evaluate(
-        "['h1', '.player', '.lead', '.notes', '.next'].map(s => document.querySelector(s).getBoundingClientRect().top)"
+        "['h1', '.player', '.lead', '.notes', '.transcript-box'].map(s => document.querySelector(s).getBoundingClientRect().top)"
     )
     assert tops[1] < 390, "the picture starts on the first screen"
     assert tops[2] < tops[3] < tops[4], tops
+    page.context.close()
+
+
+def test_the_answer_replaces_the_form_and_the_form_comes_back(browser: Any, site: Path) -> None:
+    # The answered form filled the first screen, with the answer a screen and a half below it.
+    # The page draws a kept result without its matcher, so no download is needed here.
+    page = _open(browser, site, "start/index.html", 1366, 768)
+    org = {"name": "SageMath", "slug": "sagemath", "description": "Maths.", "fit": "good"}
+    org |= {"why": ["Uses Python"], "ideas": "2 ideas", "evidence": ["Skill Python"], "caveats": []}
+    result = {"organizations": [org, org | {"name": "SymPy", "slug": "sympy"}], "read_as": []}
+    result |= {"shared_fit": "good", "set_aside": [], "commands": ["git-into-gsoc start"]}
+    result |= {"next_steps": [], "hours_advice": None}
+    kept = {"technologies": "python", "interests": "", "hours": "", "experience": "new"}
+    page.evaluate(
+        "kept => { sessionStorage.setItem('gig-start', JSON.stringify(kept)); history.replaceState({ ran: true }, ''); }",
+        kept | {"topics": ["science"], "result": result},
+    )
+    page.reload()
+    assert page.locator("h1").inner_text() == "two that fit you"
+    assert page.locator(".given [data-given]").inner_text() == (
+        "python · science and medicine · no merged pull request yet"
+    )
+    cards = page.locator(".matches > li")
+    assert cards.count() == 2 and cards.first.bounding_box()["y"] < 500
+    assert cards.first.locator("a.btn").get_attribute("href") == "../orgs/sagemath/"
+    assert not page.locator("#start-form").is_visible()
+    assert page.locator("[data-hours]").count() == 0
+    # the first thing the Tab key meets after the title is the way back to the answers
+    page.locator("h1").focus()
+    page.keyboard.press("Tab")
+    assert page.evaluate("document.activeElement.textContent") == "Change answers"
+    page.keyboard.press("Enter")
+    assert page.locator("#start-form").is_visible()
+    assert page.evaluate("document.activeElement.name") == "technologies"
+    assert page.locator("h1").inner_text() == "where would you fit?"
+    # it still said "organizations that fit you, listed below", with nothing below
+    assert "listed below" not in page.locator("[data-status-text]").inner_text()
     page.context.close()
 
 
@@ -305,7 +344,7 @@ def test_a_finger_can_land_on_the_links_that_stand_alone(browser: Any, site: Pat
             ".crumbs a, .watch-links a, .chapters .at",
         ),
         ("docs/guide/05-choose-an-issue/index.html", ".crumbs a, .doc .fine a"),
-        ("index.html", ".footer li a, .journey .links a, .tabs [role=tab]"),
+        ("index.html", ".footer li a, .footer button, .journey a, .tabs [role=tab]"),
         ("orgs/index.html", ".chip, .lane .cat"),
     ):
         found = heights(page_path, selector)
@@ -358,19 +397,19 @@ def test_the_skip_link_on_a_docs_page_lands_on_the_article(browser: Any, site: P
 def test_the_tab_key_follows_the_rows_of_a_phone_header(
     browser: Any, site: Path, page_path: str
 ) -> None:
-    # On a phone the theme switch and "git in" stand above the page links but were written
-    # after them, so focus went down a row and back up. The page moves them at that width.
+    # The theme switch and the button once stood above the page links but were written after
+    # them, so focus went down a row and back up.
     page = _open(browser, site, page_path, 390, 844)
     stops = []
-    for _ in range(8):  # the skip link, then the tile and the six controls of the header
+    for _ in range(8):  # the skip link, then the tile and the five links of the header
         page.keyboard.press("Tab")
         stop = page.evaluate(
             """() => { const el = document.activeElement; if (!el.closest('.nav')) return null;
-              const box = el.getBoundingClientRect(); return [Math.round(box.top / 20), Math.round(box.left)]; }"""
+              const box = el.getBoundingClientRect(); return [Math.round((box.top + box.height / 2) / 20), Math.round(box.left)]; }"""
         )
         if stop:
             stops.append(stop)
-    assert len(stops) >= 7 and stops == sorted(stops), stops
+    assert len(stops) >= 6 and stops == sorted(stops), stops
     page.context.close()
 
 
@@ -522,6 +561,26 @@ def test_a_player_closed_while_it_loads_stays_closed(browser: Any, site: Path) -
     page.context.close()
 
 
+def test_the_player_docks_after_a_jump_up_and_back_down(browser: Any, site: Path) -> None:
+    # A busy page hears of both changes in one call, oldest first. Read from the first, the
+    # player was neither in its place nor in the corner (found by a CI run, 2026-12-29).
+    page = _open(browser, site, LONG_VIDEO, 1366, 768)
+    page.context.route(
+        "https://www.youtube-nocookie.com/**",
+        lambda route: route.fulfill(content_type="text/html", body=STAND_IN),
+    )
+    page.evaluate("""() => { window.IntersectionObserver = class {
+      constructor(callback) { window.changed = callback; }
+      observe() {}
+    }; }""")
+    page.locator(".player a").first.click()
+    page.wait_for_function("Boolean(window.changed)")
+    for seen, docked in (([True, False], True), ([False, True], False)):
+        page.evaluate("seen => changed(seen.map(isIntersecting => ({ isIntersecting })))", seen)
+        assert bool(page.locator(".player.docked").count()) is docked, seen
+    page.context.close()
+
+
 @pytest.mark.parametrize(("width", "height"), [(390, 844), (820, 1180), (1366, 768)])
 def test_the_docked_player_covers_no_focused_link_and_can_be_closed(
     browser: Any, site: Path, width: int, height: int
@@ -635,6 +694,7 @@ def test_searching_for_a_one_letter_language_finds_it(browser: Any, site: Path) 
 def test_copying_twice_quickly_keeps_the_buttons_name(browser: Any, site: Path) -> None:
     page = _open(browser, site, "videos/first-open-source-contribution/index.html", 1366, 768)
     page.evaluate("navigator.clipboard.writeText = () => Promise.resolve()")
+    page.locator("details:has([data-copy-code]) > summary").first.click()  # commands are folded
     button = page.locator("[data-copy-code]").first
     button.click()
     page.wait_for_function("document.querySelector('[data-copy-code]').textContent === 'copied'")

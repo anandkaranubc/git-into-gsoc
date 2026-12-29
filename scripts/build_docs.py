@@ -17,7 +17,16 @@ import re
 from html import escape
 from pathlib import Path
 
-from build_site import DESCRIPTION_CHARS, FOOT, REPO_URL, SITE_URL, _head, breadcrumbs, watch_link
+from build_site import (
+    DESCRIPTION_CHARS,
+    FOOT,
+    PATH,
+    REPO_URL,
+    SITE_URL,
+    _head,
+    breadcrumbs,
+    watch_link,
+)
 from markdown_it import MarkdownIt
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -64,13 +73,26 @@ def to_html(text: str) -> tuple[str, list[tuple[str, str]]]:
 
 # A page with fewer sections than this reads faster without a table of contents.
 TOC_MIN = 3
+# On a phone the contents are one more thing to scroll past, so only long pages carry them there.
+TOC_FOLD_MIN = 6
+
+
+def _entries(sections: list[tuple[str, str]]) -> str:
+    return "".join(f'<li><a href="#{escape(a)}">{escape(t)}</a></li>' for a, t in sections)
 
 
 def toc(sections: list[tuple[str, str]]) -> str:
     if len(sections) < TOC_MIN:
         return ""
-    items = "".join(f'<li><a href="#{escape(a)}">{escape(t)}</a></li>' for a, t in sections)
-    return f'<nav class="toc" aria-label="On this page"><p>On this page</p><ol>{items}</ol></nav>\n'
+    return f'<nav class="toc" aria-label="On this page"><p>On this page</p><ol>{_entries(sections)}</ol></nav>\n'
+
+
+def toc_fold(sections: list[tuple[str, str]]) -> str:
+    """The same contents folded into the page, for windows with no room beside it. The command
+    reference is 50 phone screens long and had no way in."""
+    if len(sections) < TOC_FOLD_MIN:
+        return ""
+    return f'<details class="toc-fold"><summary>On this page</summary><ol>{_entries(sections)}</ol></details>\n'
 
 
 def nav_title(source: Path) -> str:
@@ -79,11 +101,19 @@ def nav_title(source: Path) -> str:
     return (heading.group(1) if heading else source.stem).split(":")[0]
 
 
+# The guide pages about the terminal tool, which nobody needs for the five steps.
+TOOL = ("02-install", "03-connect-your-ai-assistant", "08-track-progress")
+# Written for people who change the tool. The guide's first page links them; the list beside
+# every page is for readers.
+MAINTAINERS = {"architecture", "distribution", "releasing", "research", "watch-someone-try-it"}
+
+
 def docs_nav(current: Path, root: str) -> str:
-    """Every docs page with the open one marked: the guide's steps in order, then the rest.
+    """The pages a reader needs, with the open one marked: the five steps, then the tool, then
+    the references.
 
     Wide screens show it beside the page (site/styles.css, ".docs-nav"), where the same
-    space was empty before. Narrow screens leave it out: the guide's contents page and the
+    space was empty before. Narrow screens leave it out: the line above the title and the
     "Next" link at the foot of each step do the same job there.
     """
 
@@ -95,14 +125,25 @@ def docs_nav(current: Path, root: str) -> str:
             for s in sources
         )
 
-    steps = sorted((DOCS / "guide").glob("*.md"))
-    rest = sorted(p for p in DOCS.glob("*.md") if p.name != "README.md")
+    steps = [ROOT / f"{href.rstrip('/')}.md" for _, href, _ in PATH]
+    tool = [DOCS / "guide" / f"{name}.md" for name in TOOL]
+    rest = sorted(p for p in DOCS.glob("*.md") if p.stem not in {"README", *MAINTAINERS})
     home = ' aria-current="page"' if current == DOCS / "README.md" else ""
     return (
         '<nav class="docs-nav" aria-label="Guide and reference pages">'
         f'<p><a href="{root}docs/"{home}>Guide</a></p><ul>{items(steps)}</ul>'
+        f"<p>The free tool</p><ul>{items(tool)}</ul>"
         f"<p>Reference</p><ul>{items(rest)}</ul></nav>\n"
     )
+
+
+def place(path: str, root: str) -> str:
+    """The line above a title: where this page is. The guide's own first page needs none."""
+    if path == "docs/":
+        return ""
+    steps = [href for _, href, _ in PATH]
+    where = f" / Step {steps.index(path) + 1} of {len(steps)}" if path in steps else ""
+    return f'<nav class="crumbs" aria-label="Breadcrumb"><a href="{root}docs/">Guide</a>{where}</nav>\n'
 
 
 def page_path(source: Path) -> str:
@@ -156,7 +197,7 @@ def description(text: str) -> str:
 # under that section's first paragraph, beside the very thing it shows. None means the top.
 WATCH: dict[str, tuple[tuple[str, str | None], ...]] = {
     "01-understand-gsoc": (
-        ("learn", None),
+        ("learn", "what-applying-involves"),
         ("plan", "where-you-are-in-the-year"),
         ("ai_policy", "ai-assistance"),
     ),
@@ -169,8 +210,7 @@ WATCH: dict[str, tuple[tuple[str, str | None], ...]] = {
         ("issue_available", "find-an-issue-that-is-actually-free"),
     ),
     "06-first-contribution": (("contribute", None), ("iterate", "see-it-through-review")),
-    "07-prepare-a-proposal": (("proposal", None),),
-    "08-track-progress": (("track", "after-the-results"),),
+    "07-prepare-a-proposal": (("proposal", None), ("track", "after-the-results")),
 }
 
 
@@ -182,9 +222,7 @@ def add_watch(body: str, source: Path, root: str) -> str:
         if link and link not in [x for links in places.values() for x in links]:
             places.setdefault(section, []).append(link)
     for section, links in places.items():
-        heading = "Prefer to watch?" if section is None else "Watch this part"
-        items = "".join(f"<li>{link}</li>" for link in links)
-        box = f'<aside class="watch-box" aria-label="{heading}"><p>{heading}</p><ul>{items}</ul></aside>\n'
+        box = f'<p class="watch-box">{" ".join(links)}</p>\n'
         start = 0 if section is None else body.find(f'id="{section}"')
         if start < 0:
             raise ValueError(f"{source.name}: no heading #{section} for its video")
@@ -197,6 +235,22 @@ def add_watch(body: str, source: Path, root: str) -> str:
     return body
 
 
+def _path_rows(body: str, root: str) -> str:
+    """The five steps as the home page draws them, in place of the plain list."""
+    rows = "".join(
+        f'<li><h2><a href="{root}{href}">{escape(name)}</a></h2><p>{escape(says)}</p></li>'
+        for name, href, says in PATH
+    )
+    steps = re.sub(r"<ol>.*?</ol>", f'<ol class="journey">{rows}</ol>', body, count=1, flags=re.S)
+    return steps.replace("<h1", '<h1 class="pixel"', 1)
+
+
+def _next_row(match: re.Match[str]) -> str:
+    """The way on, as the clearest thing at the end of a step."""
+    words = match[2][0].upper() + match[2][1:]
+    return f'<p class="next-step">{match[1]}<small>Next</small> {words}</a></p>'
+
+
 def render(source: Path) -> str:
     """One docs page as a full HTML document."""
     text = source.read_text(encoding="utf-8")
@@ -205,13 +259,19 @@ def render(source: Path) -> str:
     path = page_path(source)
     root = "../" * path.count("/")
     body, sections = to_html(rewrite_links(text, source, root))
+    body = re.sub(r'<p>(<a href="[^"]+">)Next: ([^<]+)</a></p>', _next_row, body)
     watched = add_watch(body, source, root)
     has_video = watched != body
     body = watched
+    if path == "docs/":
+        body = _path_rows(body, root)
+    # The contents go under the introduction, before the first section.
+    if fold := toc_fold(sections):
+        first = body.index("<h2")
+        body = body[:first] + fold + body[first:]
     crumbs = [("git into gsoc", SITE_URL), ("Guide", f"{SITE_URL}docs/")]
     if path != "docs/":
         crumbs.append((title, f"{SITE_URL}{path}"))
-    trail = " / ".join(f'<a href="{escape(url)}">{escape(name)}</a>' for name, url in crumbs[:-1])
     source_rel = source.relative_to(ROOT).as_posix()
     return (
         # The skip link lands on the article, past the list of pages: aimed at <main> it left a
@@ -221,7 +281,7 @@ def render(source: Path) -> str:
         )
         + breadcrumbs(crumbs)
         + f'<div class="wrap doc-grid">\n{docs_nav(source, root)}<article class="doc" id="content" tabindex="-1">\n'
-        + f'<nav class="crumbs" aria-label="Breadcrumb">{trail}</nav>\n'
+        + place(path, root)
         + body
         + f'\n<p class="fine"><a href="{REPO_URL}/edit/main/{source_rel}">Edit this page on GitHub</a></p>'
         f"\n</article>\n{toc(sections)}</div>\n"
