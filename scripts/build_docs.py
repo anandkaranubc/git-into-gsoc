@@ -16,6 +16,7 @@ import argparse
 import re
 from html import escape
 from pathlib import Path
+from typing import Any
 
 from build_site import (
     DESCRIPTION_CHARS,
@@ -44,6 +45,26 @@ def slugify(value: str) -> str:
     return text.replace(" ", "-")
 
 
+# The only raw HTML the docs may carry: a fold and its label, as GitHub also shows them.
+# CommonMark passes any other tag through untouched, so a pull request could add a
+# <script> that GitHub's preview of the page hides and the site runs.
+ALLOWED_HTML = {"<details>", "</details>", "<summary>", "</summary>"}
+HTML_TAG = re.compile(r"<!--.*?-->|</?[A-Za-z][^>]*>|<[!?][^>]*>", re.S)
+
+
+def refuse_raw_html(tokens: list[Any]) -> None:
+    """Stop the build on raw HTML in a docs page other than a fold or a comment."""
+    for token in tokens:
+        if token.type in ("html_block", "html_inline"):
+            for tag in HTML_TAG.findall(token.content):
+                if tag not in ALLOWED_HTML and not tag.startswith("<!--"):
+                    raise ValueError(
+                        f"Raw HTML {tag[:60]!r} in a docs page. Only <details> and <summary> "
+                        "are allowed: write the rest as Markdown."
+                    )
+        refuse_raw_html(token.children or [])
+
+
 def to_html(text: str) -> tuple[str, list[tuple[str, str]]]:
     """Markdown to HTML by CommonMark rules with tables, as GitHub renders the docs.
 
@@ -53,6 +74,7 @@ def to_html(text: str) -> tuple[str, list[tuple[str, str]]]:
     """
     md = MarkdownIt("commonmark").enable("table")
     tokens = md.parse(text)
+    refuse_raw_html(tokens)
     sections: list[tuple[str, str]] = []
     for i, token in enumerate(tokens):
         if token.type == "heading_open":
