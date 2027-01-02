@@ -62,7 +62,7 @@ _RULES: dict[str, list[dict[str, str]]] = {
             "source": DONT_ASK_TO_ASK,
         },
         {
-            "rule": "Look into it yourself first, then ask and say what you tried. Do not wait until you are far behind.",
+            "rule": "Look into it yourself first and be specific when you ask. Do not wait until you are far behind.",
             "source": GUIDE_MENTOR,
         },
     ],
@@ -90,7 +90,7 @@ _RULES: dict[str, list[dict[str, str]]] = {
             "source": K8S_FIRST_CONTRIBUTION,
         },
         {
-            "rule": "Read the organization's contributor guidance before you open a pull request, and check that nobody has one open for the same thing.",
+            "rule": "Read the organization's contributor guidance before you open a pull request. It usually asks you to introduce yourself first.",
             "source": GUIDE_COMMUNICATION,
         },
     ],

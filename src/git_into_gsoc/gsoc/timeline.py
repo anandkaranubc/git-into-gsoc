@@ -27,8 +27,9 @@ _PHASES: list[tuple[str, str, str, str]] = [
         "announced",
         "Program announced",
         "Read the rules and FAQ. The organization list is not out yet, so look at "
-        "organizations that took part last year. Read each one's contributor guide and say "
-        "hello before any pull request: some ask you to wait until applications open.",
+        "organizations that took part last year. Read each one's contributor guide first: it "
+        "says how and when to get in touch, and some ask you to wait. Never send a pull "
+        "request before that.",
     ),
     (
         "org_application_start",

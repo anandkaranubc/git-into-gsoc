@@ -19,7 +19,9 @@ from git_into_gsoc.text import clean_title
 # A commit or reply counts as answering a comment only if it came this long
 # after it; clocks and in-flight pushes make tighter comparisons unreliable.
 RESPONSE_GAP = timedelta(minutes=2)
-# The GSoC contributor guide suggests one follow-up after about five days of silence.
+# Days of silence before one follow-up is suggested. Our own choice: the GSoC contributor
+# guide gives five days only for a mentor who has gone quiet during the program, when it
+# says to contact the organization admin.
 FOLLOW_UP_DAYS = 5
 FAILED_CONCLUSIONS = {"failure", "timed_out", "action_required", "startup_failure"}
 
