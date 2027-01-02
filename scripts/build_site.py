@@ -377,8 +377,13 @@ FILTER_SCRIPT = """<script>
       var d = doors[slug];
       var card = document.querySelector('.org-card[data-slug="' + slug + '"]');
       function on() {
-        if (note) note.innerHTML = "<b></b> " + d.getAttribute("data-fact");
-        if (note) note.firstChild.textContent = d.getAttribute("data-name");
+        if (note) {
+          // Built as text, never parsed as markup: the fact comes from the snapshot.
+          var name = document.createElement("b");
+          name.textContent = d.getAttribute("data-name");
+          note.textContent = " " + d.getAttribute("data-fact");
+          note.insertBefore(name, note.firstChild);
+        }
         if (card) card.classList.add("lit");
       }
       function off() { if (note) note.textContent = note.getAttribute("data-idle"); if (card) card.classList.remove("lit"); }
@@ -729,13 +734,20 @@ def start_here(
     return f'<h2>Start here</h2>\n        <ol class="steps">{"".join(f"<li>{s}</li>" for s in steps)}</ol>'
 
 
+def _count(value: object) -> int:
+    """A count from the snapshot as a whole number, and 0 for anything that is not one."""
+    return value if isinstance(value, int) and not isinstance(value, bool) and value > 0 else 0
+
+
 def org_facts(
     ideas: dict[str, Any], github: dict[str, Any], years: dict[int, int], year: int
 ) -> str:
     """What decides it, as a row of numbers. A fact the snapshot does not have is left out."""
 
     def fact(number: object, words: str, extra: str = "") -> str:
-        return f"<li><b>{number}</b>{extra} <span>{escape(words)}</span></li>"
+        # Escaped like every other value from the snapshot. This one was not, and a string
+        # planted in "beginner_issues_year" reached the page as live markup (2027-01-02).
+        return f"<li><b>{escape(str(number))}</b>{extra} <span>{escape(words)}</span></li>"
 
     # Every page is for an organization on the ``year`` list. Without that year in the archive,
     # the archive is behind the list, and a hollow door would say it is not taking part.
@@ -754,7 +766,7 @@ def org_facts(
     if line:
         number, _, words = line.partition(" ")
         facts.append(fact(number, words))
-    issues = github.get("beginner_issues_year")
+    issues = _count(github.get("beginner_issues_year"))
     if issues:
         facts.append(fact(issues, f"beginner issue{'s' if issues != 1 else ''} last year"))
     return f'<ul class="facts">{"".join(facts)}</ul>'
@@ -1344,11 +1356,16 @@ START_SCRIPT = """<script>
       if (result.hours_advice) {
         advice.querySelector("b").textContent = result.hours_advice.lead;
         advice.querySelector("span").textContent = " " + result.hours_advice.rest + " ";
-        advice.querySelector("a").href = result.hours_advice.url;
+        // The one result field that becomes a link: only a web address may.
+        if (/^https:\\/\\//.test(result.hours_advice.url)) advice.querySelector("a").href = result.hours_advice.url;
       } else advice.remove();
       // The same answers for the terminal, then each next step as a comment and its command.
       var script = result.commands.slice();
-      result.next_steps.forEach(function (step) { script.push("", "# " + step.title, step.command); });
+      // A step's title holds an organization's name as Google lists it. It must stay one
+      // comment line: a line break inside a name would start a line the visitor's shell runs.
+      result.next_steps.forEach(function (step) {
+        script.push("", "# " + String(step.title).replace(/\\s+/g, " "), step.command);
+      });
       // Comment and blank lines stay plain text so a long step title can still wrap.
       var code = out.querySelector("[data-commands]");
       script.forEach(function (line, i) {

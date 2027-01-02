@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT))
 from scripts import build_site  # noqa: E402
 from scripts.build_site import (  # noqa: E402
     ANALYTICS,
+    FILTER_SCRIPT,
     KEEP_ANSWER_LOCAL,
     PATH,
     PLAN_PATH,
@@ -601,6 +602,32 @@ def test_the_year_doors_stop_where_the_archive_does() -> None:
     assert "2027" not in behind and "of the last 11 years" in behind
     current = org_facts({}, {}, {2025: 3, 2027: 5}, 2027)
     assert "2026: not in GSoC" in current and "of the last 12 years" in current
+
+
+def test_a_count_from_the_snapshot_never_reaches_the_page_as_markup() -> None:
+    # "beginner_issues_year" was the one snapshot value written to the page unescaped. The
+    # refresh job writes whole numbers there, but the data arrives in a one-line file nobody
+    # can review by eye, and a string planted in it ran as script on the page (2027-01-02).
+    planted = '<img src=x onerror="alert(1)">'
+    facts = org_facts({}, {"beginner_issues_year": planted}, {2026: 5}, 2026)
+    assert "<img" not in facts and "onerror" not in facts
+    assert "beginner issue" not in facts
+    # A real count still shows, and so does the word "New", which is text too.
+    assert "<b>7</b> <span>beginner issues last year</span>" in org_facts(
+        {}, {"beginner_issues_year": 7}, {2026: 5}, 2026
+    )
+    assert "<b>New</b>" in org_facts({}, {}, {}, 2026)
+
+
+def test_what_the_snapshot_says_is_written_to_the_page_as_text() -> None:
+    # The organizations wall rebuilt its note with innerHTML from a data attribute, which
+    # decodes the attribute and parses it again: safe only while the fact held numbers.
+    assert "innerHTML" not in FILTER_SCRIPT
+    # On the start page one result field becomes a link, and only a web address may.
+    assert "if (/^https:\\/\\//.test(result.hours_advice.url))" in START_SCRIPT
+    # A next step's title holds an organization's name. It is shown as a comment line in a
+    # block people paste into a terminal, so a line break in a name must not start a new line.
+    assert '"# " + String(step.title).replace(/\\s+/g, " ")' in START_SCRIPT
 
 
 def test_a_hello_is_sent_to_the_place_the_link_opens() -> None:
