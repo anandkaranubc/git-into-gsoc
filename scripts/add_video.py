@@ -3,7 +3,7 @@
     python3 scripts/add_video.py https://www.youtube.com/watch?v=ID   # add one video
     python3 scripts/add_video.py --new                                # list uploads not added yet
     python3 scripts/add_video.py --stale                              # list videos dating soon
-    python3 scripts/add_video.py --overdue 7                          # fail if uploads wait a week
+    python3 scripts/add_video.py --overdue 3                          # fail if uploads wait 3 days
     python3 scripts/add_video.py --kit SLUG                           # YouTube description text
 
 Adding a video reads its public page with yt-dlp (`pip install yt-dlp`; no account, no API
@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import http.client
 import json
 import re
 import shutil
@@ -32,6 +33,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
 import urllib.request
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -206,35 +208,54 @@ def about_gsoc(title: str) -> bool:
     return bool(re.search(r"gsoc|summer of code|open.source|good first issue", title, re.I))
 
 
+def feed_entries(feed: str) -> list[tuple[str, str, str]]:
+    """(day, id, title) of each upload in the channel's feed."""
+    entries = []
+    for item in re.findall(r"(?s)<entry>(.*?)</entry>", feed):
+        fields = [re.search(rf"<{tag}>(.*?)</{tag}>", item) for tag in FEED_FIELDS]
+        if all(fields):
+            video_id, published, title = (html.unescape(f[1]) for f in fields if f)
+            entries.append((published[:10], video_id, title))
+    return entries
+
+
 def overdue(feed: str, known: set[str], today: date, days: int) -> list[tuple[str, str, str]]:
     """(day, id, title) of each upload about GSoC in the channel's feed that was published
     ``days`` or more ago and is missing from the registry, oldest first."""
-    late = []
-    for item in re.findall(r"(?s)<entry>(.*?)</entry>", feed):
-        fields = [re.search(rf"<{tag}>(.*?)</{tag}>", item) for tag in FEED_FIELDS]
-        if not all(fields):
-            continue
-        video_id, published, title = (html.unescape(f[1]) for f in fields if f)
-        day = published[:10]
-        waited = (today - date.fromisoformat(day)).days
-        if video_id not in known and about_gsoc(title) and waited >= days:
-            late.append((day, video_id, title))
-    return sorted(late)
+    return sorted(
+        (day, video_id, title)
+        for day, video_id, title in feed_entries(feed)
+        if video_id not in known
+        and about_gsoc(title)
+        and (today - date.fromisoformat(day)).days >= days
+    )
 
 
-def _feed(channel_id: str, tries: int = 3) -> str | None:
-    """The channel's public feed, or None when YouTube does not answer (it returned 503 to
-    one request in three on 2027-01-02)."""
+def _feed(channel_id: str, tries: int = 12, wait: float = 15) -> str | None:
+    """The channel's public feed, or None when YouTube does not answer.
+
+    The feed answered 503 to 14 of 19 requests on 2027-01-02, so three quick tries gave up
+    about one run in three. Twelve tries over three minutes give up about one in forty.
+    An answer that says the feed is not there (a 4xx) is not an outage and is raised.
+    """
     for attempt in range(tries):
         try:
             with urllib.request.urlopen(FEED + channel_id, timeout=20) as reply:
                 return str(reply.read().decode("utf-8", "replace"))
-        except OSError:
-            time.sleep(5 * (attempt + 1))
+        except urllib.error.HTTPError as error:
+            if error.code < 500:
+                raise SystemExit(
+                    f"YouTube answered {error.code} for the channel's feed. Check the "
+                    'channel id in videos.json ("channel").'
+                ) from error
+        except (OSError, http.client.HTTPException):
+            pass
+        if attempt + 1 < tries:
+            time.sleep(wait)
     return None
 
 
-def list_overdue(days: int) -> int:
+def list_overdue(days: int, today: date | None = None) -> int:
     """Exit 1 when uploads have waited ``days`` without a page on the site: the weekly
     Videos workflow runs this, and a failed scheduled run is what reaches the owner.
 
@@ -246,11 +267,17 @@ def list_overdue(days: int) -> int:
     if feed is None:
         print("YouTube's feed did not answer, so nothing was checked. Run this again later.")
         return 0
-    late = overdue(feed, {v["id"] for v in registry["videos"]}, datetime.now(UTC).date(), days)
+    if not feed_entries(feed):
+        # A feed whose format changed would otherwise read as "nothing is waiting" for good.
+        print("The channel's feed held no upload this script could read. Has its format changed?")
+        return 1
+    known = {v["id"] for v in registry["videos"]}
+    late = overdue(feed, known, today or datetime.now(UTC).date(), days)
     if not late:
         print(f"No upload about GSoC has waited {days} days or more for its page.")
         return 0
-    print(f"{len(late)} uploads about GSoC are {days} or more days old and not on the site:")
+    count = "1 upload about GSoC is" if len(late) == 1 else f"{len(late)} uploads about GSoC are"
+    print(f"{count} {days} or more days old and not on the site:")
     for day, video_id, title in late:
         print(f"  {day}  https://www.youtube.com/watch?v={video_id}  {title}")
     print(

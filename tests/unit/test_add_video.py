@@ -153,13 +153,64 @@ def test_the_overdue_check_fails_the_run_only_when_something_waits(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setattr(add_video, "_feed", lambda channel: FEED)
-    assert add_video.main(["--overdue", "7"]) == 1
+    # The day is given, not read from the clock: read from the clock, this test would have
+    # started failing on 2027-01-08, when the upload from 1 January turned a week old.
+    today = add_video.date(2027, 1, 2)
+    assert add_video.list_overdue(7, today) == 1
     out = capsys.readouterr().out
+    # Neither id in this made-up feed is in the real registry.
+    assert "2 uploads about GSoC are 7 or more days old" in out
     assert "https://www.youtube.com/watch?v=late0000001" in out
     assert "fresh000001" not in out
-    # Nothing in the feed has waited 99999 days.
+    assert add_video.list_overdue(10, today) == 1
+    assert "1 upload about GSoC is 10 or more days old" in capsys.readouterr().out
+    assert add_video.list_overdue(30, today) == 0
+    capsys.readouterr()
+    # The command line reaches the same check. Nothing in the feed has waited 99999 days.
     assert add_video.main(["--overdue", "99999"]) == 0
     # YouTube not answering is not a missing video.
     monkeypatch.setattr(add_video, "_feed", lambda channel: None)
-    assert add_video.main(["--overdue", "7"]) == 0
+    assert add_video.list_overdue(7, today) == 0
     assert "nothing was checked" in capsys.readouterr().out
+    # A feed this script can no longer read must not pass as "nothing is waiting".
+    monkeypatch.setattr(add_video, "_feed", lambda channel: "<feed><item/></feed>")
+    assert add_video.list_overdue(7, today) == 1
+    assert "no upload this script could read" in capsys.readouterr().out
+
+
+def test_the_feed_is_asked_again_when_youtube_is_busy(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The feed answered 503 to 14 of 19 requests on 2027-01-02.
+    answers: list[object] = [
+        add_video.urllib.error.HTTPError("u", 503, "busy", None, None),  # type: ignore[arg-type]
+        TimeoutError(),
+        FEED,
+    ]
+
+    class Reply:
+        def __init__(self, body: str) -> None:
+            self.body = body
+
+        def __enter__(self) -> Reply:
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def read(self) -> bytes:
+            return self.body.encode()
+
+    def fake(url: str, timeout: float) -> Reply:
+        answer = answers.pop(0)
+        if isinstance(answer, BaseException):
+            raise answer
+        return Reply(str(answer))
+
+    monkeypatch.setattr(add_video.urllib.request, "urlopen", fake)
+    assert add_video._feed("channel", wait=0) == FEED
+    # Always busy: no answer, and no error either.
+    answers.extend(TimeoutError() for _ in range(3))
+    assert add_video._feed("channel", tries=3, wait=0) is None
+    # "Not found" is not an outage: the channel id is wrong, and waiting will not fix it.
+    answers.append(add_video.urllib.error.HTTPError("u", 404, "gone", None, None))  # type: ignore[arg-type]
+    with pytest.raises(SystemExit, match="404"):
+        add_video._feed("channel", wait=0)
