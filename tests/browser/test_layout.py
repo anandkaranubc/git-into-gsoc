@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 from collections.abc import Iterator
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -767,4 +768,157 @@ def test_copying_twice_quickly_keeps_the_buttons_name(browser: Any, site: Path) 
     button.click()
     page.wait_for_timeout(1800)
     assert button.text_content() == "copy"
+    page.context.close()
+
+
+# --- spacing across window shapes (measured on 13 page types at 19 sizes, 2027-01-02) ---
+
+HEADING_LINES = """() => {
+  const h = document.querySelector(".hero h1"), style = getComputedStyle(h);
+  const line = parseFloat(style.lineHeight) || parseFloat(style.fontSize);
+  return { lines: Math.round(h.getBoundingClientRect().height / line), size: parseFloat(style.fontSize) };
+}"""
+
+
+@pytest.mark.parametrize(
+    ("width", "height"),
+    [(896, 414), (932, 430), (956, 440), (861, 1000), (912, 1368), (960, 1000)],
+)
+def test_the_home_heading_is_two_lines_at_the_widths_where_it_broke(
+    browser: Any, site: Path, width: int, height: int
+) -> None:
+    # The heading stepped from 48 to 80 px on width alone. A large phone on its side is 896
+    # to 956 px wide: four lines filled 396 of its 430 px and the first question was off the
+    # screen. Just past the two-column switch (861 to 990 px, a half-screen window on a
+    # 1920 px monitor) the same 80 px sat in half the width, in three or four lines.
+    page = _open(browser, site, "index.html", width, height)
+    found = page.evaluate(HEADING_LINES)
+    assert found["lines"] <= 2, f"{width}x{height}: {found}"
+    page.context.close()
+
+
+@pytest.mark.parametrize("width", [701, 712, 720, 733, 736, 760])
+def test_the_header_is_one_row_between_a_phone_and_a_laptop(
+    browser: Any, site: Path, width: int
+) -> None:
+    # The long header needs 676 px of column and was switched on at 701 px of window, so
+    # from 701 to 733 px it took two rows, 96 px instead of 57: a 1440 px laptop at 200%.
+    page = _open(browser, site, "orgs/index.html", width, 900)
+    height = page.locator("header").bounding_box()["height"]
+    assert height <= 70, f"{width} px: the header is {height} px tall"
+    page.context.close()
+
+
+def test_the_header_links_keep_together_as_a_phone_window_grows(browser: Any, site: Path) -> None:
+    # Spread across the row, the links stood 17 px apart at 390 px and 88 px at 700. On the
+    # start page, which hides its own button, they stood 53 px apart at 390 and jumped.
+    gaps = """() => {
+      const links = [...document.querySelectorAll(".nav-links li")]
+        .map(li => li.getBoundingClientRect()).filter(box => box.width > 0);
+      return links.slice(1).map((box, i) => Math.round(box.left - links[i].right));
+    }"""
+    for page_path, width in (("index.html", 600), ("index.html", 700), ("start/index.html", 390)):
+        page = _open(browser, site, page_path, width, 900)
+        found = page.evaluate(gaps)
+        assert found and max(found) <= 28, f"{page_path} at {width} px: {found}"
+        page.context.close()
+
+
+FACTS = """() => {
+  const cells = [...document.querySelectorAll(".org .facts > li")];
+  const boxes = cells.map(cell => cell.getBoundingClientRect());
+  const rows = [...new Set(boxes.map(box => Math.round(box.top)))];
+  return {
+    count: cells.length,
+    rows: rows.length,
+    last: boxes.filter(box => Math.round(box.top) === rows[rows.length - 1]).length,
+    narrowest: Math.min(...boxes.map(box => box.width)),
+  };
+}"""
+
+
+@pytest.mark.parametrize(
+    "slug", ["sympy", "stdlib", "aboutcode", "52north-spatial-information-research-gmbh"]
+)
+def test_an_organizations_facts_are_never_left_one_to_a_row(
+    browser: Any, site: Path, slug: str
+) -> None:
+    # A page has two, three or four facts, and the row counted its own columns: three facts
+    # fell as two and one on a tablet, four as three and one on a 1280 px laptop, and on a
+    # phone a page with three left a third of the row empty and the ideas line 109 px wide.
+    page = _open(browser, site, f"orgs/{slug}/index.html", 1280, 720)
+    for width, height in (
+        (768, 1024),
+        (820, 1180),
+        (844, 390),
+        (1024, 768),
+        (1180, 820),
+        (1280, 720),
+    ):
+        page.set_viewport_size({"width": width, "height": height})
+        found = page.evaluate(FACTS)
+        if found["count"] >= 3:
+            assert found["rows"] == 1 or found["last"] > 1, f"{slug} at {width} px: {found}"
+    for width in (320, 390):
+        page.set_viewport_size({"width": width, "height": 844})
+        found = page.evaluate(FACTS)
+        # Three facts: the years take the first row, and the other two share the second whole.
+        if found["count"] == 3:
+            assert found["narrowest"] >= (width - 32 - 16) / 2 - 2, f"{slug} at {width} px: {found}"
+    page.context.close()
+
+
+def test_guide_text_sits_between_its_two_lists_on_a_wide_screen(browser: Any, site: Path) -> None:
+    # Given all the spare width, the article kept its text at its left edge: on a 1920 px
+    # screen 77 px from the menu and 490 px from the contents, and 956 px at 2560.
+    voids = """() => {
+      const menu = document.querySelector(".docs-nav").getBoundingClientRect();
+      const contents = document.querySelector(".toc").getBoundingClientRect();
+      const text = document.querySelector("article.doc p").getBoundingClientRect();
+      return { left: Math.round(text.left - menu.right), right: Math.round(contents.left - text.right) };
+    }"""
+    page = _open(browser, site, "docs/guide/05-choose-an-issue/index.html", 1920, 1080)
+    for width, height in ((1536, 864), (1920, 1080), (2560, 1440), (3440, 1440)):
+        page.set_viewport_size({"width": width, "height": height})
+        found = page.evaluate(voids)
+        rem = page.evaluate("parseFloat(getComputedStyle(document.documentElement).fontSize)")
+        # Not equal: the text is 58ch at the left of a 46rem column that code and tables fill.
+        assert found["right"] - found["left"] <= 8 * rem, f"{width} px: {found}, 1rem {rem}"
+    page.context.close()
+
+
+def test_a_row_of_ideas_stops_growing_on_a_large_screen(browser: Any, site: Path) -> None:
+    # On a 2560 px screen a row ran 1713 px, with 1380 px between an idea's name and its size.
+    page = _open(browser, site, "orgs/sympy/index.html", 2560, 1440)
+    rem = page.evaluate("parseFloat(getComputedStyle(document.documentElement).fontSize)")
+    row = page.locator(".org .ideas li").first.bounding_box()["width"]
+    assert row <= 56 * rem + 1, f"{row} px, and 1rem is {rem} px"
+    page.context.close()
+
+
+@pytest.mark.parametrize(
+    ("width", "height"), [(683, 384), (640, 360), (667, 375), (844, 390), (932, 430)]
+)
+def test_a_shorts_player_fits_a_short_window(
+    browser: Any, site: Path, width: int, height: int
+) -> None:
+    # In a narrow window that is also short (a 1366 px laptop at 200%) the player was 341 px
+    # tall in 384: the first screen was a cut picture with no title and no play button.
+    short = "videos/look-at-returning-organizations/index.html"
+    page = _open(browser, site, short, width, height)
+    box = page.locator(".short-page .player").bounding_box()
+    assert box["y"] + box["height"] <= height, f"{width}x{height}: {box}"
+    page.context.close()
+
+
+def test_the_footer_lists_stay_near_each_other_on_a_large_screen(browser: Any, site: Path) -> None:
+    # As shares of the page the three lists stood 365 px apart at 1920 and 483 at 2560,
+    # for links about 180 px wide.
+    page = _open(browser, site, "index.html", 2560, 1440)
+    rem = page.evaluate("parseFloat(getComputedStyle(document.documentElement).fontSize)")
+    lefts = page.evaluate(
+        "[...document.querySelectorAll('.footer .cols > *')].map(c => c.getBoundingClientRect().left)"
+    )
+    assert len(lefts) == 4
+    assert max(b - a for a, b in pairwise(lefts[1:])) <= 16.5 * rem
     page.context.close()
