@@ -58,7 +58,7 @@ The check never rewrites anything. Fix the failures, then the warnings, in your 
 4. Follow the organization's AI policy, including any disclosure requirements.
 5. Export your proposal as a PDF, upload it to the [official GSoC site](https://summerofcode.withgoogle.com), and check that the submission is recorded. Do this days before the deadline: Google gives no extensions.
 
-You can submit [two proposals at most](https://summerofcode.withgoogle.com/rules), counted across all organizations, and only one can be accepted.
+You can submit [two proposals at most](../how-many-proposals.md), counted across all organizations, and only one can be accepted.
 
 Sending a document to a mentor is not the formal submission. The deadline is one moment worldwide, given in UTC, so check what time that is where you live: `git-into-gsoc program` shows it on your clock. Confirm it on the [official timeline](https://developers.google.com/open-source/gsoc/timeline); the tool's estimates are not deadlines.
 

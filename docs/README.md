@@ -8,6 +8,12 @@ You do not need to understand everything on day one. Skip any step you already k
 4. [Make your first contribution](guide/06-first-contribution.md): one change you can explain line by line.
 5. [Prepare your proposal](guide/07-prepare-a-proposal.md): a plan built on that work and the feedback you got.
 
+## The rules, in plain words
+
+- [Who can apply to GSoC](who-can-apply.md): age, experience, where you live, and who is excluded.
+- [How many proposals you can submit](how-many-proposals.md): the limit, and what the rules say about one organization, ideas lists and two offers.
+- [The dates for GSoC 2027](https://gitintogsoc.me/gsoc-2027/), with the deadline in your own time.
+
 ## The free tool (optional)
 
 It checks repositories and issues for you in a terminal. You can follow the whole path without it.

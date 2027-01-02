@@ -9,6 +9,8 @@ Facts come from official GSoC pages and live GitHub data. Dates for a program ye
 - [Four questions, three organizations](https://gitintogsoc.me/start/): runs in the browser, nothing to install
 - [Every GSoC organization](https://gitintogsoc.me/orgs/): project ideas, difficulty, history, channels
 - [Beginner guide](https://gitintogsoc.me/docs/): from "what is GSoC?" to a first pull request and a proposal
+- [Who can apply to GSoC](https://gitintogsoc.me/docs/who-can-apply/): the eligibility rules in plain words, with the lines from Google's rules and FAQ
+- [How many proposals you can submit](https://gitintogsoc.me/docs/how-many-proposals/): the limit, and what Google's rules say about one organization, ideas lists and two offers
 - [Videos](https://gitintogsoc.me/videos/): walkthroughs by a GSoC contributor and mentor, each with chapters, written notes and a transcript, plus short answers to common questions
 
 ## Videos
