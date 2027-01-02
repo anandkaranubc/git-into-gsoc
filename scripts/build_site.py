@@ -32,9 +32,9 @@ from git_into_gsoc.install.distribution import REPO_URL, SITE_URL
 from git_into_gsoc.service import _COMMON_BEGINNER_LABELS
 
 try:  # imported as scripts.build_site by the tests, run as a plain script by the deploy
-    from scripts.start_page import ideas_line, shell_quote
+    from scripts.start_page import answer, ideas_line, load_index, shell_quote
 except ImportError:
-    from start_page import ideas_line, shell_quote
+    from start_page import answer, ideas_line, load_index, shell_quote
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "src" / "git_into_gsoc" / "data"
@@ -1845,11 +1845,46 @@ def sitemap(slugs: list[str]) -> str:
     )
 
 
-def refresh_home(home: Path) -> None:
-    """Rewrite the home page's line on the season, which goes out of date on its own.
+# The home page's example is one real answer of the matcher: these two answers, and the
+# organization to show when it is among the three the matcher gives. The owner asked for
+# stdlib, where he was a contributor and a mentor. What the card says about it (why it
+# fits, how many ideas, where that was read) is the matcher's own output, redrawn at every
+# build, so the card cannot fall behind the data or claim a fit the matcher does not find.
+EXAMPLE = {"technologies": "javascript", "interests": "math"}
+EXAMPLE_SAYS = "someone who knows JavaScript and likes math"
+EXAMPLE_ORG = "stdlib"
 
-    The home page is hand-written HTML, so the tracked file carries the line as it was when
-    someone last edited it, and every build puts in the one that is true that day.
+
+def home_example(official: dict[str, Any], signals: dict[str, Any]) -> str:
+    """The inside of the home page's example card, or "" when the matcher finds nothing.
+
+    It shows ``EXAMPLE_ORG`` when that is one of the three answers, and the first answer
+    otherwise: after a new year's list, the named organization may not be on it.
+    """
+    found = answer(load_index(start_data(official, signals)), **EXAMPLE)["organizations"]
+    if not found:
+        return ""
+    org = next((o for o in found if o["slug"] == EXAMPLE_ORG), found[0])
+    ideas = f"<p>{escape(org['ideas'])}</p>" if org.get("ideas") else ""
+    evidence = "".join(f"\n            <li>{escape(line)}</li>" for line in org["evidence"])
+    return f"""
+        <figcaption>Example: {escape(EXAMPLE_SAYS)}</figcaption>
+        <ul class="matches"><li>
+          <h3>{escape(org["name"])}</h3>
+          <p>{escape(org["description"])}</p>
+          <div class="why"><p>{escape(" · ".join(org["why"]))}</p>{ideas}</div>
+          <details open><summary>Where this comes from</summary><ul>{evidence}
+          </ul></details>
+        </li></ul>
+      """
+
+
+def refresh_home(home: Path, example: str = "") -> None:
+    """Rewrite the parts of the home page that go out of date on their own: its line on
+    the season, and its example of what the matcher answers.
+
+    The home page is hand-written HTML, so the tracked file carries both as they were when
+    someone last edited it, and every build puts in what is true that day.
     """
     if not home.is_file():
         return
@@ -1857,6 +1892,13 @@ def refresh_home(home: Path) -> None:
     fresh = re.sub(
         r'(<p class="season">).*?(</p>)', lambda m: m[1] + season_line(PLAN_YEAR) + m[2], text
     )
+    if example:
+        fresh = re.sub(
+            r'(<figure class="example">).*?(</figure>)',
+            lambda m: m[1] + example + m[2],
+            fresh,
+            flags=re.S,
+        )
     if fresh != text:
         home.write_text(fresh, encoding="utf-8")
 
@@ -1902,7 +1944,7 @@ def build(out: Path, data: Path = DATA) -> list[str]:
     )
     (out / "sitemap.xml").write_text(sitemap(slugs), encoding="utf-8")
     build_start(out, official, signals)
-    refresh_home(out / "index.html")
+    refresh_home(out / "index.html", home_example(official, signals))
     return slugs
 
 
