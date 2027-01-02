@@ -42,6 +42,15 @@ def test_official_orgs_carry_history_and_links(api: respx.MockRouter) -> None:
     assert {c.kind for c in radio.channels} & {"chat", "mailingList", "email"}
 
 
+def test_an_organization_name_is_kept_on_one_line() -> None:
+    # The name is printed in a terminal and, on the start page, inside a comment line of a
+    # block people paste into a shell. A line break in it would end the comment.
+    raw = {"name": "  Evil\n$(touch /tmp/x)\r\n\tOrg ", "slug": "evil"}
+    assert build_official([raw])[0]["name"] == "Evil $(touch /tmp/x) Org"
+    assert GSoCClient()._from_official(raw, 2026).name == "Evil $(touch /tmp/x) Org"
+    assert GSoCClient()._from_official({"name": " \n ", "slug": "blank"}, 2026).name == "Unknown"
+
+
 def test_a_long_description_ranks_the_same_live_and_from_the_snapshot() -> None:
     # The snapshot keeps about 1200 characters of each description, and the live list
     # was read up to 2000, so `start` online and the site's start page disagreed.

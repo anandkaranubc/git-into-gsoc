@@ -124,6 +124,11 @@ def build_official(raw_orgs: list[dict[str, Any]]) -> list[dict[str, Any]]:
         text = clip_description(org.get("description"))
         if text:
             org["description"] = text
+        # One line, like the description: the name is printed in a terminal and on the
+        # start page inside a comment line, where a line break would end the comment.
+        name = org.get("name")
+        if isinstance(name, str):
+            org["name"] = " ".join(name.split())
     return sorted(kept, key=lambda org: (str(org.get("slug") or ""), str(org.get("name") or "")))
 
 

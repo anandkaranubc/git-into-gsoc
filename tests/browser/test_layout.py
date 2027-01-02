@@ -531,6 +531,72 @@ def _playing(
     return page, frame
 
 
+def _state(page: Any, frame: Any, state: int) -> None:
+    """The stand-in player reports a YouTube state, and the page has heard it."""
+    # In braces, so the promise is not the value returned: Playwright waits on a returned one.
+    page.evaluate(
+        "() => { window.heard = new Promise(done => addEventListener('message', () => done(true), { once: true })); }"
+    )
+    frame.evaluate(
+        "state => parent.postMessage(JSON.stringify({ event: 'infoDelivery', info: { playerState: state } }), '*')",
+        state,
+    )
+    page.evaluate("window.heard")
+
+
+def _scrolled(page: Any, top: str) -> None:
+    """Scroll, then wait out two frames and a task: the page has heard what is in view."""
+    page.evaluate(f"window.scrollTo({{ top: {top}, behavior: 'instant' }})")
+    page.evaluate(
+        "() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => done(true), 0))))"
+    )
+
+
+@pytest.mark.parametrize(("width", "height"), [(390, 844), (820, 1180)])
+def test_the_player_docks_only_while_it_plays(
+    browser: Any, site: Path, width: int, height: int
+) -> None:
+    # Paused with YouTube's own button, the player still docked and followed the reader down
+    # the page, over the bottom third of a phone's screen (2027-01-02). 2 is YouTube's state
+    # for paused and 1 for playing.
+    page, frame = _playing(browser, site, width, height)
+    frame.evaluate("answer()")
+    _state(page, frame, 2)
+    _scrolled(page, "document.body.scrollHeight")
+    assert not page.locator(".player.docked").count()
+    # It plays again, from a time pressed in the notes or a key: now it docks.
+    _state(page, frame, 1)
+    page.wait_for_selector(".player.docked")
+    # Paused in its corner it stays there, so it can be played again without scrolling back.
+    _state(page, frame, 2)
+    _scrolled(page, "document.body.scrollHeight")
+    assert page.locator(".player.docked").count()
+    # Back at its place and away again while paused: it stays in its place.
+    _scrolled(page, "0")
+    page.wait_for_selector(".player:not(.docked)")
+    _scrolled(page, "document.body.scrollHeight")
+    assert not page.locator(".player.docked").count()
+    # A time pressed in the notes plays it, and it docks without waiting for YouTube to say so.
+    page.locator(".notes a[data-seek]").last.evaluate("link => link.click()")
+    page.wait_for_selector(".player.docked")
+    page.context.close()
+
+
+def test_the_docked_player_leaves_most_of_a_short_window_free(browser: Any, site: Path) -> None:
+    # Sized by the window's width alone, it took 62% of the height of a phone held sideways
+    # and 67% of a laptop window at 200% zoom.
+    for width, height in ((844, 390), (683, 384)):
+        page, frame = _playing(browser, site, width, height)
+        frame.evaluate("answer()")
+        _scrolled(page, "document.body.scrollHeight")
+        page.wait_for_selector(".player.docked")
+        box = page.locator(".player iframe").bounding_box()
+        assert box["height"] <= height * 0.4 + 1, f"{width}x{height}: {box}"
+        bar = page.locator(".undock").bounding_box()
+        assert bar["y"] >= 0 and bar["y"] + bar["height"] <= box["y"], f"{width}x{height}"
+        page.context.close()
+
+
 def test_a_chapter_pressed_while_the_player_loads_is_not_lost(browser: Any, site: Path) -> None:
     # YouTube drops commands until it is ready: pressing Play and then 1:43 within a second and
     # a half played from 0:00 (2026-12-23).
