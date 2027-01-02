@@ -172,6 +172,20 @@ def rewrite_links(text: str, source: Path, root: str) -> str:
     return LINK.sub(replace, text)
 
 
+# The browser tab and search result title of a guide step, where the page's own heading
+# does not say what a person would type. "Prepare your proposal" and "Find organizations"
+# name neither GSoC nor the question. The heading on the page, the breadcrumb and the
+# menu keep the short name.
+SEARCH_TITLE = {
+    "docs/": "GSoC beginner guide, in five steps",
+    "docs/guide/01-understand-gsoc/": "What is GSoC, and who can apply?",
+    "docs/guide/04-find-organizations/": "How to find a GSoC organization that fits you",
+    "docs/guide/05-choose-an-issue/": "How to pick a repository and a good first issue",
+    "docs/guide/06-first-contribution/": "How to make your first open source contribution",
+    "docs/guide/07-prepare-a-proposal/": "How to write a GSoC proposal",
+}
+
+
 def description(text: str) -> str:
     """The first prose paragraph, plain and cut to a search snippet at a word boundary."""
     blocks = text.split("\n\n")
@@ -276,9 +290,9 @@ def render(source: Path) -> str:
     return (
         # The skip link lands on the article, past the list of pages: aimed at <main> it left a
         # keyboard reader 23 links to step through on a wide screen.
-        _head(f"{title} | git into gsoc", description(text), root, path).replace(
-            '<a class="skip" href="#main">', '<a class="skip" href="#content">', 1
-        )
+        _head(
+            f"{SEARCH_TITLE.get(path, title)} | git into gsoc", description(text), root, path
+        ).replace('<a class="skip" href="#main">', '<a class="skip" href="#content">', 1)
         + breadcrumbs(crumbs)
         + f'<div class="wrap doc-grid">\n{docs_nav(source, root)}<article class="doc" id="content" tabindex="-1">\n'
         + place(path, root)
