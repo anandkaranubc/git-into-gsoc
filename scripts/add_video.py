@@ -3,6 +3,7 @@
     python3 scripts/add_video.py https://www.youtube.com/watch?v=ID   # add one video
     python3 scripts/add_video.py --new                                # list uploads not added yet
     python3 scripts/add_video.py --stale                              # list videos dating soon
+    python3 scripts/add_video.py --overdue 7                          # fail if uploads wait a week
     python3 scripts/add_video.py --kit SLUG                           # YouTube description text
 
 Adding a video reads its public page with yt-dlp (`pip install yt-dlp`; no account, no API
@@ -23,14 +24,16 @@ script does, on your machine.
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.request
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -40,6 +43,10 @@ sys.path.insert(0, str(ROOT / "src"))
 from git_into_gsoc.videos import CONTEXTS, VIDEO_ID, check, clock, seconds, words  # noqa: E402
 
 REGISTRY = ROOT / "src" / "git_into_gsoc" / "data" / "videos.json"
+# The channel's public feed: its 15 newest uploads, with no account, key or yt-dlp needed,
+# so a scheduled check can read it.
+FEED = "https://www.youtube.com/feeds/videos.xml?channel_id="
+FEED_FIELDS = ("yt:videoId", "published", "title")
 SITE_VIDEOS = ROOT / "site" / "videos"
 # Paragraphs in a transcript are about this long, and never cross a chapter.
 PARAGRAPH_SECONDS = 30
@@ -197,6 +204,61 @@ def not_added(listing: str, known: set[str]) -> list[tuple[str, str]]:
 
 def about_gsoc(title: str) -> bool:
     return bool(re.search(r"gsoc|summer of code|open.source|good first issue", title, re.I))
+
+
+def overdue(feed: str, known: set[str], today: date, days: int) -> list[tuple[str, str, str]]:
+    """(day, id, title) of each upload about GSoC in the channel's feed that was published
+    ``days`` or more ago and is missing from the registry, oldest first."""
+    late = []
+    for item in re.findall(r"(?s)<entry>(.*?)</entry>", feed):
+        fields = [re.search(rf"<{tag}>(.*?)</{tag}>", item) for tag in FEED_FIELDS]
+        if not all(fields):
+            continue
+        video_id, published, title = (html.unescape(f[1]) for f in fields if f)
+        day = published[:10]
+        waited = (today - date.fromisoformat(day)).days
+        if video_id not in known and about_gsoc(title) and waited >= days:
+            late.append((day, video_id, title))
+    return sorted(late)
+
+
+def _feed(channel_id: str, tries: int = 3) -> str | None:
+    """The channel's public feed, or None when YouTube does not answer (it returned 503 to
+    one request in three on 2027-01-02)."""
+    for attempt in range(tries):
+        try:
+            with urllib.request.urlopen(FEED + channel_id, timeout=20) as reply:
+                return str(reply.read().decode("utf-8", "replace"))
+        except OSError:
+            time.sleep(5 * (attempt + 1))
+    return None
+
+
+def list_overdue(days: int) -> int:
+    """Exit 1 when uploads have waited ``days`` without a page on the site: the weekly
+    Videos workflow runs this, and a failed scheduled run is what reaches the owner.
+
+    Nothing listed new uploads between 2026-12-23 and 2027-01-02, and the site fell 19
+    videos behind, two long ones among them, while their descriptions linked to it.
+    """
+    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    feed = _feed(registry["channel"]["id"])
+    if feed is None:
+        print("YouTube's feed did not answer, so nothing was checked. Run this again later.")
+        return 0
+    late = overdue(feed, {v["id"] for v in registry["videos"]}, datetime.now(UTC).date(), days)
+    if not late:
+        print(f"No upload about GSoC has waited {days} days or more for its page.")
+        return 0
+    print(f"{len(late)} uploads about GSoC are {days} or more days old and not on the site:")
+    for day, video_id, title in late:
+        print(f"  {day}  https://www.youtube.com/watch?v={video_id}  {title}")
+    print(
+        "The feed holds only the 15 newest uploads, so more may be missing. On your own "
+        "machine, `python3 scripts/add_video.py --new` lists every one, and "
+        'CONTRIBUTING.md ("Adding a video") is the workflow.'
+    )
+    return 1
 
 
 def _yt_dlp(*args: str) -> str:
@@ -418,7 +480,7 @@ def youtube_text(entry: dict[str, Any], registry: dict[str, Any], year: int = 20
 def list_stale(days: int = 60) -> int:
     """Entries whose "expires" date has passed or comes within ``days``: once passed, the site
     and tools already hide them; this is the reminder to record a newer video or update notes."""
-    from datetime import date, timedelta
+    from datetime import timedelta
 
     registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
     soon = date.today() + timedelta(days=days)
@@ -443,6 +505,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--new", action="store_true", help="list recent uploads not added yet")
     parser.add_argument("--stale", action="store_true", help="list videos that dated or will soon")
     parser.add_argument("--kit", metavar="SLUG", help="print YouTube description text for a video")
+    parser.add_argument(
+        "--overdue",
+        metavar="DAYS",
+        type=int,
+        help="exit 1 if an upload about GSoC is DAYS old or more and not added (reads the feed)",
+    )
     args = parser.parse_args(argv)
     if args.kit:
         registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
@@ -455,6 +523,8 @@ def main(argv: list[str] | None = None) -> int:
         return list_new()
     if args.stale:
         return list_stale()
+    if args.overdue is not None:
+        return list_overdue(args.overdue)
     if not args.url:
         parser.error("give a video link, or --new to see what is missing")
     return add(args.url)
