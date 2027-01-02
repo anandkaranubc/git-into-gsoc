@@ -3355,6 +3355,59 @@
       }
     },
     {
+      "slug": "use-ai-for-research-and-benchmarks",
+      "id": "SzY0EV9vlys",
+      "kind": "short",
+      "title": "How Much AI Is Too Much for GSoC 2027?",
+      "description": "Where Gunj Joshi finds AI useful: research, and benchmark code that compares your organization's function with NumPy, SciPy and R.",
+      "summary": [
+        "Gunj Joshi says you can use AI very well for the research and development (R&D) part. You do not have to write all the benchmarks, the code that measures performance, by hand. You can ask an AI for benchmark harnesses for how NumPy, SciPy and R implement something, have it compare them with your organization's mathematical function, and ask what the performance difference is.",
+        "The video description adds that every GSoC organization has its own AI policy, so check yours before you contribute."
+      ],
+      "label": "AI for research and benchmarks",
+      "question": "What is AI good for when I contribute to open source?",
+      "published": "2026-12-29T14:30:05+00:00",
+      "seconds": 33,
+      "thumbnail": "use-ai-for-research-and-benchmarks.webp",
+      "phase": "contribute",
+      "transcript": [
+        "You can use AI very well in all the R&D part. You don't have to go ahead and write all the benchmarks by your hand. You can just ask an AI to give me the benchmark harnesses for how NumPy's implementation is there, how SciPy's implementation is there, how R's implementation is there.",
+        "Compare them with my organization's mathematical function and just tell me what is the performance difference. These kinds of things you can definitely use AI and it is very nice to use them."
+      ],
+      "from": {
+        "video": "recess-1-gunj-joshi-gsoc-mentor",
+        "at": "26:33"
+      },
+      "official": {
+        "href": "https://developers.google.com/open-source/gsoc/resources/ai_guidance",
+        "text": "Google's GSoC AI guidance"
+      }
+    },
+    {
+      "slug": "practice-runs-before-gsoc",
+      "id": "RiL7V7ho8nM",
+      "kind": "short",
+      "title": "How to practice for GSoC 2027?",
+      "description": "Gunj Joshi's practice runs before GSoC: Hacktoberfest, then FOSS Overflow Winter of Code, a college-level program with proposals of its own.",
+      "summary": [
+        "Gunj Joshi started with Hacktoberfest, which Gunj calls something very basic. A step up from that was FOSS Overflow Winter of Code, a program similar to GSoC but limited to college level. Gunj was accepted into it, and got a first taste there of how to write a proposal, how to contribute before the proposal, and how to do the actual work once the proposal is accepted. After that, Gunj had some confidence."
+      ],
+      "label": "Practice runs before GSoC",
+      "question": "How can I practice before I apply to GSoC?",
+      "published": "2026-12-29T02:30:17+00:00",
+      "seconds": 38,
+      "thumbnail": "practice-runs-before-gsoc.webp",
+      "phase": "learn",
+      "transcript": [
+        "So I started it with Hacktoberfest, something very basic. Then something a bit step up from that, I participated in a similar to GSoC kind of program, which was limited to a college level. That was called FOSS Overflow Winter of Code.",
+        "I got accepted into it and that's where I got the first taste of how to write a proposal, how to do some contributions before your proposal. Once your proposal is accepted, how to do the actual work. So once I was done with that, then I had a bit confidence."
+      ],
+      "from": {
+        "video": "recess-1-gunj-joshi-gsoc-mentor",
+        "at": "3:56"
+      }
+    },
+    {
       "slug": "when-to-ask-for-a-pr-review",
       "id": "-V5GLOQly7s",
       "kind": "short",
@@ -3437,6 +3490,137 @@
       "from": {
         "video": "what-gsoc-mentors-look-for",
         "at": "2:41"
+      }
+    },
+    {
+      "slug": "study-past-projects-before-the-org-list",
+      "id": "DUa1MsypIjE",
+      "kind": "short",
+      "title": "Is It Already Too Late to Start GSoC 2027?",
+      "description": "Before the organization list is out, Gunj Joshi would explore other people's past projects and read their proposals rather than contribute.",
+      "summary": [
+        "Gunj Joshi says that no matter how early you start contributing to an organization, there will be contributors who started well before you. If it is before the GSoC organizations are announced, Gunj would spend the time exploring other people's projects rather than contributing, and on understanding whole proposals. You can find the proposals of previous GSoC contributors."
+      ],
+      "label": "Study past projects first",
+      "question": "What should I do before the GSoC organizations are announced?",
+      "published": "2026-12-26T02:30:11+00:00",
+      "seconds": 30,
+      "thumbnail": "study-past-projects-before-the-org-list.webp",
+      "phase": "discover",
+      "transcript": [
+        "No matter how early you start contributing to an organization, there will be contributors who are contributing way before you. And if this period is before the time the GSoC organizations are announced, I honestly, I would just spend my time in exploring other people's projects rather than doing contributions myself.",
+        "Before that, I would just spend my whole time understanding whole proposals. You can also find proposals of previous contributors in GSoC."
+      ],
+      "from": {
+        "video": "recess-1-gunj-joshi-gsoc-mentor",
+        "at": "30:18"
+      },
+      "expires": {
+        "on": "2027-02-18",
+        "note": "Recorded before Google published the GSoC 2027 organizations on 18 February 2027. The new list is on the organizations page.",
+        "href": "orgs/"
+      }
+    },
+    {
+      "slug": "first-conference-abroad",
+      "id": "42FWCd9xm4Y",
+      "kind": "short",
+      "title": "How Far Can GSoC 2027 & Open Source Take You?",
+      "description": "Gunj Joshi's first conference abroad was FOSSASIA in Bangkok. That was the first time it all felt worth it in the end.",
+      "summary": [
+        "Gunj Joshi's first conference abroad was FOSSASIA in Bangkok. Gunj had a hard time explaining to peers that the trip was for a conference. That was the first time Gunj thought it is all worth it in the end.",
+        "The video description says it was FOSSASIA Summit 2025, and that contributing to open source took Gunj there."
+      ],
+      "label": "A first conference abroad",
+      "question": "Where can contributing to open source take you?",
+      "published": "2026-12-25T14:30:05+00:00",
+      "seconds": 19,
+      "thumbnail": "first-conference-abroad.webp",
+      "phase": "track",
+      "transcript": [
+        "First abroad conference of me was in Bangkok in FOSSASIA where I had a hard time explaining to my peers that I am going for a conference in Bangkok. That was the first time I thought that yeah, it all is worth it at the end."
+      ],
+      "from": {
+        "video": "recess-1-gunj-joshi-gsoc-mentor",
+        "at": "34:54"
+      }
+    },
+    {
+      "slug": "can-maintainers-tell-ai-wrote-your-pr",
+      "id": "8qlqzade-vU",
+      "kind": "short",
+      "title": "The Harsh Truth About Using AI in GSoC 2027",
+      "description": "Gunj Joshi says a maintainer can often tell from a pull request whether a human or an AI wrote it, and one follow-up question settles it.",
+      "summary": [
+        "Gunj Joshi says it is not very difficult for a maintainer to judge, by looking at a pull request (PR), whether a human or an AI wrote it. If that is still not clear, it takes one follow-up question on the PR to find out who is behind it. If someone's first impression is that you are a bot and not a human, Gunj says you do not have a very good chance in that organization, and you only harm yourself and your own image.",
+        "The video description adds that every GSoC organization has its own AI policy. Always check it before you contribute."
+      ],
+      "label": "Is an AI-written PR obvious?",
+      "question": "Is it obvious when AI wrote a pull request?",
+      "published": "2026-12-25T02:30:28+00:00",
+      "seconds": 33,
+      "thumbnail": "can-maintainers-tell-ai-wrote-your-pr.webp",
+      "phase": "contribute",
+      "transcript": [
+        "If someone really thinks at your first impression that it's not a human, it's a bot, then you don't have a very good chance in that organization. It's not very difficult for a maintainer to judge by looking at the PR itself, who has written it. Is it a human or is it an AI? If still not, it just takes a one follow-up question on that PR to identify who is behind that PR.",
+        "It's just that you're just doing harm to yourself. You are worsening your own image, you are worsening your college, you are worsening your country and whatnot."
+      ],
+      "from": {
+        "video": "recess-1-gunj-joshi-gsoc-mentor",
+        "at": "24:51"
+      },
+      "official": {
+        "href": "https://developers.google.com/open-source/gsoc/resources/ai_guidance",
+        "text": "Google's GSoC AI guidance"
+      }
+    },
+    {
+      "slug": "follow-the-pattern-of-merged-prs",
+      "id": "GRw1O9oTmyw",
+      "kind": "short",
+      "title": "GSoC 2027: How My Mentor Got His First PR Merged",
+      "description": "Gunj Joshi did not fully understand the first few pull requests that got merged. The approach: look at merged pull requests and follow the pattern.",
+      "summary": [
+        "For the first few pull requests (PRs), which eventually got merged, Gunj Joshi did not know 100% what was going on behind the scenes. Gunj looked at other PRs that had been merged and followed the pattern, imitating what others had done. The clip ends on this advice: look at a past PR and try to do similar things in a different space.",
+        "The video description gives a search to try in the Pull Requests tab of any GitHub repository: is:pr is:merged"
+      ],
+      "label": "Copy the pattern of merged PRs",
+      "question": "How do I start contributing when I don't understand the code yet?",
+      "published": "2026-12-24T14:30:01+00:00",
+      "seconds": 29,
+      "thumbnail": "follow-the-pattern-of-merged-prs.webp",
+      "phase": "contribute",
+      "transcript": [
+        "For the first initial few pull requests that I did, which eventually got merged, even I didn't know what was going on 100% behind the scenes and why even I am doing this. I was just trying to follow the pattern. I was just seeing the other pull requests which were merged and I was just following the pattern imitating what others have done and then doing the same thing for my work.",
+        "Look at the past PR, try to do similar things in a different space."
+      ],
+      "from": {
+        "video": "recess-1-gunj-joshi-gsoc-mentor",
+        "at": "6:19"
+      }
+    },
+    {
+      "slug": "crack-gsoc-in-two-months-pitch",
+      "id": "ywbt7ewXDns",
+      "kind": "short",
+      "title": "The Harsh Reality of “Cracking” GSoC 2027 in 2 Months",
+      "description": "Gunj Joshi on schools that sell GSoC as something to \"crack in two months\": don't fall for it. I see GSoC becoming a business for many people.",
+      "summary": [
+        "I say I have been seeing GSoC slowly start to become a business for a lot of people. Gunj Joshi says there are different schools trying to turn GSoC into a product, with lines like \"crack GSoC in two months\" or \"10 students from our college cracked GSoC\". Gunj's advice is not to fall for any of that."
+      ],
+      "label": "“Crack GSoC in two months”?",
+      "question": "Can I crack GSoC in two months?",
+      "published": "2026-12-24T02:30:22+00:00",
+      "seconds": 23,
+      "thumbnail": "crack-gsoc-in-two-months-pitch.webp",
+      "phase": "learn",
+      "transcript": [
+        "KARAN: I've been seeing this where GSoC is slowly starting to become a business for a lot of people.",
+        "GUNJ: There are different schools, I would say, who are trying to commoditize GSoC. Crack GSoC in two months or crack GSoC 10 students from our college crack GSoC. All that. Just don't fall for all that"
+      ],
+      "from": {
+        "video": "recess-1-gunj-joshi-gsoc-mentor",
+        "at": "25:54"
       }
     },
     {
