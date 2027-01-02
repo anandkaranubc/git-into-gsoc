@@ -290,7 +290,8 @@ class GSoCClient:
         }
 
     def _from_official(self, raw: dict[str, Any], year: int) -> OrgSummary:
-        name = str(raw.get("name") or "Unknown")
+        # One line, as the snapshot keeps it (build_official): no line break from the live list.
+        name = " ".join(str(raw.get("name") or "").split()) or "Unknown"
         slug = raw.get("slug")
         hist = self._history_for(name, slug)
         channels = [

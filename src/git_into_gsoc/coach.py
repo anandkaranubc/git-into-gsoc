@@ -329,7 +329,7 @@ def plan_actions(
                 _action(
                     f"Follow up once on {pr['ref']}: {pr.get('quiet_days')} days without a reply",
                     f"git-into-gsoc draft question --repo {arg(pr.get('repo')) or 'OWNER/REPO'}",
-                    "One short, specific follow-up after about five days is expected; "
+                    "One short, specific follow-up after about five days is fine; "
                     "more than one reads as pressure.",
                 )
             )

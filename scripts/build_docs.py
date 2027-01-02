@@ -16,6 +16,7 @@ import argparse
 import re
 from html import escape
 from pathlib import Path
+from typing import Any
 
 from build_site import (
     DESCRIPTION_CHARS,
@@ -44,7 +45,31 @@ def slugify(value: str) -> str:
     return text.replace(" ", "-")
 
 
-def to_html(text: str) -> tuple[str, list[tuple[str, str]]]:
+# The only raw HTML a docs page may carry: a fold and its label, as GitHub also shows them,
+# and a plain comment. CommonMark passes any other tag through untouched, so a pull request
+# could add a <script> that GitHub's preview of the page hides and the site runs.
+# What is allowed is removed and nothing that starts a tag may be left. Looking for whole
+# tags to refuse missed three shapes a browser still runs (found in review, 2027-01-02): a
+# tag with no closing bracket, which the browser closes at the next one, and the comment
+# forms "<!-->" and "--!>", which end a comment early.
+ALLOWED_HTML = re.compile(r"</?(?:details|summary)>|<!--(?!-?>)(?:(?!--)[^>])*-->", re.S)
+
+
+def refuse_raw_html(tokens: list[Any], page: str = "a docs page") -> None:
+    """Stop the build on raw HTML in a docs page other than a fold or a comment."""
+    for token in tokens:
+        if token.type in ("html_block", "html_inline"):
+            left = ALLOWED_HTML.sub("", token.content)
+            if "<" in left:
+                shown = left[left.index("<") :].strip()[:60]
+                raise ValueError(
+                    f"Raw HTML {shown!r} in {page}. Only <details>, <summary> and "
+                    "<!-- comments --> are allowed: write the rest as Markdown."
+                )
+        refuse_raw_html(token.children or [], page)
+
+
+def to_html(text: str, page: str = "a docs page") -> tuple[str, list[tuple[str, str]]]:
     """Markdown to HTML by CommonMark rules with tables, as GitHub renders the docs.
 
     Also returns the page's second-level headings (anchor, text) for a table of contents.
@@ -53,6 +78,7 @@ def to_html(text: str) -> tuple[str, list[tuple[str, str]]]:
     """
     md = MarkdownIt("commonmark").enable("table")
     tokens = md.parse(text)
+    refuse_raw_html(tokens, page)
     sections: list[tuple[str, str]] = []
     for i, token in enumerate(tokens):
         if token.type == "heading_open":
@@ -172,6 +198,20 @@ def rewrite_links(text: str, source: Path, root: str) -> str:
     return LINK.sub(replace, text)
 
 
+# The browser tab and search result title of a guide step, where the page's own heading
+# does not say what a person would type. "Prepare your proposal" and "Find organizations"
+# name neither GSoC nor the question. The heading on the page, the breadcrumb and the
+# menu keep the short name.
+SEARCH_TITLE = {
+    "docs/": "GSoC beginner guide, in five steps",
+    "docs/guide/01-understand-gsoc/": "What is GSoC, and how does applying work?",
+    "docs/guide/04-find-organizations/": "How to find a GSoC organization that fits you",
+    "docs/guide/05-choose-an-issue/": "How to pick a repository and a good first issue",
+    "docs/guide/06-first-contribution/": "How to make your first open source contribution",
+    "docs/guide/07-prepare-a-proposal/": "How to write a GSoC proposal",
+}
+
+
 def description(text: str) -> str:
     """The first prose paragraph, plain and cut to a search snippet at a word boundary."""
     blocks = text.split("\n\n")
@@ -258,7 +298,7 @@ def render(source: Path) -> str:
     title = re.sub(r"^\d+\. ", "", heading.group(1) if heading else source.stem)
     path = page_path(source)
     root = "../" * path.count("/")
-    body, sections = to_html(rewrite_links(text, source, root))
+    body, sections = to_html(rewrite_links(text, source, root), source.relative_to(ROOT).as_posix())
     body = re.sub(r'<p>(<a href="[^"]+">)Next: ([^<]+)</a></p>', _next_row, body)
     watched = add_watch(body, source, root)
     has_video = watched != body
@@ -276,9 +316,9 @@ def render(source: Path) -> str:
     return (
         # The skip link lands on the article, past the list of pages: aimed at <main> it left a
         # keyboard reader 23 links to step through on a wide screen.
-        _head(f"{title} | git into gsoc", description(text), root, path).replace(
-            '<a class="skip" href="#main">', '<a class="skip" href="#content">', 1
-        )
+        _head(
+            f"{SEARCH_TITLE.get(path, title)} | git into gsoc", description(text), root, path
+        ).replace('<a class="skip" href="#main">', '<a class="skip" href="#content">', 1)
         + breadcrumbs(crumbs)
         + f'<div class="wrap doc-grid">\n{docs_nav(source, root)}<article class="doc" id="content" tabindex="-1">\n'
         + place(path, root)
@@ -315,6 +355,9 @@ def build(out: Path) -> list[str]:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(render(source), encoding="utf-8")
         paths.append(path)
+    # A renamed page would lose its title without a word.
+    if unknown := sorted(set(SEARCH_TITLE) - set(paths)):
+        raise SystemExit(f"SEARCH_TITLE names pages that docs/ does not have: {unknown}")
     add_to_sitemap(out / "sitemap.xml", paths)
     return paths
 

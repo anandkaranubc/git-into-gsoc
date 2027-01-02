@@ -56,13 +56,77 @@ def test_every_docs_page_is_rendered_with_its_links_and_anchors(tmp_path: Path) 
         snippet = text.split('name="description" content="')[1].split('"')[0]
         assert len(snippet) >= 50 and not snippet.endswith(":"), f"{page}: {snippet}"
     guide = (tmp_path / "docs/guide/01-understand-gsoc/index.html").read_text(encoding="utf-8")
-    assert "<title>Understand GSoC | git into gsoc</title>" in guide
+    # The tab and the search result carry the question a person types. "Understand GSoC"
+    # and "Prepare your proposal" named neither GSoC nor the question. The heading on the
+    # page and the breadcrumb keep the short name, and a page without an entry keeps its own.
+    assert "<title>What is GSoC, and how does applying work? | git into gsoc</title>" in guide
+    assert 'og:title" content="What is GSoC, and how does applying work? | git into gsoc"' in guide
+    assert '<h1 id="understand-gsoc">Understand GSoC</h1>' in guide
+    assert '"name": "Understand GSoC"' in guide
+    install = (tmp_path / "docs/guide/02-install/index.html").read_text(encoding="utf-8")
+    assert "<title>Install the tool | git into gsoc</title>" in install
+    proposal = (tmp_path / "docs/guide/07-prepare-a-proposal/index.html").read_text("utf-8")
+    assert "<title>How to write a GSoC proposal | git into gsoc</title>" in proposal
+    # No two pages share a title, whichever way each got its own.
+    titles = [
+        page.read_text(encoding="utf-8").split("<title>")[1].split("</title>")[0]
+        for page in (tmp_path / "docs").rglob("index.html")
+    ]
+    assert len(set(titles)) == len(titles)
     assert 'rel="canonical" href="https://gitintogsoc.me/docs/guide/01-understand-gsoc/"' in guide
     first_paragraph = (
         (ROOT / "docs/guide/01-understand-gsoc.md").read_text("utf-8").split("\n\n")[1]
     )
     assert f'name="description" content="{first_paragraph.replace("**", "")[:40]}' in guide
     assert '"@type": "BreadcrumbList"' in guide
+
+
+def _to_html(markdown: str) -> subprocess.CompletedProcess[str]:
+    """Render one Markdown string with the docs builder, in its own process as the build runs it."""
+    code = "import sys, build_docs; print(build_docs.to_html(sys.stdin.read())[0])"
+    return subprocess.run(
+        [sys.executable, "-c", code],
+        input=markdown,
+        cwd=ROOT / "scripts",
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def test_a_docs_page_cannot_carry_raw_html_beyond_a_fold() -> None:
+    # CommonMark passes raw HTML through. GitHub's preview of a docs page strips a <script>,
+    # so a pull request could add one that looks like nothing there and runs on the site.
+    fold = _to_html(
+        "<details>\n<summary>More</summary>\n\nText.\n\n</details>\n"
+        "<!-- generated:install-links -->\n\n<!--\nsecond line\n-->"
+    )
+    assert fold.returncode == 0 and "<summary>More</summary>" in fold.stdout
+    for hostile in (
+        "<script>alert(1)</script>",
+        "Hello <img src=x onerror=alert(1)> there",
+        '<a href="javascript:alert(1)">x</a>',
+        "<details open ontoggle=alert(1)>\n\nx\n\n</details>",
+        "| a |\n| - |\n| <b onclick=alert(1)>x</b> |",
+        "<DETAILS ONTOGGLE=alert(1) open>\n\nx\n\n</details>",
+        # A first version looked for whole tags and missed these three, each of which ran
+        # in Chromium. A tag with no closing bracket: the browser closes it at the next one.
+        "<details\nopen\nontoggle=alert(1)\n\nNext.",
+        "Text.\n\n<script\nsrc=https://example.com/x.js",
+        "<div\nonmouseover=alert(1)\n\nNext.",
+        # And two comment forms that end a comment early, so what follows is live.
+        "<!--> <script>alert(1)</script> -->",
+        "<!---> <script>alert(1)</script> -->",
+        "<!-- x --!>\n<script>alert(1)</script>\n-->",
+        "<!-- a -- b --> <b>x</b>",
+        "<![CDATA[ <script>alert(1)</script> ]]>",
+        "<?php echo 1 ?>",
+    ):
+        refused = _to_html(hostile)
+        assert refused.returncode != 0 and "Raw HTML" in refused.stderr, hostile
+    # Angle brackets in code or in plain words are not HTML.
+    plain = _to_html("Use `<org>` here, and 3 < 4.\n\n```\n<script>x</script>\n```")
+    assert plain.returncode == 0 and "&lt;script&gt;" in plain.stdout
 
 
 def test_docs_pages_join_the_sitemap_once(tmp_path: Path) -> None:

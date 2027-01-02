@@ -11,6 +11,8 @@ protects all of it.
 from __future__ import annotations
 
 import re
+import subprocess
+from functools import cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -59,6 +61,38 @@ LINK = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)\)")
 HEADING = re.compile(r"^#{1,6}\s+(.*)$")
 
 
+@cache
+def _ignored() -> frozenset[Path]:
+    """Files Git ignores under the checked trees: the pages the site scripts generate.
+
+    After `python scripts/build_site.py`, site/orgs/ holds 183 pages that quote each
+    organization's own words, em dashes included, and this check failed on a clean
+    checkout for anyone who built the site before running the tests. Those pages are
+    build output, not project text. Without Git (an unpacked archive) nothing is
+    ignored, and nothing has been built there either.
+    """
+    try:
+        listed = subprocess.run(
+            [
+                "git",
+                "ls-files",
+                "--others",
+                "--ignored",
+                "--exclude-standard",
+                "-z",
+                "--",
+                *CHECKED,
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return frozenset()
+    return frozenset(ROOT / name for name in listed.split("\0") if name)
+
+
 def _text_files() -> list[Path]:
     files: list[Path] = []
     for entry in CHECKED:
@@ -67,7 +101,7 @@ def _text_files() -> list[Path]:
             files.append(path)
         elif path.is_dir():
             files.extend(p for p in sorted(path.rglob("*")) if p.suffix in SUFFIXES)
-    return files
+    return [path for path in files if path not in _ignored()]
 
 
 def _markdown_files() -> list[Path]:

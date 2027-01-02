@@ -1,0 +1,39 @@
+name: Videos
+
+# Fails when a video about GSoC has been on the channel for three days and still has no
+# page on the site. Nothing else notices a new upload: the site build never calls YouTube, and
+# from 2026-12-23 to 2027-01-02 the site fell 19 videos behind while their descriptions
+# linked to it. GitHub emails the owner about a failed scheduled run; that is the reminder.
+# Adding a video stays a job for a person (CONTRIBUTING.md, "Adding a video").
+# Three days, not seven: the channel's feed holds its 15 newest uploads, about a week at
+# two a day, so a seven-day rule could only ever see the oldest one or two.
+# Not a required check: it says nothing about a pull request.
+
+on:
+  schedule:
+    - cron: "41 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  uploads:
+    name: New uploads have pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      # The script reads the registry through the package.
+      - name: Install the package
+        run: python3 -m pip install --quiet .
+
+      - name: List uploads that have waited three days
+        run: python3 scripts/add_video.py --overdue 3

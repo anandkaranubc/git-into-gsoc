@@ -82,6 +82,7 @@
     function play(at) {
       if (frame) {
         closed = false;
+        idle = false;
         settle();
         if (!ready) { wanted = at; return; }
         // Already playing: move the player instead of reloading it.
@@ -110,10 +111,13 @@
     }
     // While it plays and its place has scrolled away, the player docks in a corner, so a time
     // clicked deep in the notes seeks it there instead of jumping the reader back up the page.
-    var docked = false, away = false, closed = false;
+    // It docks only while it plays. A player paused in its place, or one YouTube has not
+    // started, stays there: docked, it followed the reader down the page and covered a third
+    // of a phone's screen. One paused in its corner stays in the corner, to be played again.
+    var docked = false, away = false, closed = false, idle = false;
     function settle() {
       var was = docked;
-      docked = away && !closed;
+      docked = away && !closed && (was || !idle);
       box.classList.toggle("docked", docked);
       if (!docked || was) return;
       uncover();
@@ -174,6 +178,15 @@
         ready = true;
         if (closed) send("pauseVideo", []);
         else if (wanted !== null) play(wanted);
+      }
+      // YouTube's states: -1 not started, 0 ended, 1 playing, 2 paused, 3 buffering, 5 cued.
+      var state = data && data.info && data.info.playerState;
+      if (typeof state === "number") {
+        var rest = state !== 1 && state !== 3;
+        if (rest !== idle) {
+          idle = rest;
+          if (!idle) settle();
+        }
       }
       var time = data && data.info && data.info.currentTime;
       if (typeof time !== "number") return;

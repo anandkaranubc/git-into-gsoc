@@ -26,15 +26,17 @@ _PHASES: list[tuple[str, str, str, str]] = [
         "prog_announce",
         "announced",
         "Program announced",
-        "Read the rules and FAQ. The organization list is not out yet, so keep "
-        "contributing to organizations that took part last year.",
+        "Read the rules and FAQ. The organization list is not out yet, so look at "
+        "organizations that took part last year. Read each one's contributor guide first: it "
+        "says how and when to get in touch, and some ask you to wait. Never send a pull "
+        "request before that.",
     ),
     (
         "org_application_start",
         "org_applications",
         "Organizations are applying",
         "Organizations are being selected. Those that took part last year are the "
-        "safest bets; deepen one or two contributions there.",
+        "safest bets. Follow each one's contributor guide on when and how to start.",
     ),
     (
         "org_announce_public",
@@ -83,8 +85,9 @@ _BEFORE = ProgramPhase(
     id="before_announcement",
     title="Before the program is announced",
     advice=(
-        "The best time to start. Pick orgs that participated last year, contribute "
-        "steadily, and treat every date as an estimate until Google publishes it."
+        "The best time to start. Pick organizations that took part last year, read how "
+        "each wants newcomers to begin, and treat every date as an estimate until Google "
+        "publishes it."
     ),
 )
 
