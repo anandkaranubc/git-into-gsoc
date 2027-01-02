@@ -3240,6 +3240,229 @@
           "answers": []
         }
       ]
+    },
+    {
+      "slug": "being-a-beginner-is-not-a-red-flag",
+      "id": "qmb8T1FMQxk",
+      "kind": "short",
+      "title": "Am I Good Enough for GSoC 2027?",
+      "description": "Making mistakes, asking questions or being new is not a red flag. As a mentor, I look for people I can trust and work with, who can learn and grow.",
+      "summary": [
+        "Making mistakes or asking questions is not a red flag. Neither is being inexperienced at the start, when you make your first contributions to an organization. As I see it, mentors and maintainers are not looking for perfect programmers. They are looking for people they can trust and work with closely, who are able to learn and grow."
+      ],
+      "label": "Am I good enough for GSoC?",
+      "question": "Is being a beginner a red flag for GSoC mentors?",
+      "published": "2026-12-31T14:30:14+00:00",
+      "seconds": 34,
+      "thumbnail": "being-a-beginner-is-not-a-red-flag.webp",
+      "phase": "learn",
+      "transcript": [
+        "Making mistakes or asking questions is not a red flag. It is important to understand that being inexperienced at the start, when you're working for an organization, when you're making your first contributions is not a red flag.",
+        "Mentors and maintainers are not really looking for perfect programmers. They are genuinely looking for people who they can trust, work with closely, and who have the genuine ability to learn and grow in the whole experience together.",
+        "Please share your thoughts on how your GSoC journey is going."
+      ],
+      "from": {
+        "video": "what-gsoc-mentors-look-for",
+        "at": "11:59"
+      }
+    },
+    {
+      "slug": "what-goes-into-a-gsoc-proposal",
+      "id": "IIIM5R-dgPc",
+      "kind": "short",
+      "title": "Writing a GSoC Proposal? Don’t Skip",
+      "description": "What I say a GSoC proposal contains: the project, problem statement, technical approach, deliverables, timeline, project size and your availability.",
+      "summary": [
+        "I list what every applicant's proposal contains: the proposed project, the problem statement, the technical approach, the expected deliverables, an implementation timeline with milestones, and the project size. You also state your availability during the coding period, for example if you have exams in between, and add any other information the organization requires.",
+        "The video description adds one thing: always follow your organization's proposal template first."
+      ],
+      "label": "What goes in a proposal",
+      "question": "What goes into a GSoC proposal?",
+      "published": "2026-12-31T02:30:39+00:00",
+      "seconds": 29,
+      "thumbnail": "what-goes-into-a-gsoc-proposal.webp",
+      "phase": "proposal",
+      "transcript": [
+        "Every applicant prepares a proposal where they would contain their proposed project, the problem statement, the technical approach, expected deliverables, implementation timeline and milestones, and you would also decide on the project size.",
+        "You would also specify in your application about your availability during the coding period, if you have any exams in between, and basically any additional information required by the organization for your proposal."
+      ],
+      "from": {
+        "video": "how-gsoc-selection-works",
+        "at": "7:40"
+      },
+      "official": {
+        "href": "https://developers.google.com/open-source/gsoc/faq",
+        "text": "Official GSoC FAQ"
+      }
+    },
+    {
+      "slug": "gsoc-project-sizes-hours-a-week",
+      "id": "tXrsNbup36M",
+      "kind": "short",
+      "title": "Is 2 Hours a Day Enough for GSoC 2027?",
+      "description": "The three GSoC project sizes as I explain them: 90, 175 and 350 hours, which is about 11, 15 and 30 hours a week over the coding period.",
+      "summary": [
+        "I go through the three project sizes. A small project is 90 hours over an eight-week coding period, about 11 hours a week. A medium project is 175 hours over 12 weeks, about 15 hours a week. A large project is 350 hours over the default 12 weeks, about 30 hours a week.",
+        "The video description says these figures are based on the standard coding periods, and that actual workloads and timelines can vary."
+      ],
+      "label": "Hours a week by project size",
+      "question": "How many hours a week does a GSoC project take?",
+      "published": "2026-12-30T14:30:18+00:00",
+      "seconds": 26,
+      "thumbnail": "gsoc-project-sizes-hours-a-week.webp",
+      "phase": "learn",
+      "transcript": [
+        "So for a small project, it's 90 hours considering an eight week coding period, which means approximately 11 hours per week. Then comes the medium project, which is 175 hours, 12 week coding period, and approximately 15 hours a week category.",
+        "The large project category, which consists of 350 hours, again, 12-week default coding period, but approximately 30 hours per week of commitment."
+      ],
+      "from": {
+        "video": "how-gsoc-selection-works",
+        "at": "3:17"
+      },
+      "official": {
+        "href": "https://developers.google.com/open-source/gsoc/faq",
+        "text": "Official GSoC FAQ"
+      },
+      "expires": {
+        "on": "2027-11-10",
+        "note": "This is about GSoC 2027, which has ended. Rules and dates change each year, so check Google's current program pages.",
+        "href": "https://summerofcode.withgoogle.com/rules"
+      }
+    },
+    {
+      "slug": "why-fork-instead-of-clone",
+      "id": "4GaIE2Qv2nY",
+      "kind": "short",
+      "title": "Why Fork a GitHub Repo If You Can Just Clone It?",
+      "description": "You can clone a public repository, but you have no write permission to push to it. A fork copies the code into your own space, where you do.",
+      "summary": [
+        "Why can't you simply clone an open source repository and start contributing? Because you would not have write permissions to the original repository. That is why you are given the option to fork it, which copies all of the code into your personal repository space. Cloning, as the video description puts it, already gives you a copy of the code to change locally.",
+        "Once I have a fork, I can clone it and make any changes I want, because it is in my profile space and I have write permission to push to the repositories on my profile."
+      ],
+      "label": "Why fork, not just clone?",
+      "question": "Why do I need to fork a repository instead of just cloning it?",
+      "published": "2026-12-30T02:30:29+00:00",
+      "seconds": 33,
+      "thumbnail": "why-fork-instead-of-clone.webp",
+      "phase": "orient",
+      "transcript": [
+        "Why can't you just simply clone an open source repo and start contributing to? Because you would not have write permissions to the original repository. So that's why they give you an option to fork the repository where what you're actually doing is you're just copying all of the code into your personal repository space.",
+        "Now I have this fork. I can just clone this and make any changes I want to because this is in my profile space. And of course I would have write permissions to push anything to the repositories that are on my profile."
+      ],
+      "from": {
+        "video": "first-open-source-contribution",
+        "at": "16:45"
+      }
+    },
+    {
+      "slug": "when-to-ask-for-a-pr-review",
+      "id": "-V5GLOQly7s",
+      "kind": "short",
+      "title": "Nobody Replied to Your First Pull Request. Now What?",
+      "description": "Don't tag a reviewer the moment you open a pull request. I wait at least 24 hours, then politely ask the maintainer who merged a similar change.",
+      "summary": [
+        "I would not tag a reviewer the moment you open a pull request (PR). If the checks are not passing or some tests are failing, do not request a review from anyone. Once the PR is open, first wait at least 24 hours for a review from any maintainer.",
+        "What I do next is go back to the reference issue or the reference PR that was merged, and look at which maintainer merged that change. If they have not responded to my PR in a matter of days, I comment on it and ask for their review and feedback in a very polite way. This is how I handle it. The video description adds that every project works differently, so check its contribution guidelines."
+      ],
+      "label": "No reply on your PR?",
+      "question": "What should I do if nobody replies to my pull request?",
+      "published": "2026-12-28T14:30:35+00:00",
+      "seconds": 40,
+      "thumbnail": "when-to-ask-for-a-pr-review.webp",
+      "phase": "iterate",
+      "transcript": [
+        "I would not recommend tagging a reviewer instantly when you make a pull request. If you make a PR and these checks are not passing or some of the tests are failing, you should not request a review from someone.",
+        "So when you create a PR, what I think you should do is, first of all, wait at least like 24 hours to get a review from any maintainer. So what I'll do is I'll again go to the reference issue or the reference PR that was merged. I'll look at, okay, who is the maintainer who merged this change?",
+        "So if they've not responded to my pull request in a matter of days, then I will comment on the PR and ask their review and feedback in a very polite way."
+      ],
+      "from": {
+        "video": "first-open-source-contribution",
+        "at": "42:47"
+      }
+    },
+    {
+      "slug": "two-proposals-to-one-organization",
+      "id": "XtzPelrH9dY",
+      "kind": "short",
+      "title": "GSoC 2027: 2 Proposals, 1 Org. Is That Allowed?",
+      "description": "Three quick answers as I give them: two proposals to the same organization, a project that is not on the ideas list, and working on after a rejection.",
+      "summary": [
+        "I answer three questions. Can you apply to two different projects with the same organization? I say yes: the two-proposal limit for 2027 applies across all organizations, including proposals with the same organization. Can you apply for a project that is not on the organization's ideas list? I say yes, provided the organization is also interested in that idea and has someone willing to mentor. Can you continue working on your proposed project even if you are not selected? Yes.",
+        "The video description adds that for GSoC 2027 you get two proposals in total, and only one can be accepted. Google's FAQ states that limit. The other answers are my own."
+      ],
+      "label": "Two proposals, one org?",
+      "question": "Can I apply to two projects in the same GSoC organization?",
+      "published": "2026-12-27T14:30:05+00:00",
+      "seconds": 28,
+      "thumbnail": "two-proposals-to-one-organization.webp",
+      "phase": "proposal",
+      "transcript": [
+        "Can I apply to two different projects with the same organization? Yes, the two proposal limit for 2027 applies across all organizations, including proposals with the same organization.",
+        "Can I apply for a project that is not on the organization ideas list? Yes, you can, provided the organization is also interested in that idea and has someone willing to mentor. Can I continue working on my proposed project even if I'm not selected? Yes, you can."
+      ],
+      "from": {
+        "video": "how-gsoc-selection-works",
+        "at": "16:36"
+      },
+      "official": {
+        "href": "https://developers.google.com/open-source/gsoc/faq",
+        "text": "Official GSoC FAQ"
+      },
+      "expires": {
+        "on": "2027-11-10",
+        "note": "This is about GSoC 2027, which has ended. Rules and dates change each year, so check Google's current program pages.",
+        "href": "https://summerofcode.withgoogle.com/rules"
+      }
+    },
+    {
+      "slug": "three-prs-or-300",
+      "id": "SxTIQwSALHk",
+      "kind": "short",
+      "title": "How Many PRs Do You ACTUALLY Need for GSoC 2027?",
+      "description": "I say some people are selected with three pull requests and others are not with 300. Anyone can ask an AI for 50, so the count is not what matters.",
+      "summary": [
+        "I say you can find people who made three pull requests (PRs) and were selected, and people who made 300 and still were not, because they were not doing the right thing. With AI, I could start Claude and tell it to find an organization and create 50 PRs. Anyone can do that. Because anyone can, I do not think the number is what matters in open source.",
+        "The 3 and the 300 are an illustration. A correction in the longer video's description says I do not have two verified selection records for that comparison."
+      ],
+      "label": "3 PRs or 300?",
+      "question": "Is there a number of pull requests that gets you selected for GSoC?",
+      "published": "2026-12-27T02:30:26+00:00",
+      "seconds": 37,
+      "thumbnail": "three-prs-or-300.webp",
+      "phase": "contribute",
+      "transcript": [
+        "You can very well find instances where people have made three PRs and they got selected. And you can very well find instances where people have made 300 PRs and they still couldn't get selected because they were not doing the right thing.",
+        "In this world of AI, I can very well spin up Claude. I don't even have to prompt it with the right organization. I can just spin up Claude and be like, I want to create 50 pull requests. Just find an organization and create that. That is very well possible and anyone can do that. And because anyone can do that, this is not even important in the whole open source experience."
+      ],
+      "from": {
+        "video": "what-gsoc-mentors-look-for",
+        "at": "2:41"
+      }
+    },
+    {
+      "slug": "check-who-opened-the-issue",
+      "id": "ty9Q_UZZlSA",
+      "kind": "short",
+      "title": "Found a GitHub Issue? Don’t Start Coding Yet",
+      "description": "Before I pick an issue, I look at who opened it. Here it was a maintainer of the repository, so I can take the issue as legitimate.",
+      "summary": [
+        "When you look for issues to work on, always look first at who created the issue. In this case I go to the person's profile and see a maintainer of the repository. So I can assume the issue is legitimate and comes from an authentic source.",
+        "The video description adds that even an issue opened by a maintainer can already have someone working on it."
+      ],
+      "label": "Check who opened the issue",
+      "question": "How do I know an issue is worth working on?",
+      "published": "2027-01-01T02:30:29+00:00",
+      "seconds": 24,
+      "thumbnail": "check-who-opened-the-issue.webp",
+      "phase": "find_issues",
+      "transcript": [
+        "So it's always when you're looking for issues to work on, always look at first who the issue creator is or who is the person who is authoring that issue. In this case, if I go over the person's profile, he is a maintainer of this repository.",
+        "So I can assume that this issue is a legit issue and it is coming from an authentic source over here."
+      ],
+      "from": {
+        "video": "first-open-source-contribution",
+        "at": "24:06"
+      }
     }
   ]
 }
