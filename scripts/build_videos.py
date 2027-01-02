@@ -34,6 +34,7 @@ REGISTRY = ROOT / "src" / "git_into_gsoc" / "data" / "videos.json"
 SOURCE = ROOT / "site" / "videos"
 TRANSCRIPT_LINE = re.compile(r"\*\*\[([\d:]+)\]\*\* (.+)")
 TIME_LINK = re.compile(r'<a href="#t-(\d+)">')
+LAZY = ' loading="lazy"'
 
 # The guide's steps, in order, and the journey phases each one covers. The videos index
 # groups its questions the same way, so a visitor meets the same path everywhere.
@@ -196,7 +197,8 @@ def transcript_html(text: str, video_id: str) -> str:
             at = seconds(stamp)
             out.append(
                 f'<p data-at="{at}"><a class="at" href="{escape(watch_url(video_id, at))}" data-seek="{at}" '
-                f'data-out="video/transcript">{escape(stamp)}</a> {escape(words)}</p>'
+                f'data-out="video/transcript"><span class="visually-hidden">Play from </span>'
+                f"{escape(stamp)}</a> {escape(words)}</p>"
             )
     return "\n".join(out)
 
@@ -209,7 +211,9 @@ def notes_html(text: str, video: dict[str, Any]) -> str:
     html = TIME_LINK.sub(
         lambda m: (
             f'<a class="at" href="{escape(watch_url(video["id"], int(m[1])))}" '
-            f'data-seek="{m[1]}" data-out="video/note">'
+            # Read aloud out of context, a link named only "3:48" says nothing: 21 such
+            # links on one page. The chapter links carry hidden words the same way.
+            f'data-seek="{m[1]}" data-out="video/note"><span class="visually-hidden">Play from </span>'
         ),
         html,
     )
@@ -588,7 +592,10 @@ def index_page(registry: dict[str, Any]) -> str:
         return (
             f'<li><a class="thumb" href="{slug}/" tabindex="-1" aria-hidden="true">'
             f'<img src="{escape(small(video))}" srcset="{escape(small(video))} 640w, {escape(video["thumbnail"])} 1280w" '
-            f'sizes="(max-width: 640px) 120px, 280px" width="1280" height="720" alt="" loading="lazy"></a>'
+            # The first picture is the largest thing on a phone's first screen. Loaded lazily,
+            # it arrived 0.9 s after the text on a slow connection.
+            f'sizes="(max-width: 640px) 120px, 280px" width="1280" height="720" alt=""'
+            f"{'' if number == 1 else LAZY}></a>"
             f'<div>{mark}<h3><a href="{slug}/">{escape(video["label"])}</a></h3>'
             f"<p>{escape(video['outcome'])} <small>{_minutes(video['seconds'])}</small></p></div></li>"
         )

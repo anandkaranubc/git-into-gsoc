@@ -292,7 +292,9 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 .prompt .line { display: flex; align-items: center; gap: 0.625rem; margin-top: 0.5rem; }
 .prompt .line .k { font-weight: 600; }
 .prompt input {
-  flex: 1 1 12ch; min-width: 0; font: inherit; color: var(--gig-paper);
+  /* 16px at least: iOS Safari zooms the page into a focused field with smaller text, and
+     this one inherited 15.2px from the terminal block around it. */
+  flex: 1 1 12ch; min-width: 0; font: inherit; font-size: max(1em, 16px); color: var(--gig-paper);
   background: var(--gig-ink-2); border: 1.5px solid var(--gig-mute-on-ink); border-radius: var(--gig-radius);
   padding: 0.5rem 0.625rem; caret-color: var(--gig-open);
 }
@@ -429,8 +431,9 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
   border-radius: 0.5rem; padding: 0.5625rem 0.75rem; min-width: 0;
 }
 ::placeholder { color: var(--fg-2); opacity: 1; }
-/* not the radio buttons: a border colour does nothing on one, so removing the ring left no sign of focus */
-.filters input:not([type="radio"]):focus { border-color: var(--fg); outline: none; }
+/* The ring stays on these fields. Without it the only sign of focus was a border going one
+   shade darker (3.0 to 1 against itself in light, 2.3 in dark), on the start page's own form. */
+.filters input:not([type="radio"]):focus { border-color: var(--fg); }
 .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .chip {
   appearance: none; font: inherit; font-size: 0.9rem; cursor: pointer; color: var(--fg);
@@ -1034,13 +1037,16 @@ svg.mark .cursor { fill: var(--gig-open); }
 html:not(.js) .chapters .share, html:not(.js) .code .copy { display: none; }
 .chapters .share, .code .copy { min-height: 1.5rem; }
 
-/* the docked player (site/video.js): the frame leaves its box and keeps playing in a corner */
-.player.docked iframe { position: fixed; inset: auto 1rem 1rem auto; width: min(22.5rem, calc(100vw - 2rem)); height: auto; aspect-ratio: 16 / 9; z-index: 30; border-radius: var(--gig-radius-lg); box-shadow: 0 0.5rem 1.75rem rgb(0 0 0 / 0.45); }
+/* the docked player (site/video.js): the frame leaves its box and keeps playing in a corner.
+   Its width is capped by the window's height as well: sized by width alone it took 62% of a
+   phone held sideways and 67% of a laptop window at 200% zoom. Now 40% of the height at most. */
+:root { --dock: min(22.5rem, calc(100vw - 2rem), calc(var(--svh) * 0.4 * 16 / 9)); }
+.player.docked iframe { position: fixed; inset: auto 1rem 1rem auto; width: var(--dock); height: auto; aspect-ratio: 16 / 9; z-index: 30; border-radius: var(--gig-radius-lg); box-shadow: 0 0.5rem 1.75rem rgb(0 0 0 / 0.45); }
 .player .undock { display: none; }
-.player.docked .undock { display: flex; gap: 0.5rem; position: fixed; right: 1rem; bottom: calc(1rem + min(22.5rem, calc(100vw - 2rem)) * 9 / 16 + 0.5rem); z-index: 30; }
+.player.docked .undock { display: flex; gap: 0.5rem; position: fixed; right: 1rem; bottom: calc(1rem + var(--dock) * 9 / 16 + 0.5rem); z-index: 30; }
 /* what the docked player covers is kept clear, or it hid the focused link and the footer's last links */
-html:has(.player.docked) { scroll-padding-bottom: calc(min(22.5rem, 100vw - 2rem) * 9 / 16 + 4rem); }
-body:has(.player.docked) { padding-bottom: calc(min(22.5rem, 100vw - 2rem) * 9 / 16 + 4rem); }
+html:has(.player.docked) { scroll-padding-bottom: calc(var(--dock) * 9 / 16 + 4rem); }
+body:has(.player.docked) { padding-bottom: calc(var(--dock) * 9 / 16 + 4rem); }
 .undock button { font: inherit; font-size: 0.85rem; color: var(--gig-paper); background: var(--gig-ink); border: 1.5px solid var(--gig-ink-3); border-radius: var(--gig-radius); padding: 3px 0.625rem; cursor: pointer; }
 .undock button:hover, .undock button:focus-visible { color: var(--gig-ink); background: var(--gig-open); }
 .player.docked::after { content: "Playing in the corner"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--gig-mute-on-ink); font-size: 0.95rem; }
@@ -1062,6 +1068,8 @@ body:has(.player.docked) { padding-bottom: calc(min(22.5rem, 100vw - 2rem) * 9 /
 .shelf a:hover img, .shelf a:focus-visible img { translate: 0 -3px; }
 .shelf a:focus-visible { outline-offset: 0.25rem; }
 @media (prefers-reduced-motion: reduce) { .shelf img { transition: none; translate: none !important; } }
+/* a narrower card needs more lines: at four, one question in eleven ended in "…" on a phone */
+@media (max-width: 35em) { .shelf .q { -webkit-line-clamp: 6; } }
 @media (max-width: 35em) { .doc .shelf { grid-auto-columns: 8rem; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); } }
 
 /* an organization a video shows: that video under its description (scripts/build_site.py) */
