@@ -2970,6 +2970,149 @@
         "video": "recess-1-gunj-joshi-gsoc-mentor",
         "at": "23:00"
       }
+    },
+    {
+      "slug": "five-gsoc-mistakes",
+      "id": "v5mPgsCuwbo",
+      "kind": "story",
+      "title": "GSoC 2027: 5 Mistakes I Made Before Getting Selected",
+      "label": "Five mistakes I made before GSoC",
+      "description": "Five mistakes I made before GSoC: a proposal with no contributions, mass pull requests, coding before asking, waiting for issues, avoiding hard problems.",
+      "summary": [
+        "I go through five mistakes I made while preparing for GSoC. In 2024 I found out about GSoC in March, sent a proposal to an organization I had never contributed to, and was not selected. Preparing again for 2025, I mass created pull requests and repeated the same mistakes in them.",
+        "The other three: I started coding before I had discussed my approach with the maintainers, I looked only at listed issues instead of finding problems myself, and I avoided difficult problems. This is my own experience, not a program rule."
+      ],
+      "outcome": "Five mistakes I made before I was selected, and what I do instead now.",
+      "for": "Anyone preparing for GSoC 2027, best watched while you are choosing what to work on next.",
+      "published": "2026-12-26T14:30:31+00:00",
+      "seconds": 654,
+      "thumbnail": "five-gsoc-mistakes.webp",
+      "transcript": "transcripts/five-gsoc-mistakes.md",
+      "notes": "notes/five-gsoc-mistakes.md",
+      "phases": [
+        "iterate",
+        "contribute"
+      ],
+      "chapters": [
+        {
+          "at": "0:00",
+          "title": "Five mistakes I made preparing for GSoC",
+          "phase": "learn",
+          "answers": [
+            "what mistakes should i avoid when preparing for gsoc"
+          ]
+        },
+        {
+          "at": "0:29",
+          "title": "Mistake 1: Thinking a proposal was enough",
+          "phase": "community",
+          "answers": [
+            "is a proposal alone enough to get into gsoc",
+            "why was i rejected when i only sent a proposal"
+          ],
+          "try": {
+            "href": "docs/guide/05-choose-an-issue/#introduce-yourself-to-the-community",
+            "text": "Introduce yourself"
+          }
+        },
+        {
+          "at": "2:16",
+          "title": "Mistake 2: Opening too many pull requests",
+          "phase": "contribute",
+          "answers": [
+            "is it a mistake to mass create pull requests",
+            "why do repeated mistakes in my prs cost me trust"
+          ],
+          "try": {
+            "href": "docs/guide/06-first-contribution/",
+            "text": "Make a first contribution"
+          }
+        },
+        {
+          "at": "4:19",
+          "title": "Mistake 3: Coding before talking to maintainers",
+          "phase": "find_issues",
+          "answers": [
+            "should i discuss my approach with maintainers before i start coding",
+            "should i start coding as soon as i find an issue"
+          ]
+        },
+        {
+          "at": "5:42",
+          "title": "Mistake 4: Looking for issues instead of problems",
+          "phase": "iterate",
+          "answers": [
+            "what can i work on that is not listed as an issue",
+            "how do i find problems in a repository myself"
+          ]
+        },
+        {
+          "at": "7:21",
+          "title": "Mistake 5: Avoiding difficult problems",
+          "phase": "iterate",
+          "answers": [
+            "should i avoid difficult problems and stay with easy issues",
+            "should i pick up old issues nobody has solved"
+          ]
+        },
+        {
+          "at": "9:58",
+          "title": "What I'd do differently today",
+          "phase": "learn",
+          "answers": [
+            "what would you do differently when preparing for gsoc"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "same-mistake-in-20-pull-requests",
+      "id": "9aofdtpNXG4",
+      "kind": "short",
+      "title": "I Made the Same GSoC Mistake 20 Times",
+      "description": "I opened 20 pull requests in a day or two and made the same mistake in every one, because my first had not been reviewed yet.",
+      "summary": [
+        "In a day or two, I opened 20 pull requests (PRs) for good first issues, the small tasks a project sets aside for newcomers. I made the same mistake in every PR, because I did not have a review on my first one yet. That is why I think the quality of your contributions matters more than the quantity."
+      ],
+      "label": "Same mistake in 20 PRs",
+      "question": "Should I wait for a review before I open more pull requests?",
+      "published": "2027-01-02T02:30:27+00:00",
+      "seconds": 20,
+      "thumbnail": "same-mistake-in-20-pull-requests.webp",
+      "phase": "contribute",
+      "transcript": [
+        "What I did was in a matter of a day or two, I created 20 pull requests for those good first issues. But I was making the same mistake in every PR because I didn't have that review on my first PR.",
+        "And that's why quality of your contributions is more important than the quantity."
+      ],
+      "from": {
+        "video": "what-gsoc-mentors-look-for",
+        "at": "6:38"
+      }
+    },
+    {
+      "slug": "four-gsoc-red-flags",
+      "id": "O07FXnSba1w",
+      "kind": "short",
+      "title": "4 GSoC 2027 Red Flags",
+      "description": "Four red flags I look for as a GSoC mentor: chasing the GSoC tag, quantity over quality, not taking feedback, and moving where everyone is moving.",
+      "summary": [
+        "I name four red flags. The first is chasing the GSoC tag: contributing to open source only because you want to get selected, earn the stipend and then disappear. I call that a big no-no for maintainers and mentors. The other three are quantity over quality, a lack of ownership or an inability to take feedback, and moving where everyone else is moving.",
+        "GSoC is not a competitive exam, and it is not a game. This is how I see it as a mentor, not a program rule."
+      ],
+      "label": "Four red flags for mentors",
+      "question": "What are red flags for GSoC mentors?",
+      "published": "2026-12-28T02:30:02+00:00",
+      "seconds": 36,
+      "thumbnail": "four-gsoc-red-flags.webp",
+      "phase": "iterate",
+      "transcript": [
+        "The first is chasing for the GSoC tag. If you are only contributing to open source because you want to get selected, you want to earn that stipend and then disappear after contributing to GSoC, that is a big no-no for the maintainers and mentors. That.",
+        "Next one is quantity over quality. Next one is lack of ownership or inability to take feedback. Last one is a very popular red flag which many contributors fall for is moving where everyone is moving. GSoC is not a competitive exam and it's not a game."
+      ],
+      "from": {
+        "video": "what-gsoc-mentors-look-for",
+        "at": "9:30"
+      }
     }
   ]
 }
