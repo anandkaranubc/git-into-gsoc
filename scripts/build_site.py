@@ -545,7 +545,7 @@ def _day_month(at: datetime) -> str:
 
 def season_line(year: int, *, now: datetime | None = None) -> str:
     """Where the ``year`` program stands, for the home page: the next date that matters to
-    someone who wants to apply. True on the day the page is built (it rebuilds weekly)."""
+    someone who wants to apply. True on the day the page is built (it rebuilds daily)."""
     now = now or datetime.now(UTC)
     at = {m["name"]: _parse_at(m) for m in (load_history().get(year) or {}).get("milestones") or []}
     if not {"org_announce_public", "contributor_proposals_open", "proposal_deadline"} <= set(at):
