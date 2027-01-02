@@ -165,6 +165,7 @@ def _head(
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap"></noscript>
+<link rel="preload" href="{root}brand/font/GigPixel.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{root}brand/tokens.css">
 <link rel="stylesheet" href="{root}styles.css">
 <script>
