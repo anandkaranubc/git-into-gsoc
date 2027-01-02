@@ -13,7 +13,7 @@ Facts come from official GSoC pages and live GitHub data. Dates for a program ye
 
 ## Videos
 
-- [GSoC 2027 Is Here! Important Changes You Must Know](https://gitintogsoc.me/videos/gsoc-2027-changes/): What changed for GSoC 2027: two proposals instead of three, required AI policies, contacting communities first, interviews, and the official dates.
+- [GSoC 2027: New Rules, Important Changes & Official Timeline](https://gitintogsoc.me/videos/gsoc-2027-changes/): What changed for GSoC 2027: two proposals instead of three, required AI policies, contacting communities first, interviews, and the official dates.
 - [How to Choose the Right GSoC 2027 Organization (Step by Step)](https://gitintogsoc.me/videos/choose-gsoc-organization/): Six steps to choose a GSoC organization: pick an area, use the official list, check the repo is alive, shortlist three, try all three, go deep on one.
 - [GSoC 2027: How to Make Your First Open Source Contribution](https://gitintogsoc.me/videos/first-open-source-contribution/): Follow a real first contribution to MDAnalysis: read the rules, fork and clone, find a free issue, change three test lines, run tests and open a PR.
 - [GSoC 2027: How Selection Actually Works (A GSoC Mentor Explains)](https://gitintogsoc.me/videos/how-gsoc-selection-works/): Who picks GSoC contributors: how organizations get accepted, how mentors filter and rank proposals, and how Google's slots decide who gets funded.
