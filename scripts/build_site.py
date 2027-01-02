@@ -1764,7 +1764,7 @@ def plan_page(
     <section class="plan-rules">
     <h2>Rules that catch people out</h2>
     <ul>
-      <li><strong>You can submit two proposals at most, and only one can be accepted.</strong> The two count across all organizations (<a href="{GSOC_RULES_URL}">program rules</a>).</li>
+      <li><strong>You can submit two proposals at most, and only one can be accepted.</strong> The two count across all organizations (<a href="{GSOC_RULES_URL}">program rules</a>). <a href="../docs/how-many-proposals/">What the rules say about proposals</a></li>
       <li><strong>There are <a href="https://developers.google.com/open-source/gsoc/help/student-advice">no extensions</a>, for any reason.</strong> You upload the proposal as a PDF, and you can edit it until the deadline (<a href="https://google.github.io/gsocguides/student/writing-a-proposal.html">Google's proposal guide</a>).</li>
       <li><strong>Check that you can take part.</strong> You must be:
         <ul>
@@ -1779,7 +1779,7 @@ def plan_page(
           <li>work for Google, a GSoC organization or a company tied to either, as an employee, intern, contractor, officer or director</li>
           <li>be immediate family of a mentor or admin in the same organization, or live with one</li>
         </ul>
-        (<a href="{GSOC_FAQ_URL}#eligibility">Google's FAQ</a>; the <a href="{GSOC_RULES_URL}">program rules</a> have the full list)</li>
+        (<a href="{GSOC_FAQ_URL}#eligibility">Google's FAQ</a>; the <a href="{GSOC_RULES_URL}">program rules</a> have the full list) <a href="../docs/who-can-apply/">Who can apply, rule by rule</a></li>
       <li><strong>The stipend depends on the project's size and the country you live in.</strong> <a href="https://developers.google.com/open-source/gsoc/help/student-stipends">Google's stipend page</a> has the amounts.</li>
       <li><strong>Pick a size you have the hours for.</strong> Projects take about 90, 175 or 350 hours. A 90-hour project runs 8 weeks, or 12 at most. The others run 12, or 22 at most. A longer one needs your mentor and the organization admin to agree (<a href="{GSOC_LENGTH_URL}">project length</a>).</li>
       <li><strong>Write the proposal yourself.</strong> Google says not to use AI for it, and many mentors reject one at once if you do. For code, each organization sets its own AI policy (<a href="{GSOC_FAQ_URL}#gsoc_contributor_applicants">Google's FAQ</a>).</li>

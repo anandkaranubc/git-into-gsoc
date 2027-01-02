@@ -6,10 +6,10 @@
 
 ## What applying involves
 
-1. Check the [official eligibility requirements](https://developers.google.com/open-source/gsoc/faq#eligibility) for your application year: your age, where you live and may work, whether you count as a student or a beginner, and how often you have taken part. The [program rules](https://summerofcode.withgoogle.com/rules) have the full list, including who is excluded.
+1. Check the [official eligibility requirements](https://developers.google.com/open-source/gsoc/faq#eligibility) for your application year: your age, where you live and may work, whether you count as a student or a beginner, and how often you have taken part. The [program rules](https://summerofcode.withgoogle.com/rules) have the full list, including who is excluded. [Who can apply to GSoC](../who-can-apply.md) goes through them one by one.
 2. Find participating organizations and read their project ideas and application instructions.
 3. Get to know a project, try its software, and discuss an idea with the community.
-4. Write a **proposal**, a plan explaining what you want to build and how you will do it. You can submit two at most, and only one can be accepted.
+4. Write a **proposal**, a plan explaining what you want to build and how you will do it. You can submit [two at most](../how-many-proposals.md), and only one can be accepted.
 5. Submit through the official GSoC website before its deadline.
 
 Organizations may ask for contributions or other preparation before applying. Follow their requirements rather than aiming for a particular number of changes. A useful contribution is a way to learn whether you enjoy the project; it does not guarantee selection.

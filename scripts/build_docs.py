@@ -129,6 +129,8 @@ def nav_title(source: Path) -> str:
 
 # The guide pages about the terminal tool, which nobody needs for the five steps.
 TOOL = ("02-install", "03-connect-your-ai-assistant", "08-track-progress")
+# Google's rules in plain words: the answers people search for, each quoting its source.
+RULES = ("who-can-apply", "how-many-proposals")
 # Written for people who change the tool. The guide's first page links them; the list beside
 # every page is for readers.
 MAINTAINERS = {"architecture", "distribution", "releasing", "research", "watch-someone-try-it"}
@@ -153,11 +155,13 @@ def docs_nav(current: Path, root: str) -> str:
 
     steps = [ROOT / f"{href.rstrip('/')}.md" for _, href, _ in PATH]
     tool = [DOCS / "guide" / f"{name}.md" for name in TOOL]
-    rest = sorted(p for p in DOCS.glob("*.md") if p.stem not in {"README", *MAINTAINERS})
+    rules = [DOCS / f"{name}.md" for name in RULES]
+    rest = sorted(p for p in DOCS.glob("*.md") if p.stem not in {"README", *MAINTAINERS, *RULES})
     home = ' aria-current="page"' if current == DOCS / "README.md" else ""
     return (
         '<nav class="docs-nav" aria-label="Guide and reference pages">'
         f'<p><a href="{root}docs/"{home}>Guide</a></p><ul>{items(steps)}</ul>'
+        f"<p>The rules</p><ul>{items(rules)}</ul>"
         f"<p>The free tool</p><ul>{items(tool)}</ul>"
         f"<p>Reference</p><ul>{items(rest)}</ul></nav>\n"
     )
@@ -209,6 +213,8 @@ SEARCH_TITLE = {
     "docs/guide/05-choose-an-issue/": "How to pick a repository and a good first issue",
     "docs/guide/06-first-contribution/": "How to make your first open source contribution",
     "docs/guide/07-prepare-a-proposal/": "How to write a GSoC proposal",
+    "docs/who-can-apply/": "Who can apply to GSoC 2027? Eligibility in plain words",
+    "docs/how-many-proposals/": "How many proposals can you submit to GSoC 2027?",
 }
 
 
