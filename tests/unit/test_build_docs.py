@@ -12,7 +12,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from scripts.build_site import FOOTER, SITE_URL, load_history, nav, plan_page  # noqa: E402
+from scripts.build_site import (  # noqa: E402
+    DESCRIPTION_CHARS,
+    FOOTER,
+    SITE_URL,
+    load_history,
+    nav,
+    plan_page,
+)
 
 HREF = re.compile(r'href="([^"#]*)(?:#([^"]*))?"')
 
@@ -238,18 +245,27 @@ def test_the_rule_pages_are_for_the_newest_year_google_has_published() -> None:
     # The rules change between years: three proposals became two in 2027. These pages say
     # which year they are for, and this test fails on purpose when the stored dates gain a
     # newer year. Then read that year's rules and FAQ, update both pages, their "last read"
-    # line and their titles in scripts/build_docs.py. Do not only change the number.
+    # line and their titles in scripts/build_docs.py. Do not only change the number: the
+    # "last read" date is checked too, so a page cannot name a new year it was not read for.
     newest = max(load_history())
     titles = (ROOT / "scripts" / "build_docs.py").read_text(encoding="utf-8")
     for page in RULE_PAGES:
-        opening = (ROOT / page).read_text(encoding="utf-8").split("\n\n")[1]
-        assert f"Google Summer of Code {newest}" in opening, (
+        text = (ROOT / page).read_text(encoding="utf-8")
+        assert f"Google Summer of Code {newest}" in text.split("\n\n")[1], (
             f"{page} is written for another year than {newest}: re-read Google's rules for "
             f"{newest} and update the page"
         )
         slug = Path(page).stem
         title = titles.split(f'"docs/{slug}/": "')[1].split('"')[0]
         assert f"GSoC {newest}" in title, f"{slug}: the title in SEARCH_TITLE names another year"
+        # Google publishes a year's rules in the December before it.
+        read = re.search(
+            r"Both were last read for this page on \d{1,2} [A-Z][a-z]+ (\d{4})\.", text
+        )
+        assert read, f"{page}: say when Google's pages were last read for it"
+        assert int(read[1]) in (newest - 1, newest), (
+            f"{page} says its sources were last read in {read[1]}: read them again for {newest}"
+        )
 
 
 def test_the_proposals_page_gives_the_dates_google_publishes() -> None:
@@ -262,18 +278,37 @@ def test_the_proposals_page_gives_the_dates_google_publishes() -> None:
         if not m.get("project_size")
     }
     opens, closes = at["contributor_proposals_open"], at["proposal_deadline"]
-    text = (ROOT / "docs" / "how-many-proposals.md").read_text(encoding="utf-8")
-    assert (
+    assert (opens.hour, opens.minute) == (closes.hour, closes.minute)
+    sentence = (
         f"proposals open on {opens.day} {opens:%B %Y} and close on {closes.day} {closes:%B %Y}, "
-        f"both at {closes:%H:%M} UTC" in text
+        f"both at {closes:%H:%M} UTC"
     )
-    assert opens.hour == closes.hour and opens.minute == closes.minute
+    text = (ROOT / "docs" / "how-many-proposals.md").read_text(encoding="utf-8")
+    assert sentence in text, (
+        "docs/how-many-proposals.md, under 'When and how you submit', should now read: " + sentence
+    )
 
 
-def test_the_dates_page_sends_readers_on_to_the_rule_pages() -> None:
-    # Its list of rules is a summary. The full answers are the two pages, so each summary
-    # line links to its page, and each page links back to the dates.
-    page = plan_page(max(load_history()), load_history(), [])
+def test_the_dates_page_and_the_rule_pages_link_to_each_other() -> None:
+    # The dates page's list of rules is a summary. The full answers are the two pages, so
+    # each summary line links to its page, and each page links back to that year's dates.
+    newest = max(load_history())
+    page = plan_page(newest, load_history(), [])
     for source in RULE_PAGES:
         assert f'href="../docs/{Path(source).stem}/"' in page
-        assert "https://gitintogsoc.me/gsoc-" in (ROOT / source).read_text(encoding="utf-8")
+        text = (ROOT / source).read_text(encoding="utf-8")
+        assert f"https://gitintogsoc.me/gsoc-{newest}/" in text, (
+            f"{source}: link the {newest} dates"
+        )
+
+
+def test_the_first_sentence_of_the_eligibility_page_does_not_promise_too_much() -> None:
+    # It is also the search snippet, shown alone. "You can apply if you are 18 or older..."
+    # told an intern at Google, or someone accepted twice, that they could apply.
+    blocks = (ROOT / "docs" / "who-can-apply.md").read_text(encoding="utf-8").split("\n\n")
+    opening = blocks[1]
+    assert opening.startswith("To take part in Google Summer of Code")
+    assert "you must be" in opening and "You can apply" not in opening
+    # Whole, not cut off mid-sentence by the snippet's length limit.
+    assert len(opening) <= DESCRIPTION_CHARS
+    assert blocks[2].startswith("Some people are excluded even then")

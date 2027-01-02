@@ -161,7 +161,7 @@ def docs_nav(current: Path, root: str) -> str:
     return (
         '<nav class="docs-nav" aria-label="Guide and reference pages">'
         f'<p><a href="{root}docs/"{home}>Guide</a></p><ul>{items(steps)}</ul>'
-        f"<p>The rules</p><ul>{items(rules)}</ul>"
+        f"<p>Rules in plain words</p><ul>{items(rules)}</ul>"
         f"<p>The free tool</p><ul>{items(tool)}</ul>"
         f"<p>Reference</p><ul>{items(rest)}</ul></nav>\n"
     )
