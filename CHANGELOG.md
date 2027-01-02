@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.32.0](https://github.com/anandkaranubc/git-into-gsoc/compare/v0.31.0...v0.32.0) (2027-01-02)
+
+
+### Features
+
+* **site:** answer who can apply and how many proposals, rule by rule ([#541](https://github.com/anandkaranubc/git-into-gsoc/issues/541)) ([4669f36](https://github.com/anandkaranubc/git-into-gsoc/commit/4669f3631aaf68f7fcfc7cef2d5f1c7b63a523cf))
+
 ## [0.31.0](https://github.com/anandkaranubc/git-into-gsoc/compare/v0.30.0...v0.31.0) (2027-01-02)
 
 
