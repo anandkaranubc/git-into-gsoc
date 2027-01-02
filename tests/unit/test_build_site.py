@@ -263,7 +263,10 @@ def test_plan_page_labels_estimates_and_is_linked_from_every_page(tmp_path: Path
     page = (tmp_path / PLAN_PATH / "index.html").read_text(encoding="utf-8")
     assert f"Google Summer of Code {PLAN_YEAR}" in page
     assert "Give or take" in page or "official" in page
-    assert page.count("<tr><td>") >= 5  # milestones, not an empty table
+    # Milestones, not an empty table. Counted by their closing tags: a date that has passed
+    # gets a class on its row, and counting "<tr><td>" made this test fail from
+    # 2027-02-18 18:00 UTC, the hour the organizations are announced.
+    assert page.count("</td></tr>") >= 5
     assert "developers.google.com/open-source/gsoc/timeline" in page
     description = page.split('name="description" content="')[1].split('"')[0]
     assert len(description) <= 160
