@@ -34,7 +34,7 @@ You cannot be a contributor if any of these is true:
 
 - **You have been accepted twice already.** The rules exclude anyone who has "previously participated as a GSoC Student or GSoC Contributor in Google Summer of Code two (2) or more times". The FAQ counts the times you were accepted: "Accepted into GSoC no more than once previously". Once before is fine.
 - **You have been a GSoC mentor or organization admin.** The FAQ: "Once you have been a Mentor or Org Admin in GSoC you can not go back to being a GSoC contributor."
-- **You live in, or normally live in, a country under a United States embargo**, or export and sanctions rules bar you in another way. An embargo is a ban on doing business with a country. Google's pages do not list the countries.
+- **You live in, or normally live in, a country under a United States embargo**, or export and sanctions rules bar you in another way. An embargo is a ban on doing business with a country. The rules and the FAQ do not list the countries.
 - **You are from Russia, Belarus, or the DNR or LNR regions.** The FAQ: "Currently, participants from Russia, Belarus, and the DNR/LNR regions are ineligible. There are no restrictions for those in Ukraine outside of DNR/LNR." The FAQ does not say whether "from" means where you live or your citizenship. The rules themselves speak of where you live. If you are a citizen of one of these countries and live somewhere else, ask Google through the FAQ's Contact Us link before you prepare.
 - **You work for Google or for a GSoC organization.** The rules exclude "an employee (including intern), contractor, officer, or director of" Google, of a participating organization, or of an affiliate of either. An affiliate is a company tied to it, such as a parent or a sister company.
 - **You are close to a mentor or admin in the organization you apply to.** The rules exclude "an immediate family member (including a parent, sibling, child, spouse, or life partner)" of a mentor or admin in that organization, and anyone who lives in the same household as one. A flatmate counts: the rules say "whether related or not".
@@ -55,7 +55,7 @@ You cannot be a contributor if any of these is true:
 
 **Will Google make an exception for me?** No. The FAQ: "Requirements are strictly enforced to ensure fairness."
 
-**Will Google check?** It can. The rules say you must give "any proof of eligibility requested by Google", and that failing to do so within 2 business days of the request "may result in removal from the Program". They also say a contributor who gave a false country, false proof of where they live, or a false count of past acceptances is removed at once, gets no stipend, and cannot take part in later years.
+**Will Google check?** It can. The rules say you must give "any proof of eligibility requested by Google", and that failing to do so within 2 business days of the request "may result in removal from the Program". They also say a contributor who gave a false country, false or mistaken proof of where they live, or a false count of past acceptances is removed at once, gets no stipend, and cannot take part in later years.
 
 **I study in the United States on an F1 visa. Can I take part?** The FAQ says to ask your school's international student office, and that Google cannot provide the work authorization an F1 student may need.
 

@@ -258,13 +258,16 @@ def test_the_rule_pages_are_for_the_newest_year_google_has_published() -> None:
         slug = Path(page).stem
         title = titles.split(f'"docs/{slug}/": "')[1].split('"')[0]
         assert f"GSoC {newest}" in title, f"{slug}: the title in SEARCH_TITLE names another year"
-        # Google publishes a year's rules in the December before it.
+        # Google publishes a year's rules in the December before it, so a page read earlier
+        # than that December was read for another year.
         read = re.search(
-            r"Both were last read for this page on \d{1,2} [A-Z][a-z]+ (\d{4})\.", text
+            r"Both were last read for this page on \d{1,2} ([A-Z][a-z]+) (\d{4})\.", text
         )
         assert read, f"{page}: say when Google's pages were last read for it"
-        assert int(read[1]) in (newest - 1, newest), (
-            f"{page} says its sources were last read in {read[1]}: read them again for {newest}"
+        month, year = read[1], int(read[2])
+        assert year == newest or (year == newest - 1 and month == "December"), (
+            f"{page} says its sources were last read in {month} {year}: "
+            f"read them again for {newest}"
         )
 
 

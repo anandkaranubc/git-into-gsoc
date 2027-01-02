@@ -37,7 +37,7 @@ The two are counted in total, across every organization. Google announced the ch
 This part is advice, not a rule.
 
 - **One strong proposal beats two thin ones.** Google's advice for applicants: "Quality is more important than quantity. This isn't a lottery. Submitting several weak proposals hurts your chances of being accepted." The FAQ says of a good proposal: "Prior interaction with the mentor is the most critical factor."
-- **People who have been mentors disagree about a backup.** Karan Anand, who makes this site and was a GSoC mentor in 2026, says two is enough for a main proposal and a backup, in [his video on the 2027 limit](https://gitintogsoc.me/videos/gsoc-2027-proposal-limit/). He answers the same-organization question in [a 28-second video](https://gitintogsoc.me/videos/two-proposals-to-one-organization/). Gunj Joshi, his own mentor, advises against a backup organization in [their conversation](https://gitintogsoc.me/videos/recess-1-gunj-joshi-gsoc-mentor/).
+- **A second one can be a backup, but think before you split across two organizations.** Karan Anand, who makes this site and was a GSoC mentor in 2026, says two is enough for a main proposal and a backup, in [his video on the 2027 limit](https://gitintogsoc.me/videos/gsoc-2027-proposal-limit/). He answers the same-organization question in [a 28-second video](https://gitintogsoc.me/videos/two-proposals-to-one-organization/). Gunj Joshi, his own mentor, advises against a backup organization in [their conversation](https://gitintogsoc.me/videos/recess-1-gunj-joshi-gsoc-mentor/).
 - **Start early.** Mentors need time to read a draft and answer.
 
 ## What to do next
