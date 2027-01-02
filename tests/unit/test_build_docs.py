@@ -56,7 +56,23 @@ def test_every_docs_page_is_rendered_with_its_links_and_anchors(tmp_path: Path) 
         snippet = text.split('name="description" content="')[1].split('"')[0]
         assert len(snippet) >= 50 and not snippet.endswith(":"), f"{page}: {snippet}"
     guide = (tmp_path / "docs/guide/01-understand-gsoc/index.html").read_text(encoding="utf-8")
-    assert "<title>Understand GSoC | git into gsoc</title>" in guide
+    # The tab and the search result carry the question a person types. "Understand GSoC"
+    # and "Prepare your proposal" named neither GSoC nor the question. The heading on the
+    # page and the breadcrumb keep the short name, and a page without an entry keeps its own.
+    assert "<title>What is GSoC, and how does applying work? | git into gsoc</title>" in guide
+    assert 'og:title" content="What is GSoC, and how does applying work? | git into gsoc"' in guide
+    assert '<h1 id="understand-gsoc">Understand GSoC</h1>' in guide
+    assert '"name": "Understand GSoC"' in guide
+    install = (tmp_path / "docs/guide/02-install/index.html").read_text(encoding="utf-8")
+    assert "<title>Install the tool | git into gsoc</title>" in install
+    proposal = (tmp_path / "docs/guide/07-prepare-a-proposal/index.html").read_text("utf-8")
+    assert "<title>How to write a GSoC proposal | git into gsoc</title>" in proposal
+    # No two pages share a title, whichever way each got its own.
+    titles = [
+        page.read_text(encoding="utf-8").split("<title>")[1].split("</title>")[0]
+        for page in (tmp_path / "docs").rglob("index.html")
+    ]
+    assert len(set(titles)) == len(titles)
     assert 'rel="canonical" href="https://gitintogsoc.me/docs/guide/01-understand-gsoc/"' in guide
     first_paragraph = (
         (ROOT / "docs/guide/01-understand-gsoc.md").read_text("utf-8").split("\n\n")[1]
