@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.33.0](https://github.com/anandkaranubc/git-into-gsoc/compare/v0.32.0...v0.33.0) (2027-01-02)
+
+
+### Features
+
+* **site:** show stdlib as the home page's example, drawn from the matcher ([#543](https://github.com/anandkaranubc/git-into-gsoc/issues/543)) ([7c82d73](https://github.com/anandkaranubc/git-into-gsoc/commit/7c82d736ab09b7409d1311540dd937bfd3c9f550))
+
+
+### Bug Fixes
+
+* **site:** even out the spacing across phones, tablets, laptops and wide screens ([#545](https://github.com/anandkaranubc/git-into-gsoc/issues/545)) ([8041fa9](https://github.com/anandkaranubc/git-into-gsoc/commit/8041fa9b4d8645a94d188e0d5d41bb102ff91979))
+
 ## [0.32.0](https://github.com/anandkaranubc/git-into-gsoc/compare/v0.31.0...v0.32.0) (2027-01-02)
 
 
