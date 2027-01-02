@@ -81,7 +81,10 @@ def _to_html(markdown: str) -> subprocess.CompletedProcess[str]:
 def test_a_docs_page_cannot_carry_raw_html_beyond_a_fold() -> None:
     # CommonMark passes raw HTML through. GitHub's preview of a docs page strips a <script>,
     # so a pull request could add one that looks like nothing there and runs on the site.
-    fold = _to_html("<details>\n<summary>More</summary>\n\nText.\n\n</details>\n<!-- note -->")
+    fold = _to_html(
+        "<details>\n<summary>More</summary>\n\nText.\n\n</details>\n"
+        "<!-- generated:install-links -->\n\n<!--\nsecond line\n-->"
+    )
     assert fold.returncode == 0 and "<summary>More</summary>" in fold.stdout
     for hostile in (
         "<script>alert(1)</script>",
@@ -89,6 +92,19 @@ def test_a_docs_page_cannot_carry_raw_html_beyond_a_fold() -> None:
         '<a href="javascript:alert(1)">x</a>',
         "<details open ontoggle=alert(1)>\n\nx\n\n</details>",
         "| a |\n| - |\n| <b onclick=alert(1)>x</b> |",
+        "<DETAILS ONTOGGLE=alert(1) open>\n\nx\n\n</details>",
+        # A first version looked for whole tags and missed these three, each of which ran
+        # in Chromium. A tag with no closing bracket: the browser closes it at the next one.
+        "<details\nopen\nontoggle=alert(1)\n\nNext.",
+        "Text.\n\n<script\nsrc=https://example.com/x.js",
+        "<div\nonmouseover=alert(1)\n\nNext.",
+        # And two comment forms that end a comment early, so what follows is live.
+        "<!--> <script>alert(1)</script> -->",
+        "<!---> <script>alert(1)</script> -->",
+        "<!-- x --!>\n<script>alert(1)</script>\n-->",
+        "<!-- a -- b --> <b>x</b>",
+        "<![CDATA[ <script>alert(1)</script> ]]>",
+        "<?php echo 1 ?>",
     ):
         refused = _to_html(hostile)
         assert refused.returncode != 0 and "Raw HTML" in refused.stderr, hostile
