@@ -258,7 +258,9 @@ p code, li code { background: var(--bg-2); padding: 0.1em 0.35em; border-radius:
 }
 /* drawn inside: the terminal clips what leaves it, so the usual ring around a focused block was cut off whole */
 .term pre:focus-visible { outline-offset: -3px; }
-.term .c { color: var(--gig-mute-on-ink); }
+/* A comment line is there to be read, not pasted: zsh, the default shell on a Mac, runs "#"
+   as a command at its prompt. Left out of a selection, it is left out of what is copied. */
+.term .c { color: var(--gig-mute-on-ink); -webkit-user-select: none; user-select: none; }
 .term .k { color: var(--gig-open); }
 /* the ink of a dark page and of a terminal are the same, and the box had no edge there */
 .term { border: 1.5px solid var(--gig-ink); }

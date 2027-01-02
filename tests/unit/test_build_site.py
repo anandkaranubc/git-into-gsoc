@@ -18,7 +18,9 @@ sys.path.insert(0, str(ROOT))
 from scripts import build_site  # noqa: E402
 from scripts.build_site import (  # noqa: E402
     ANALYTICS,
+    FILTER_SCRIPT,
     KEEP_ANSWER_LOCAL,
+    LAST_SUBMISSION,
     PATH,
     PLAN_PATH,
     PLAN_YEAR,
@@ -321,6 +323,33 @@ def test_plan_page_says_when_a_contributors_own_work_is_due() -> None:
     page = plan_page(2099, {2099: {"milestones": milestones}}, [])
     assert "26 Jul 2099 for a standard small project" in page and "on 23 Aug 2099 for a" in page
     assert "Your final work is due" not in plan_page(2100, {2099: {"milestones": milestones}}, [])
+    # A longer project: the table's last row read as its date. Google's timeline has an
+    # earlier one ("November 1 - 18:00 UTC Final date for all GSoC contributors to submit"),
+    # which the program API does not carry. A year without that date names no date.
+    assert "ends later, on the last date for final work in" in page
+    real = plan_page(2027, build_site.load_history(), [])
+    assert "An approved longer project ends later, and" in real
+    assert "no later than 1 Nov 2027</a>, 18:00 UTC." in real
+    # Before the program's own last day, always.
+    ends = next(
+        m for m in build_site.load_history()[2027]["milestones"] if m["name"] == "program_end"
+    )
+    assert LAST_SUBMISSION[2027].isoformat() < ends["datetime"].replace("Z", "+00:00")
+
+
+def test_the_dates_page_names_who_cannot_take_part_as_the_rules_do() -> None:
+    # The list had embargoed countries and a mentor's family only. The program rules also
+    # exclude employees, interns and contractors of Google or the organization, an admin's
+    # family, and anyone sharing a home with a mentor or admin; the FAQ names the regions.
+    page = plan_page(2027, build_site.load_history(), [])
+    assert (
+        "work for Google, a GSoC organization or a company tied to either, as an employee" in page
+    )
+    assert (
+        "immediate family of a mentor or admin in the same organization, or live with one" in page
+    )
+    assert "be from Russia, Belarus or the DNR or LNR regions" in page
+    assert "the <a href=" in page and "program rules</a> have the full list" in page
 
 
 def test_plan_page_puts_the_introduction_before_the_first_pull_request() -> None:
@@ -604,6 +633,43 @@ def test_the_year_doors_stop_where_the_archive_does() -> None:
     assert "2027" not in behind and "of the last 11 years" in behind
     current = org_facts({}, {}, {2025: 3, 2027: 5}, 2027)
     assert "2026: not in GSoC" in current and "of the last 12 years" in current
+
+
+def test_a_count_from_the_snapshot_never_reaches_the_page_as_markup() -> None:
+    # "beginner_issues_year" was the one snapshot value written to the page unescaped. The
+    # refresh job writes whole numbers there, but the data arrives in a one-line file nobody
+    # can review by eye, and a string planted in it ran as script on the page (2027-01-02).
+    planted = '<img src=x onerror="alert(1)">'
+    facts = org_facts({}, {"beginner_issues_year": planted}, {2026: 5}, 2026)
+    assert "<img" not in facts and "onerror" not in facts
+    assert "beginner issue" not in facts
+    # A real count still shows, and so does the word "New", which is text too.
+    assert "<b>7</b> <span>beginner issues last year</span>" in org_facts(
+        {}, {"beginner_issues_year": 7}, {2026: 5}, 2026
+    )
+    assert "<b>New</b>" in org_facts({}, {}, {}, 2026)
+
+
+def test_what_the_snapshot_says_is_written_to_the_page_as_text() -> None:
+    # The organizations wall rebuilt its note with innerHTML from a data attribute, which
+    # decodes the attribute and parses it again: safe only while the fact held numbers.
+    assert "innerHTML" not in FILTER_SCRIPT
+    # On the start page one result field becomes a link, and only a web address may.
+    assert "if (/^https:\\/\\//.test(result.hours_advice.url)) more.href" in START_SCRIPT
+    assert "else more.remove();" in START_SCRIPT
+
+
+def test_a_step_title_in_the_terminal_block_is_read_and_never_pasted() -> None:
+    # A next step's title holds an organization's name and sits above its command as a "#"
+    # line. zsh, the default shell on a Mac, runs "#" as a command at its prompt and expands
+    # the words after it, and the apostrophe in "St. Jude Children's Research Hospital" left
+    # the shell waiting at "quote>". A title is one line, in a span the stylesheet keeps out
+    # of a selection, so it is not in what a visitor copies.
+    assert '"# " + String(step.title).replace(/\\s+/g, " ")' in START_SCRIPT
+    assert 'else if (line) code.appendChild(el("span", "c", line));' in START_SCRIPT
+    css = (ROOT / "site" / "styles.css").read_text(encoding="utf-8")
+    rule = css.split(".term .c {")[1].split("}")[0]
+    assert "user-select: none" in rule and "-webkit-user-select: none" in rule
 
 
 def test_a_hello_is_sent_to_the_place_the_link_opens() -> None:

@@ -62,7 +62,7 @@ _RULES: dict[str, list[dict[str, str]]] = {
             "source": DONT_ASK_TO_ASK,
         },
         {
-            "rule": "Try for a couple of hours first, then ask; follow up once after about five days of silence.",
+            "rule": "Look into it yourself first and be specific when you ask. Do not wait until you are far behind.",
             "source": GUIDE_MENTOR,
         },
     ],
@@ -90,7 +90,7 @@ _RULES: dict[str, list[dict[str, str]]] = {
             "source": K8S_FIRST_CONTRIBUTION,
         },
         {
-            "rule": "Check for an open pull request that already does the same thing before opening yours.",
+            "rule": "Read the organization's contributor guidance before you open a pull request. It usually asks you to introduce yourself first.",
             "source": GUIDE_COMMUNICATION,
         },
     ],
@@ -116,11 +116,11 @@ _RULES: dict[str, list[dict[str, str]]] = {
     ],
     "final": [
         {
-            "rule": "The work product must cover goals, what you did, current state, what is left, what merged, and what you learned.",
+            "rule": "A good final report covers the goals, what you did, the current state, what is left, what merged, and what you learned.",
             "source": GUIDE_WORK_PRODUCT,
         },
         {
-            "rule": "Publish it as a blog post, web page, or public gist; a repository link or tarball is not accepted.",
+            "rule": "A blog post, web page or public gist that links your commits is the best form, and one detailed pull request also works. Do not link a tarball, the project's main repository, or your clone of it.",
             "source": GUIDE_WORK_PRODUCT,
         },
     ],
