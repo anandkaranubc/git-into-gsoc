@@ -159,7 +159,7 @@
       "slug": "gsoc-2027-changes",
       "id": "Xzxb7LWCkWM",
       "kind": "update",
-      "title": "GSoC 2027 Is Here! Important Changes You Must Know",
+      "title": "GSoC 2027: New Rules, Important Changes & Official Timeline",
       "label": "What changed for GSoC 2027",
       "description": "What changed for GSoC 2027: two proposals instead of three, required AI policies, contacting communities first, interviews, and the official dates.",
       "summary": [
@@ -1417,7 +1417,8 @@
       "title": "Becoming a GSoC mentor is easier than getting in",
       "description": "Getting in as a contributor was the hard part. After my GSoC 2025 project I kept contributing to stdlib, and in 2026 I was a mentor.",
       "summary": [
-        "Becoming a mentor is much easier than becoming a contributor, because by then you already have the experience and the mindset of what the organization really wants. After my GSoC project, I kept contributing to the organization. Think of it as having one year of experience in a codebase and then applying to GSoC again. That's how I became a mentor for GSoC 2026."
+        "Becoming a mentor is much easier than becoming a contributor, because by then you already have the experience and the mindset of what the organization really wants. After my GSoC project, I kept contributing to the organization. Think of it as having one year of experience in a codebase and then applying to GSoC again. That's how I became a mentor for GSoC 2026.",
+        "One thing to know before you take this path: Google's FAQ says that once you have been a mentor or an organization admin, you cannot go back to being a GSoC contributor."
       ],
       "label": "From contributor to mentor",
       "question": "How do you become a GSoC mentor?",
@@ -1432,6 +1433,10 @@
       "from": {
         "video": "gsoc-rejection-to-mentor",
         "at": "22:55"
+      },
+      "official": {
+        "href": "https://developers.google.com/open-source/gsoc/faq",
+        "text": "Official GSoC FAQ"
       }
     },
     {
@@ -2969,6 +2974,683 @@
       "from": {
         "video": "recess-1-gunj-joshi-gsoc-mentor",
         "at": "23:00"
+      }
+    },
+    {
+      "slug": "five-gsoc-mistakes",
+      "id": "v5mPgsCuwbo",
+      "kind": "story",
+      "title": "GSoC 2027: 5 Mistakes I Made Before Getting Selected",
+      "label": "Five mistakes I made before GSoC",
+      "description": "Five mistakes I made before GSoC: a proposal with no contributions, mass pull requests, coding before asking, waiting for issues, avoiding hard problems.",
+      "summary": [
+        "I go through five mistakes I made while preparing for GSoC. In 2024 I found out about GSoC in March, sent a proposal to an organization I had never contributed to, and was not selected. Preparing again for 2025, I mass created pull requests and repeated the same mistakes in them.",
+        "The other three: I started coding before I had discussed my approach with the maintainers, I looked only at listed issues instead of finding problems myself, and I avoided difficult problems. This is my own experience, not a program rule."
+      ],
+      "outcome": "Five mistakes I made before I was selected, and what I do instead now.",
+      "for": "Anyone preparing for GSoC 2027, best watched while you are choosing what to work on next.",
+      "published": "2026-12-26T14:30:31+00:00",
+      "seconds": 654,
+      "thumbnail": "five-gsoc-mistakes.webp",
+      "transcript": "transcripts/five-gsoc-mistakes.md",
+      "notes": "notes/five-gsoc-mistakes.md",
+      "phases": [
+        "iterate",
+        "contribute"
+      ],
+      "chapters": [
+        {
+          "at": "0:00",
+          "title": "Five mistakes I made preparing for GSoC",
+          "phase": "learn",
+          "answers": [
+            "what mistakes should i avoid when preparing for gsoc"
+          ]
+        },
+        {
+          "at": "0:29",
+          "title": "Mistake 1: Thinking a proposal was enough",
+          "phase": "community",
+          "answers": [
+            "is a proposal alone enough to get into gsoc",
+            "why was i rejected when i only sent a proposal"
+          ],
+          "try": {
+            "href": "docs/guide/05-choose-an-issue/#introduce-yourself-to-the-community",
+            "text": "Introduce yourself"
+          }
+        },
+        {
+          "at": "2:16",
+          "title": "Mistake 2: Opening too many pull requests",
+          "phase": "contribute",
+          "answers": [
+            "is it a mistake to mass create pull requests",
+            "why do repeated mistakes in my prs cost me trust"
+          ],
+          "try": {
+            "href": "docs/guide/06-first-contribution/",
+            "text": "Make a first contribution"
+          }
+        },
+        {
+          "at": "4:19",
+          "title": "Mistake 3: Coding before talking to maintainers",
+          "phase": "find_issues",
+          "answers": [
+            "should i discuss my approach with maintainers before i start coding",
+            "should i start coding as soon as i find an issue"
+          ]
+        },
+        {
+          "at": "5:42",
+          "title": "Mistake 4: Looking for issues instead of problems",
+          "phase": "iterate",
+          "answers": [
+            "what can i work on that is not listed as an issue",
+            "how do i find problems in a repository myself"
+          ]
+        },
+        {
+          "at": "7:21",
+          "title": "Mistake 5: Avoiding difficult problems",
+          "phase": "iterate",
+          "answers": [
+            "should i work on hard problems or stay with easy issues",
+            "should i pick up old issues nobody has solved"
+          ]
+        },
+        {
+          "at": "9:58",
+          "title": "What I'd do differently today",
+          "phase": "learn",
+          "answers": [
+            "what would you do differently when preparing for gsoc"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "same-mistake-in-20-pull-requests",
+      "id": "9aofdtpNXG4",
+      "kind": "short",
+      "title": "I Made the Same GSoC Mistake 20 Times",
+      "description": "I opened 20 pull requests in a day or two and made the same mistake in every one, because my first had not been reviewed yet.",
+      "summary": [
+        "In a day or two, I opened 20 pull requests (PRs) for good first issues, the small tasks a project sets aside for newcomers. I made the same mistake in every PR, because I did not have a review on my first one yet. That is why I think the quality of your contributions matters more than the quantity."
+      ],
+      "label": "Same mistake in 20 PRs",
+      "question": "Should I open many pull requests before the first one is reviewed?",
+      "published": "2027-01-02T02:30:27+00:00",
+      "seconds": 20,
+      "thumbnail": "same-mistake-in-20-pull-requests.webp",
+      "phase": "contribute",
+      "transcript": [
+        "What I did was in a matter of a day or two, I created 20 pull requests for those good first issues. But I was making the same mistake in every PR because I didn't have that review on my first PR.",
+        "And that's why quality of your contributions is more important than the quantity."
+      ],
+      "from": {
+        "video": "what-gsoc-mentors-look-for",
+        "at": "6:38"
+      }
+    },
+    {
+      "slug": "four-gsoc-red-flags",
+      "id": "O07FXnSba1w",
+      "kind": "short",
+      "title": "4 GSoC 2027 Red Flags",
+      "description": "Four red flags I look for as a GSoC mentor: chasing the GSoC tag, quantity over quality, not taking feedback, and moving where everyone is moving.",
+      "summary": [
+        "I name four red flags. The first is chasing the GSoC tag: contributing to open source only because you want to get selected, earn the stipend and then disappear. I call that a big no-no for maintainers and mentors. The other three are quantity over quality, a lack of ownership or an inability to take feedback, and moving where everyone else is moving.",
+        "GSoC is not a competitive exam, and it is not a game. This is how I see it as a mentor, not a program rule."
+      ],
+      "label": "Four red flags for mentors",
+      "question": "What are red flags for GSoC mentors?",
+      "published": "2026-12-28T02:30:02+00:00",
+      "seconds": 36,
+      "thumbnail": "four-gsoc-red-flags.webp",
+      "phase": "iterate",
+      "transcript": [
+        "The first is chasing for the GSoC tag. If you are only contributing to open source because you want to get selected, you want to earn that stipend and then disappear after contributing to GSoC, that is a big no-no for the maintainers and mentors. That.",
+        "Next one is quantity over quality. Next one is lack of ownership or inability to take feedback. Last one is a very popular red flag which many contributors fall for is moving where everyone is moving. GSoC is not a competitive exam and it's not a game."
+      ],
+      "from": {
+        "video": "what-gsoc-mentors-look-for",
+        "at": "9:30"
+      }
+    },
+    {
+      "slug": "letter-to-a-future-gsoc-contributor",
+      "id": "0K0Kegnc4ow",
+      "kind": "story",
+      "title": "GSoC 2027: Am I Even Good Enough to Apply?",
+      "label": "A letter to a future contributor",
+      "description": "A letter to a future GSoC contributor: what I meant by \"start early\", what I cannot promise, and why helping one person already makes you a contributor.",
+      "summary": [
+        "I read a video version of A Letter to a Future GSoC Contributor, which I wrote for the stdlib blog. It is for anyone who looks at someone else's GitHub profile and wonders if they are good enough to apply. I say sorry if my advice to start early made you feel you were already late. What I wanted was for you to have time to be a beginner.",
+        "I first heard about GSoC in March 2024, and I did not get in that year. I cannot tell you that working hard enough will get you selected. I can tell you that the day you take a few minutes to help someone who is stuck, you are already a contributor."
+      ],
+      "outcome": "What I meant by \"start early\", and what stays true if you are not selected.",
+      "for": "Anyone who wonders if they are good enough to apply, or who is trying again after a rejection.",
+      "published": "2027-01-01T14:30:04+00:00",
+      "seconds": 465,
+      "thumbnail": "letter-to-a-future-gsoc-contributor.webp",
+      "transcript": "transcripts/letter-to-a-future-gsoc-contributor.md",
+      "notes": "notes/letter-to-a-future-gsoc-contributor.md",
+      "phases": [
+        "learn",
+        "track"
+      ],
+      "chapters": [
+        {
+          "at": "0:00",
+          "title": "Am I even good enough to apply?",
+          "phase": "learn",
+          "answers": [
+            "am i even good enough to apply for gsoc",
+            "i feel behind when i look at other people's github profiles"
+          ]
+        },
+        {
+          "at": "0:26",
+          "title": "Why I wrote this letter",
+          "phase": "learn",
+          "answers": [
+            "where can i read the letter to a future gsoc contributor"
+          ]
+        },
+        {
+          "at": "1:03",
+          "title": "Dear future GSoC contributor",
+          "phase": "learn",
+          "answers": [
+            "i feel like i am already late for gsoc"
+          ]
+        },
+        {
+          "at": "1:26",
+          "title": "The year I didn't get selected",
+          "phase": "track",
+          "answers": [
+            "did you get into gsoc the first time you applied"
+          ]
+        },
+        {
+          "at": "2:17",
+          "title": "What I really meant by “start early”",
+          "phase": "learn",
+          "answers": [
+            "why do people say start early for gsoc",
+            "is it normal to need a whole afternoon for one failing test"
+          ]
+        },
+        {
+          "at": "2:46",
+          "title": "I wanted to get selected too",
+          "phase": "learn",
+          "answers": [
+            "is it wrong to care so much about getting selected"
+          ]
+        },
+        {
+          "at": "3:22",
+          "title": "Someone else's first pull request",
+          "phase": "contribute",
+          "answers": [
+            "can my first pull request help someone else"
+          ],
+          "try": {
+            "href": "docs/guide/06-first-contribution/",
+            "text": "Make a first contribution"
+          }
+        },
+        {
+          "at": "4:12",
+          "title": "Giving someone their Sunday back",
+          "phase": "community",
+          "answers": [
+            "how can i help a newcomer who is stuck on the same error",
+            "should i help someone who is applying for the same project"
+          ],
+          "try": {
+            "href": "docs/guide/05-choose-an-issue/#introduce-yourself-to-the-community",
+            "text": "Introduce yourself"
+          }
+        },
+        {
+          "at": "5:04",
+          "title": "What if you still don't get selected?",
+          "phase": "track",
+          "answers": [
+            "what if i work hard and still do not get selected",
+            "is it okay to be disappointed about gsoc"
+          ],
+          "try": {
+            "href": "docs/guide/08-track-progress/",
+            "text": "Keep track of your progress"
+          }
+        },
+        {
+          "at": "5:57",
+          "title": "One day, someone might open your GitHub",
+          "phase": "track",
+          "answers": [
+            "what should i do when a beginner messages me for help"
+          ]
+        },
+        {
+          "at": "6:51",
+          "title": "The phone call home",
+          "phase": "track",
+          "answers": []
+        }
+      ]
+    },
+    {
+      "slug": "being-a-beginner-is-not-a-red-flag",
+      "id": "qmb8T1FMQxk",
+      "kind": "short",
+      "title": "Am I Good Enough for GSoC 2027?",
+      "description": "Making mistakes, asking questions or being new is not a red flag. As a mentor, I look for people I can trust and work with, who can learn and grow.",
+      "summary": [
+        "Making mistakes or asking questions is not a red flag. Neither is being inexperienced at the start, when you make your first contributions to an organization. As I see it, mentors and maintainers are not looking for perfect programmers. They are looking for people they can trust and work with closely, who are able to learn and grow."
+      ],
+      "label": "Am I good enough for GSoC?",
+      "question": "Is being a beginner a red flag for GSoC mentors?",
+      "published": "2026-12-31T14:30:14+00:00",
+      "seconds": 34,
+      "thumbnail": "being-a-beginner-is-not-a-red-flag.webp",
+      "phase": "learn",
+      "transcript": [
+        "Making mistakes or asking questions is not a red flag. It is important to understand that being inexperienced at the start, when you're working for an organization, when you're making your first contributions is not a red flag.",
+        "Mentors and maintainers are not really looking for perfect programmers. They are genuinely looking for people who they can trust, work with closely, and who have the genuine ability to learn and grow in the whole experience together.",
+        "Please share your thoughts on how your GSoC journey is going."
+      ],
+      "from": {
+        "video": "what-gsoc-mentors-look-for",
+        "at": "11:59"
+      }
+    },
+    {
+      "slug": "what-goes-into-a-gsoc-proposal",
+      "id": "IIIM5R-dgPc",
+      "kind": "short",
+      "title": "Writing a GSoC Proposal? Don’t Skip",
+      "description": "What I say a GSoC proposal contains: the project, problem statement, technical approach, deliverables, timeline, project size and your availability.",
+      "summary": [
+        "I list what every applicant's proposal contains: the proposed project, the problem statement, the technical approach, the expected deliverables, an implementation timeline with milestones, and the project size. You also state your availability during the coding period, for example if you have exams in between, and add any other information the organization requires.",
+        "The video description adds one thing: always follow your organization's proposal template first."
+      ],
+      "label": "What goes in a proposal",
+      "question": "What goes into a GSoC proposal?",
+      "published": "2026-12-31T02:30:39+00:00",
+      "seconds": 29,
+      "thumbnail": "what-goes-into-a-gsoc-proposal.webp",
+      "phase": "proposal",
+      "transcript": [
+        "Every applicant prepares a proposal where they would contain their proposed project, the problem statement, the technical approach, expected deliverables, implementation timeline and milestones, and you would also decide on the project size.",
+        "You would also specify in your application about your availability during the coding period, if you have any exams in between, and basically any additional information required by the organization for your proposal."
+      ],
+      "from": {
+        "video": "how-gsoc-selection-works",
+        "at": "7:40"
+      },
+      "official": {
+        "href": "https://developers.google.com/open-source/gsoc/faq",
+        "text": "Official GSoC FAQ"
+      }
+    },
+    {
+      "slug": "gsoc-project-sizes-hours-a-week",
+      "id": "tXrsNbup36M",
+      "kind": "short",
+      "title": "Is 2 Hours a Day Enough for GSoC 2027?",
+      "description": "The three GSoC project sizes as I explain them: 90, 175 and 350 hours, which is about 11, 15 and 30 hours a week over the coding period.",
+      "summary": [
+        "I go through the three project sizes. A small project is 90 hours over an eight-week coding period, about 11 hours a week. A medium project is 175 hours over 12 weeks, about 15 hours a week. A large project is 350 hours over the default 12 weeks, about 30 hours a week.",
+        "The video description says these figures are based on the standard coding periods, and that actual workloads and timelines can vary."
+      ],
+      "label": "Hours a week by project size",
+      "question": "How many hours a week does a GSoC project take?",
+      "published": "2026-12-30T14:30:18+00:00",
+      "seconds": 26,
+      "thumbnail": "gsoc-project-sizes-hours-a-week.webp",
+      "phase": "learn",
+      "transcript": [
+        "So for a small project, it's 90 hours considering an eight week coding period, which means approximately 11 hours per week. Then comes the medium project, which is 175 hours, 12 week coding period, and approximately 15 hours a week category.",
+        "The large project category, which consists of 350 hours, again, 12-week default coding period, but approximately 30 hours per week of commitment."
+      ],
+      "from": {
+        "video": "how-gsoc-selection-works",
+        "at": "3:17"
+      },
+      "official": {
+        "href": "https://developers.google.com/open-source/gsoc/help/accepted-students",
+        "text": "Google on project sizes and lengths"
+      },
+      "expires": {
+        "on": "2027-11-10",
+        "note": "This is about GSoC 2027, which has ended. Rules and dates change each year, so check Google's current program pages.",
+        "href": "https://summerofcode.withgoogle.com/rules"
+      }
+    },
+    {
+      "slug": "why-fork-instead-of-clone",
+      "id": "4GaIE2Qv2nY",
+      "kind": "short",
+      "title": "Why Fork a GitHub Repo If You Can Just Clone It?",
+      "description": "You can clone a public repository, but you have no write permission to push to it. A fork copies the code into your own space, where you do.",
+      "summary": [
+        "Why can't you simply clone an open source repository and start contributing? Because you would not have write permissions to the original repository. That is why you are given the option to fork it, which copies all of the code into your personal repository space. Cloning, as the video description puts it, already gives you a copy of the code to change locally.",
+        "Once I have a fork, I can clone it and make any changes I want, because it is in my profile space and I have write permission to push to the repositories on my profile."
+      ],
+      "label": "Why fork, not just clone?",
+      "question": "Why do I need to fork a repository instead of just cloning it?",
+      "published": "2026-12-30T02:30:29+00:00",
+      "seconds": 33,
+      "thumbnail": "why-fork-instead-of-clone.webp",
+      "phase": "orient",
+      "transcript": [
+        "Why can't you just simply clone an open source repo and start contributing to? Because you would not have write permissions to the original repository. So that's why they give you an option to fork the repository where what you're actually doing is you're just copying all of the code into your personal repository space.",
+        "Now I have this fork. I can just clone this and make any changes I want to because this is in my profile space. And of course I would have write permissions to push anything to the repositories that are on my profile."
+      ],
+      "from": {
+        "video": "first-open-source-contribution",
+        "at": "16:45"
+      }
+    },
+    {
+      "slug": "use-ai-for-research-and-benchmarks",
+      "id": "SzY0EV9vlys",
+      "kind": "short",
+      "title": "How Much AI Is Too Much for GSoC 2027?",
+      "description": "Where Gunj Joshi finds AI useful: research, and benchmark code that compares your organization's function with NumPy, SciPy and R.",
+      "summary": [
+        "Gunj Joshi says you can use AI very well for the research and development (R&D) part. You do not have to write all the benchmarks, the code that measures performance, by hand. You can ask an AI for benchmark harnesses for how NumPy, SciPy and R implement something, have it compare them with your organization's mathematical function, and ask what the performance difference is.",
+        "The video description adds that every GSoC organization has its own AI policy, so check yours before you contribute."
+      ],
+      "label": "AI for research and benchmarks",
+      "question": "What is AI good for when I contribute to open source?",
+      "published": "2026-12-29T14:30:05+00:00",
+      "seconds": 33,
+      "thumbnail": "use-ai-for-research-and-benchmarks.webp",
+      "phase": "contribute",
+      "transcript": [
+        "You can use AI very well in all the R&D part. You don't have to go ahead and write all the benchmarks by your hand. You can just ask an AI to give me the benchmark harnesses for how NumPy's implementation is there, how SciPy's implementation is there, how R's implementation is there.",
+        "Compare them with my organization's mathematical function and just tell me what is the performance difference. These kinds of things you can definitely use AI and it is very nice to use them."
+      ],
+      "from": {
+        "video": "recess-1-gunj-joshi-gsoc-mentor",
+        "at": "26:33"
+      },
+      "official": {
+        "href": "https://developers.google.com/open-source/gsoc/resources/ai_guidance",
+        "text": "Google's GSoC AI guidance"
+      }
+    },
+    {
+      "slug": "practice-runs-before-gsoc",
+      "id": "RiL7V7ho8nM",
+      "kind": "short",
+      "title": "How to practice for GSoC 2027?",
+      "description": "Gunj Joshi's practice runs before GSoC: Hacktoberfest, then FOSS Overflow Winter of Code, a college-level program with proposals of its own.",
+      "summary": [
+        "Gunj Joshi started with Hacktoberfest, which Gunj calls something very basic. A step up from that was FOSS Overflow Winter of Code, a program similar to GSoC but limited to college level. Gunj was accepted into it, and got a first taste there of how to write a proposal, how to contribute before the proposal, and how to do the actual work once the proposal is accepted. After that, Gunj had some confidence."
+      ],
+      "label": "Practice runs before GSoC",
+      "question": "How can I practice before I apply to GSoC?",
+      "published": "2026-12-29T02:30:17+00:00",
+      "seconds": 38,
+      "thumbnail": "practice-runs-before-gsoc.webp",
+      "phase": "learn",
+      "transcript": [
+        "So I started it with Hacktoberfest, something very basic. Then something a bit step up from that, I participated in a similar to GSoC kind of program, which was limited to a college level. That was called FOSS Overflow Winter of Code.",
+        "I got accepted into it and that's where I got the first taste of how to write a proposal, how to do some contributions before your proposal. Once your proposal is accepted, how to do the actual work. So once I was done with that, then I had a bit confidence."
+      ],
+      "from": {
+        "video": "recess-1-gunj-joshi-gsoc-mentor",
+        "at": "3:56"
+      }
+    },
+    {
+      "slug": "when-to-ask-for-a-pr-review",
+      "id": "-V5GLOQly7s",
+      "kind": "short",
+      "title": "Nobody Replied to Your First Pull Request. Now What?",
+      "description": "Don't tag a reviewer the moment you open a pull request. Wait at least 24 hours. After days with no reply, I politely ask a maintainer for a review.",
+      "summary": [
+        "I would not tag a reviewer the moment you open a pull request (PR). If the checks are not passing or some tests are failing, do not request a review from anyone. Once the PR is open, first wait at least 24 hours for a review from any maintainer.",
+        "What I do next is go back to the reference issue or the reference PR that was merged, and look at which maintainer merged that change. If they have not responded to my PR in a matter of days, I comment on it and ask for their review and feedback in a very polite way. This is how I handle it. The video description adds that every project works differently, so check its contribution guidelines."
+      ],
+      "label": "No reply on your PR?",
+      "question": "What should I do if nobody replies to my pull request?",
+      "published": "2026-12-28T14:30:35+00:00",
+      "seconds": 40,
+      "thumbnail": "when-to-ask-for-a-pr-review.webp",
+      "phase": "iterate",
+      "transcript": [
+        "I would not recommend tagging a reviewer instantly when you make a pull request. If you make a PR and these checks are not passing or some of the tests are failing, you should not request a review from someone.",
+        "So when you create a PR, what I think you should do is, first of all, wait at least like 24 hours to get a review from any maintainer. So what I'll do is I'll again go to the reference issue or the reference PR that was merged. I'll look at, okay, who is the maintainer who merged this change?",
+        "So if they've not responded to my pull request in a matter of days, then I will comment on the PR and ask their review and feedback in a very polite way."
+      ],
+      "from": {
+        "video": "first-open-source-contribution",
+        "at": "42:47"
+      }
+    },
+    {
+      "slug": "two-proposals-to-one-organization",
+      "id": "XtzPelrH9dY",
+      "kind": "short",
+      "title": "GSoC 2027: 2 Proposals, 1 Org. Is That Allowed?",
+      "description": "Three quick answers as I give them: two proposals to the same organization, a project that is not on the ideas list, and working on after a rejection.",
+      "summary": [
+        "I answer three questions. Can you apply to two different projects with the same organization? I say yes: the two-proposal limit for 2027 applies across all organizations, including proposals with the same organization. Can you apply for a project that is not on the organization's ideas list? I say yes, provided the organization is also interested in that idea and has someone willing to mentor. Can you continue working on your proposed project even if you are not selected? Yes.",
+        "The video description adds that for GSoC 2027 you get two proposals in total, and only one can be accepted. The program rules set that limit, and they do not say the two must go to different organizations. They also say a proposal may be for a project that is not on an organization's ideas list."
+      ],
+      "label": "Two proposals, one org?",
+      "question": "Can I apply to two projects in the same GSoC organization?",
+      "published": "2026-12-27T14:30:05+00:00",
+      "seconds": 28,
+      "thumbnail": "two-proposals-to-one-organization.webp",
+      "phase": "proposal",
+      "transcript": [
+        "Can I apply to two different projects with the same organization? Yes, the two proposal limit for 2027 applies across all organizations, including proposals with the same organization.",
+        "Can I apply for a project that is not on the organization ideas list? Yes, you can, provided the organization is also interested in that idea and has someone willing to mentor. Can I continue working on my proposed project even if I'm not selected? Yes, you can."
+      ],
+      "from": {
+        "video": "how-gsoc-selection-works",
+        "at": "16:36"
+      },
+      "official": {
+        "href": "https://summerofcode.withgoogle.com/rules",
+        "text": "GSoC program rules"
+      },
+      "expires": {
+        "on": "2027-11-10",
+        "note": "This is about GSoC 2027, which has ended. Rules and dates change each year, so check Google's current program pages.",
+        "href": "https://summerofcode.withgoogle.com/rules"
+      }
+    },
+    {
+      "slug": "three-prs-or-300",
+      "id": "SxTIQwSALHk",
+      "kind": "short",
+      "title": "How Many PRs Do You ACTUALLY Need for GSoC 2027?",
+      "description": "I say some people are selected with three pull requests and others are not with 300. Anyone can ask an AI for 50, so the count is not what matters.",
+      "summary": [
+        "I say you can find people who made three pull requests (PRs) and were selected, and people who made 300 and still were not, because they were not doing the right thing. With AI, I could start Claude and tell it to find an organization and create 50 PRs. Anyone can do that. Because anyone can, I do not think the number is what matters in open source.",
+        "The 3 and the 300 are an illustration. A correction in the longer video's description says I do not have two verified selection records for that comparison."
+      ],
+      "label": "3 PRs or 300?",
+      "question": "Is there a number of pull requests that gets you selected for GSoC?",
+      "published": "2026-12-27T02:30:26+00:00",
+      "seconds": 37,
+      "thumbnail": "three-prs-or-300.webp",
+      "phase": "contribute",
+      "transcript": [
+        "You can very well find instances where people have made three PRs and they got selected. And you can very well find instances where people have made 300 PRs and they still couldn't get selected because they were not doing the right thing.",
+        "In this world of AI, I can very well spin up Claude. I don't even have to prompt it with the right organization. I can just spin up Claude and be like, I want to create 50 pull requests. Just find an organization and create that. That is very well possible and anyone can do that. And because anyone can do that, this is not even important in the whole open source experience."
+      ],
+      "from": {
+        "video": "what-gsoc-mentors-look-for",
+        "at": "2:41"
+      }
+    },
+    {
+      "slug": "study-past-projects-before-the-org-list",
+      "id": "DUa1MsypIjE",
+      "kind": "short",
+      "title": "Is It Already Too Late to Start GSoC 2027?",
+      "description": "Before the organization list is out, Gunj Joshi would explore other people's past projects and read their proposals rather than contribute.",
+      "summary": [
+        "Gunj Joshi says that no matter how early you start contributing to an organization, there will be contributors who started well before you. If it is before the GSoC organizations are announced, Gunj would spend the time exploring other people's projects rather than contributing, and on understanding whole proposals. You can find the proposals of previous GSoC contributors."
+      ],
+      "label": "Study past projects first",
+      "question": "What should I do before the GSoC organizations are announced?",
+      "published": "2026-12-26T02:30:11+00:00",
+      "seconds": 30,
+      "thumbnail": "study-past-projects-before-the-org-list.webp",
+      "phase": "discover",
+      "transcript": [
+        "No matter how early you start contributing to an organization, there will be contributors who are contributing way before you. And if this period is before the time the GSoC organizations are announced, I honestly, I would just spend my time in exploring other people's projects rather than doing contributions myself.",
+        "Before that, I would just spend my whole time understanding whole proposals. You can also find proposals of previous contributors in GSoC."
+      ],
+      "from": {
+        "video": "recess-1-gunj-joshi-gsoc-mentor",
+        "at": "30:18"
+      },
+      "expires": {
+        "on": "2027-02-18",
+        "note": "Recorded before Google published the GSoC 2027 organizations on 18 February 2027. The new list is on the organizations page.",
+        "href": "orgs/"
+      }
+    },
+    {
+      "slug": "first-conference-abroad",
+      "id": "42FWCd9xm4Y",
+      "kind": "short",
+      "title": "How Far Can GSoC 2027 & Open Source Take You?",
+      "description": "Gunj Joshi's first conference abroad was FOSSASIA in Bangkok. That was the first time it all felt worth it in the end.",
+      "summary": [
+        "Gunj Joshi's first conference abroad was FOSSASIA in Bangkok. Gunj had a hard time explaining to peers that the trip was for a conference. That was the first time Gunj thought it is all worth it in the end.",
+        "The video description says it was FOSSASIA Summit 2025, and that contributing to open source took Gunj there."
+      ],
+      "label": "A first conference abroad",
+      "question": "Where can contributing to open source take you?",
+      "published": "2026-12-25T14:30:05+00:00",
+      "seconds": 19,
+      "thumbnail": "first-conference-abroad.webp",
+      "phase": "track",
+      "transcript": [
+        "First abroad conference of me was in Bangkok in FOSSASIA where I had a hard time explaining to my peers that I am going for a conference in Bangkok. That was the first time I thought that yeah, it all is worth it at the end."
+      ],
+      "from": {
+        "video": "recess-1-gunj-joshi-gsoc-mentor",
+        "at": "34:54"
+      }
+    },
+    {
+      "slug": "can-maintainers-tell-ai-wrote-your-pr",
+      "id": "8qlqzade-vU",
+      "kind": "short",
+      "title": "The Harsh Truth About Using AI in GSoC 2027",
+      "description": "Gunj Joshi says it is not very difficult for a maintainer to tell if a human or an AI wrote a pull request. One follow-up question settles it.",
+      "summary": [
+        "Gunj Joshi says it is not very difficult for a maintainer to judge, by looking at a pull request (PR), whether a human or an AI wrote it. If that is still not clear, it takes one follow-up question on the PR to find out who is behind it. If someone's first impression is that you are a bot and not a human, Gunj says you do not have a very good chance in that organization, and you only harm yourself and your own image.",
+        "The video description adds that every GSoC organization has its own AI policy. Always check it before you contribute."
+      ],
+      "label": "Is an AI-written PR obvious?",
+      "question": "Is it obvious when AI wrote a pull request?",
+      "published": "2026-12-25T02:30:28+00:00",
+      "seconds": 33,
+      "thumbnail": "can-maintainers-tell-ai-wrote-your-pr.webp",
+      "phase": "contribute",
+      "transcript": [
+        "If someone really thinks at your first impression that it's not a human, it's a bot, then you don't have a very good chance in that organization. It's not very difficult for a maintainer to judge by looking at the PR itself, who has written it. Is it a human or is it an AI? If still not, it just takes a one follow-up question on that PR to identify who is behind that PR.",
+        "It's just that you're just doing harm to yourself. You are worsening your own image, you are worsening your college, you are worsening your country and whatnot."
+      ],
+      "from": {
+        "video": "recess-1-gunj-joshi-gsoc-mentor",
+        "at": "24:51"
+      },
+      "official": {
+        "href": "https://developers.google.com/open-source/gsoc/resources/ai_guidance",
+        "text": "Google's GSoC AI guidance"
+      }
+    },
+    {
+      "slug": "follow-the-pattern-of-merged-prs",
+      "id": "GRw1O9oTmyw",
+      "kind": "short",
+      "title": "GSoC 2027: How My Mentor Got His First PR Merged",
+      "description": "Gunj Joshi did not fully understand the first few pull requests that got merged. The approach: look at merged pull requests and follow the pattern.",
+      "summary": [
+        "For the first few pull requests (PRs), which eventually got merged, Gunj Joshi did not know 100% what was going on behind the scenes. Gunj looked at other PRs that had been merged and followed the pattern, imitating what others had done. The clip ends on this advice: look at a past PR and try to do similar things in a different space.",
+        "The video description gives a search to try in the Pull Requests tab of any GitHub repository: is:pr is:merged"
+      ],
+      "label": "Copy the pattern of merged PRs",
+      "question": "How do I start contributing when I don't understand the code yet?",
+      "published": "2026-12-24T14:30:01+00:00",
+      "seconds": 29,
+      "thumbnail": "follow-the-pattern-of-merged-prs.webp",
+      "phase": "contribute",
+      "transcript": [
+        "For the first initial few pull requests that I did, which eventually got merged, even I didn't know what was going on 100% behind the scenes and why even I am doing this. I was just trying to follow the pattern. I was just seeing the other pull requests which were merged and I was just following the pattern imitating what others have done and then doing the same thing for my work.",
+        "Look at the past PR, try to do similar things in a different space."
+      ],
+      "from": {
+        "video": "recess-1-gunj-joshi-gsoc-mentor",
+        "at": "6:19"
+      }
+    },
+    {
+      "slug": "crack-gsoc-in-two-months-pitch",
+      "id": "ywbt7ewXDns",
+      "kind": "short",
+      "title": "The Harsh Reality of “Cracking” GSoC 2027 in 2 Months",
+      "description": "Gunj Joshi on schools that sell GSoC as something to \"crack in two months\": don't fall for it. I see GSoC becoming a business for many people.",
+      "summary": [
+        "I say I have been seeing GSoC slowly start to become a business for a lot of people. Gunj Joshi says there are different schools trying to turn GSoC into a product, with lines like \"crack GSoC in two months\" or \"10 students from our college cracked GSoC\". Gunj's advice is not to fall for any of that."
+      ],
+      "label": "“Crack GSoC in two months”?",
+      "question": "Can I crack GSoC in two months?",
+      "published": "2026-12-24T02:30:22+00:00",
+      "seconds": 23,
+      "thumbnail": "crack-gsoc-in-two-months-pitch.webp",
+      "phase": "learn",
+      "transcript": [
+        "KARAN: I've been seeing this where GSoC is slowly starting to become a business for a lot of people.",
+        "GUNJ: There are different schools, I would say, who are trying to commoditize GSoC. Crack GSoC in two months or crack GSoC 10 students from our college crack GSoC. All that. Just don't fall for all that"
+      ],
+      "from": {
+        "video": "recess-1-gunj-joshi-gsoc-mentor",
+        "at": "25:54"
+      }
+    },
+    {
+      "slug": "check-who-opened-the-issue",
+      "id": "ty9Q_UZZlSA",
+      "kind": "short",
+      "title": "Found a GitHub Issue? Don’t Start Coding Yet",
+      "description": "Before I pick an issue, I look at who opened it. Here it was a maintainer of the repository, so I can take the issue as legitimate.",
+      "summary": [
+        "When you look for issues to work on, always look first at who created the issue. In this case I go to the person's profile and see a maintainer of the repository. So I can assume the issue is legitimate and comes from an authentic source.",
+        "The video description adds that even an issue opened by a maintainer can already have someone working on it."
+      ],
+      "label": "Check who opened the issue",
+      "question": "How do I know an issue is worth working on?",
+      "published": "2027-01-01T02:30:29+00:00",
+      "seconds": 24,
+      "thumbnail": "check-who-opened-the-issue.webp",
+      "phase": "find_issues",
+      "transcript": [
+        "So it's always when you're looking for issues to work on, always look at first who the issue creator is or who is the person who is authoring that issue. In this case, if I go over the person's profile, he is a maintainer of this repository.",
+        "So I can assume that this issue is a legit issue and it is coming from an authentic source over here."
+      ],
+      "from": {
+        "video": "first-open-source-contribution",
+        "at": "24:06"
       }
     }
   ]

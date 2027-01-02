@@ -120,7 +120,7 @@ def test_the_videos_command_speaks_json_and_checks_the_phase() -> None:
 
 def test_the_videos_command_alone_lists_where_to_start() -> None:
     result = runner.invoke(app, ["videos"])
-    assert result.exit_code == 0 and "GSoC 2027 Is Here" in result.output
+    assert result.exit_code == 0 and "GSoC 2027: New Rules" in result.output
 
 
 def test_the_videos_command_says_what_to_try_when_nothing_matches() -> None:

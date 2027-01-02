@@ -85,7 +85,9 @@
  {
   "q": "how to fork and clone a repo",
   "best": "first-open-source-contribution@16:45",
-  "alts": []
+  "alts": [
+   "why-fork-instead-of-clone"
+  ]
  },
  {
   "q": "orgnization for beginners",
@@ -389,7 +391,9 @@
  {
   "q": "how many hours I have to give daily for gsoc",
   "best": "how-gsoc-selection-works@3:17",
-  "alts": []
+  "alts": [
+   "gsoc-project-sizes-hours-a-week"
+  ]
  },
  {
   "q": "sir how to start open source contribution as a fresher",
