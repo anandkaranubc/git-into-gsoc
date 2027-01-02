@@ -3051,7 +3051,7 @@
           "title": "Mistake 5: Avoiding difficult problems",
           "phase": "iterate",
           "answers": [
-            "should i avoid difficult problems and stay with easy issues",
+            "should i work on hard problems or stay with easy issues",
             "should i pick up old issues nobody has solved"
           ]
         },
@@ -3075,7 +3075,7 @@
         "In a day or two, I opened 20 pull requests (PRs) for good first issues, the small tasks a project sets aside for newcomers. I made the same mistake in every PR, because I did not have a review on my first one yet. That is why I think the quality of your contributions matters more than the quantity."
       ],
       "label": "Same mistake in 20 PRs",
-      "question": "Should I wait for a review before I open more pull requests?",
+      "question": "Should I open many pull requests before the first one is reviewed?",
       "published": "2027-01-02T02:30:27+00:00",
       "seconds": 20,
       "thumbnail": "same-mistake-in-20-pull-requests.webp",
@@ -3113,6 +3113,133 @@
         "video": "what-gsoc-mentors-look-for",
         "at": "9:30"
       }
+    },
+    {
+      "slug": "letter-to-a-future-gsoc-contributor",
+      "id": "0K0Kegnc4ow",
+      "kind": "story",
+      "title": "GSoC 2027: Am I Even Good Enough to Apply?",
+      "label": "A letter to a future contributor",
+      "description": "A letter to a future GSoC contributor: what I meant by \"start early\", what I cannot promise, and why helping one person already makes you a contributor.",
+      "summary": [
+        "I read a video version of A Letter to a Future GSoC Contributor, which I wrote for the stdlib blog. It is for anyone who looks at someone else's GitHub profile and wonders if they are good enough to apply. I say sorry if my advice to start early made you feel you were already late. What I wanted was for you to have time to be a beginner.",
+        "I first heard about GSoC in March 2024, and I did not get in that year. I cannot tell you that working hard enough will get you selected. I can tell you that the day you take a few minutes to help someone who is stuck, you are already a contributor."
+      ],
+      "outcome": "What I meant by \"start early\", and what stays true if you are not selected.",
+      "for": "Anyone who wonders if they are good enough to apply, or who is trying again after a rejection.",
+      "published": "2027-01-01T14:30:04+00:00",
+      "seconds": 465,
+      "thumbnail": "letter-to-a-future-gsoc-contributor.webp",
+      "transcript": "transcripts/letter-to-a-future-gsoc-contributor.md",
+      "notes": "notes/letter-to-a-future-gsoc-contributor.md",
+      "phases": [
+        "learn",
+        "track"
+      ],
+      "chapters": [
+        {
+          "at": "0:00",
+          "title": "Am I even good enough to apply?",
+          "phase": "learn",
+          "answers": [
+            "am i even good enough to apply for gsoc",
+            "i feel behind when i look at other people's github profiles"
+          ]
+        },
+        {
+          "at": "0:26",
+          "title": "Why I wrote this letter",
+          "phase": "learn",
+          "answers": [
+            "where can i read the letter to a future gsoc contributor"
+          ]
+        },
+        {
+          "at": "1:03",
+          "title": "Dear future GSoC contributor",
+          "phase": "learn",
+          "answers": [
+            "i feel like i am already late for gsoc"
+          ]
+        },
+        {
+          "at": "1:26",
+          "title": "The year I didn't get selected",
+          "phase": "track",
+          "answers": [
+            "did you get into gsoc the first time you applied"
+          ]
+        },
+        {
+          "at": "2:17",
+          "title": "What I really meant by “start early”",
+          "phase": "learn",
+          "answers": [
+            "why do people say start early for gsoc",
+            "is it normal to need a whole afternoon for one failing test"
+          ]
+        },
+        {
+          "at": "2:46",
+          "title": "I wanted to get selected too",
+          "phase": "learn",
+          "answers": [
+            "is it wrong to care so much about getting selected"
+          ]
+        },
+        {
+          "at": "3:22",
+          "title": "Someone else's first pull request",
+          "phase": "contribute",
+          "answers": [
+            "can my first pull request help someone else"
+          ],
+          "try": {
+            "href": "docs/guide/06-first-contribution/",
+            "text": "Make a first contribution"
+          }
+        },
+        {
+          "at": "4:12",
+          "title": "Giving someone their Sunday back",
+          "phase": "community",
+          "answers": [
+            "how can i help a newcomer who is stuck on the same error",
+            "should i help someone who is applying for the same project"
+          ],
+          "try": {
+            "href": "docs/guide/05-choose-an-issue/#introduce-yourself-to-the-community",
+            "text": "Introduce yourself"
+          }
+        },
+        {
+          "at": "5:04",
+          "title": "What if you still don't get selected?",
+          "phase": "track",
+          "answers": [
+            "what if i work hard and still do not get selected",
+            "is it okay to be disappointed about gsoc"
+          ],
+          "try": {
+            "href": "docs/guide/08-track-progress/",
+            "text": "Keep track of your progress"
+          }
+        },
+        {
+          "at": "5:57",
+          "title": "One day, someone might open your GitHub",
+          "phase": "track",
+          "answers": [
+            "what should i do when a beginner messages me for help"
+          ]
+        },
+        {
+          "at": "6:51",
+          "title": "The phone call home",
+          "phase": "track",
+          "answers": []
+        }
+      ]
     }
   ]
 }
