@@ -27,7 +27,7 @@
 - **Weekly office hours.** Besides the group chat, stdlib holds office hours every week, open to anyone who uses or contributes to the library, for questions and feedback ([12:46](#t-766), [13:06](#t-786)).
 - **The benchmark fix.** In stdlib's community channel, people discussed that some benchmark implementations were wrong. Nobody had opened an issue ([15:14](#t-914), [15:36](#t-936)). I fixed one of them, opened a PR, then created an issue and linked my PR to it ([15:56](#t-956), [16:16](#t-976)). I call it my major breakthrough as a contributor: my work started to look different from other contributors' and caught the maintainers' attention ([16:16](#t-976), [16:36](#t-996)).
 - **The proposal.** The deadline was approaching around February or early March ([20:33](#t-1233)). I submitted my proposal early and got feedback from maintainers and from other contributors, then was selected as a contributor for stdlib ([22:22](#t-1342), [22:43](#t-1363)).
-- **Becoming a mentor.** I kept contributing after my project and became a mentor for GSoC 2026. I found that step easier than becoming a contributor, because by then I knew what the organization wanted ([22:43](#t-1363), [23:03](#t-1383), [23:26](#t-1406)).
+- **Becoming a mentor.** I kept contributing after my project and became a mentor for GSoC 2026. I found that step easier than becoming a contributor, because by then I knew what the organization wanted ([22:43](#t-1363), [23:03](#t-1383), [23:26](#t-1406)). Google's [FAQ](https://developers.google.com/open-source/gsoc/faq) says that once you have been a mentor or an organization admin, you cannot go back to being a GSoC contributor.
 
 ## Common mistakes
 

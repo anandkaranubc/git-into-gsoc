@@ -1,6 +1,6 @@
 ## Key takeaways
 
-**Google made these changes because people were gaming the system with AI.** I explain that Google saw applicants rely heavily on AI to make contributions without being part of the community, which is the whole purpose of GSoC. Most of the 2027 changes respond to that. [0:00](#t-0), [0:23](#t-23)
+**My reading: Google made these changes because people were gaming the system with AI.** I explain that Google saw applicants rely heavily on AI to make contributions without being part of the community, which is the whole purpose of GSoC. Most of the 2027 changes respond to that. [0:00](#t-0), [0:23](#t-23)
 
 **You can now submit two proposals instead of three.** Earlier you could submit three across different organizations and projects. I do not see this as a big change: two is enough for a main proposal and a backup. [0:38](#t-38)
 
@@ -39,7 +39,7 @@ I encourage you to check Google's blog post and the official timeline for detail
 - If you have not made a first contribution, or do not know which organization you want, look at organizations selected in past years, think about your interests and find the right fit. [6:18](#t-378)
 - If you have made a first contribution and know your organization, put more effort into being involved in its community rather than only your technical skills. [6:30](#t-390)
 
-**Google's contributor information sessions.** Google runs official information sessions for future contributors. I encourage you to attend at least one to hear what Google is looking for. [5:55](#t-355), [6:08](#t-368) The video description lists identical sessions, so you only need one. The last three: January 7, 2027 at 14:00 UTC; January 13, 2027 at 17:00 UTC; and January 21, 2027 at 02:00 UTC. Check the official GSoC calendar for changes before you join.
+**Google's contributor information sessions.** Google runs official information sessions for future contributors. I encourage you to attend at least one to hear what Google is looking for. [5:55](#t-355), [6:08](#t-368) The video description lists identical sessions, so you only need one. The last three: January 7, 2027 at 14:00 UTC; January 13, 2027 at 17:00 UTC; and January 21, 2027, which Google writes as "200 UTC". I read that as 02:00 UTC. Check Google's announcement before you join.
 
 ## Common mistakes
 
@@ -68,7 +68,7 @@ git-into-gsoc orgs --tech python --topics science
 - Eligibility and FAQ, including the proposal limit: <https://developers.google.com/open-source/gsoc/faq>
 - Program rules: <https://summerofcode.withgoogle.com/rules>
 - AI guidance for contributors: <https://developers.google.com/open-source/gsoc/resources/ai_guidance>
-- Information session announcement with joining links: <https://groups.google.com/g/google-summer-of-code-announce/c/h__Bop_koG0>
+- Google's message to its announcement list, with the 2027 changes and the information session links: <https://groups.google.com/g/google-summer-of-code-announce/c/h__Bop_koG0>
 - Official GSoC calendar: <https://calendar.google.com/calendar/embed?src=gsummerofcode%40gmail.com>
 - Contributor guide: <https://google.github.io/gsocguides/student/>
 

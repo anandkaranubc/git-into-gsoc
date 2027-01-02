@@ -1417,7 +1417,8 @@
       "title": "Becoming a GSoC mentor is easier than getting in",
       "description": "Getting in as a contributor was the hard part. After my GSoC 2025 project I kept contributing to stdlib, and in 2026 I was a mentor.",
       "summary": [
-        "Becoming a mentor is much easier than becoming a contributor, because by then you already have the experience and the mindset of what the organization really wants. After my GSoC project, I kept contributing to the organization. Think of it as having one year of experience in a codebase and then applying to GSoC again. That's how I became a mentor for GSoC 2026."
+        "Becoming a mentor is much easier than becoming a contributor, because by then you already have the experience and the mindset of what the organization really wants. After my GSoC project, I kept contributing to the organization. Think of it as having one year of experience in a codebase and then applying to GSoC again. That's how I became a mentor for GSoC 2026.",
+        "One thing to know before you take this path: Google's FAQ says that once you have been a mentor or an organization admin, you cannot go back to being a GSoC contributor."
       ],
       "label": "From contributor to mentor",
       "question": "How do you become a GSoC mentor?",
@@ -1432,6 +1433,10 @@
       "from": {
         "video": "gsoc-rejection-to-mentor",
         "at": "22:55"
+      },
+      "official": {
+        "href": "https://developers.google.com/open-source/gsoc/faq",
+        "text": "Official GSoC FAQ"
       }
     },
     {
@@ -3320,8 +3325,8 @@
         "at": "3:17"
       },
       "official": {
-        "href": "https://developers.google.com/open-source/gsoc/faq",
-        "text": "Official GSoC FAQ"
+        "href": "https://developers.google.com/open-source/gsoc/help/accepted-students",
+        "text": "Google on project sizes and lengths"
       },
       "expires": {
         "on": "2027-11-10",
@@ -3441,7 +3446,7 @@
       "description": "Three quick answers as I give them: two proposals to the same organization, a project that is not on the ideas list, and working on after a rejection.",
       "summary": [
         "I answer three questions. Can you apply to two different projects with the same organization? I say yes: the two-proposal limit for 2027 applies across all organizations, including proposals with the same organization. Can you apply for a project that is not on the organization's ideas list? I say yes, provided the organization is also interested in that idea and has someone willing to mentor. Can you continue working on your proposed project even if you are not selected? Yes.",
-        "The video description adds that for GSoC 2027 you get two proposals in total, and only one can be accepted. Google's FAQ states that limit. The other answers are my own."
+        "The video description adds that for GSoC 2027 you get two proposals in total, and only one can be accepted. The program rules set that limit, and they do not say the two must go to different organizations. They also say a proposal may be for a project that is not on an organization's ideas list."
       ],
       "label": "Two proposals, one org?",
       "question": "Can I apply to two projects in the same GSoC organization?",
@@ -3458,8 +3463,8 @@
         "at": "16:36"
       },
       "official": {
-        "href": "https://developers.google.com/open-source/gsoc/faq",
-        "text": "Official GSoC FAQ"
+        "href": "https://summerofcode.withgoogle.com/rules",
+        "text": "GSoC program rules"
       },
       "expires": {
         "on": "2027-11-10",
