@@ -378,8 +378,13 @@ FILTER_SCRIPT = """<script>
       var d = doors[slug];
       var card = document.querySelector('.org-card[data-slug="' + slug + '"]');
       function on() {
-        if (note) note.innerHTML = "<b></b> " + d.getAttribute("data-fact");
-        if (note) note.firstChild.textContent = d.getAttribute("data-name");
+        if (note) {
+          // Built as text, never parsed as markup: the fact comes from the snapshot.
+          var name = document.createElement("b");
+          name.textContent = d.getAttribute("data-name");
+          note.textContent = " " + d.getAttribute("data-fact");
+          note.insertBefore(name, note.firstChild);
+        }
         if (card) card.classList.add("lit");
       }
       function off() { if (note) note.textContent = note.getAttribute("data-idle"); if (card) card.classList.remove("lit"); }
@@ -541,7 +546,7 @@ def _day_month(at: datetime) -> str:
 
 def season_line(year: int, *, now: datetime | None = None) -> str:
     """Where the ``year`` program stands, for the home page: the next date that matters to
-    someone who wants to apply. True on the day the page is built (it rebuilds weekly)."""
+    someone who wants to apply. True on the day the page is built (it rebuilds daily)."""
     now = now or datetime.now(UTC)
     at = {m["name"]: _parse_at(m) for m in (load_history().get(year) or {}).get("milestones") or []}
     if not {"org_announce_public", "contributor_proposals_open", "proposal_deadline"} <= set(at):
@@ -730,13 +735,20 @@ def start_here(
     return f'<h2>Start here</h2>\n        <ol class="steps">{"".join(f"<li>{s}</li>" for s in steps)}</ol>'
 
 
+def _count(value: object) -> int:
+    """A count from the snapshot as a whole number, and 0 for anything that is not one."""
+    return value if isinstance(value, int) and not isinstance(value, bool) and value > 0 else 0
+
+
 def org_facts(
     ideas: dict[str, Any], github: dict[str, Any], years: dict[int, int], year: int
 ) -> str:
     """What decides it, as a row of numbers. A fact the snapshot does not have is left out."""
 
     def fact(number: object, words: str, extra: str = "") -> str:
-        return f"<li><b>{number}</b>{extra} <span>{escape(words)}</span></li>"
+        # Escaped like every other value from the snapshot. This one was not, and a string
+        # planted in "beginner_issues_year" reached the page as live markup (2027-01-02).
+        return f"<li><b>{escape(str(number))}</b>{extra} <span>{escape(words)}</span></li>"
 
     # Every page is for an organization on the ``year`` list. Without that year in the archive,
     # the archive is behind the list, and a hollow door would say it is not taking part.
@@ -755,7 +767,7 @@ def org_facts(
     if line:
         number, _, words = line.partition(" ")
         facts.append(fact(number, words))
-    issues = github.get("beginner_issues_year")
+    issues = _count(github.get("beginner_issues_year"))
     if issues:
         facts.append(fact(issues, f"beginner issue{'s' if issues != 1 else ''} last year"))
     return f'<ul class="facts">{"".join(facts)}</ul>'
@@ -1345,17 +1357,27 @@ START_SCRIPT = """<script>
       if (result.hours_advice) {
         advice.querySelector("b").textContent = result.hours_advice.lead;
         advice.querySelector("span").textContent = " " + result.hours_advice.rest + " ";
-        advice.querySelector("a").href = result.hours_advice.url;
+        // The one result field that becomes a link: only a web address may.
+        var more = advice.querySelector("a");
+        if (/^https:\\/\\//.test(result.hours_advice.url)) more.href = result.hours_advice.url;
+        else more.remove();
       } else advice.remove();
       // The same answers for the terminal, then each next step as a comment and its command.
       var script = result.commands.slice();
-      result.next_steps.forEach(function (step) { script.push("", "# " + step.title, step.command); });
-      // Comment and blank lines stay plain text so a long step title can still wrap.
+      // A step's title holds an organization's name as Google lists it, and it is there to
+      // be read, not run. zsh, the default shell on a Mac, does not treat "#" as a comment
+      // at its prompt: a pasted title ran as a command named "#", its words were expanded
+      // first, and an apostrophe ("St. Jude Children's Research Hospital") left the shell
+      // waiting at "quote>". So a title is one line, and the stylesheet keeps ".term .c" out
+      // of a selection, which keeps it out of what is copied.
+      result.next_steps.forEach(function (step) {
+        script.push("", "# " + String(step.title).replace(/\\s+/g, " "), step.command);
+      });
       var code = out.querySelector("[data-commands]");
       script.forEach(function (line, i) {
         if (i) code.appendChild(document.createTextNode("\\n"));
         if (line && line.charAt(0) !== "#") command_parts(code, line);
-        else code.appendChild(document.createTextNode(line));
+        else if (line) code.appendChild(el("span", "c", line));
       });
       // No "smooth" here: the stylesheet scrolls smoothly unless the visitor asked for less motion.
       page.scrollIntoView({ block: "start" });
@@ -1727,7 +1749,7 @@ def plan_page(
       <tbody>{rows}</tbody>
     </table>
     <p class="fine">{hour_note}{escape(spread)} {source} {announced}</p>
-    {_final_work_note(program) if official else ""}
+    {_final_work_note(program, year) if official else ""}
     </section>
     <section class="plan-todo">
     <h2>{"What to do before then" if closes or not official else "How to prepare"}</h2>
@@ -1753,8 +1775,9 @@ def plan_page(
         You cannot:
         <ul>
           <li>have been accepted twice before, or have been a GSoC mentor or organization admin</li>
-          <li>live in a country under a US embargo, or in Russia or Belarus</li>
-          <li>be close family of a mentor in the same organization</li>
+          <li>live in a country under a US embargo, or be from Russia, Belarus or the DNR or LNR regions</li>
+          <li>work for Google, a GSoC organization or a company tied to either, as an employee, intern, contractor, officer or director</li>
+          <li>be immediate family of a mentor or admin in the same organization, or live with one</li>
         </ul>
         (<a href="{GSOC_FAQ_URL}#eligibility">Google's FAQ</a>; the <a href="{GSOC_RULES_URL}">program rules</a> have the full list)</li>
       <li><strong>The stipend depends on the project's size and the country you live in.</strong> <a href="https://developers.google.com/open-source/gsoc/help/student-stipends">Google's stipend page</a> has the amounts.</li>
@@ -1769,9 +1792,18 @@ def plan_page(
     return html + FOOT + (LOCAL_TIME_SCRIPT if deadline else "")
 
 
-def _final_work_note(program: dict[str, Any]) -> str:
+# The last moment anyone can hand in final work, for a project with an approved longer
+# schedule. Google's timeline page states it and the program API does not, so it is kept
+# here by hand, one entry a year. 2027: "November 1 - 18:00 UTC Final date for all GSoC
+# contributors to submit their final work product and final evaluation" (read 2027-01-02).
+# Without an entry the page points to the timeline instead of naming a date.
+LAST_SUBMISSION = {2027: datetime(2027, 11, 1, 18, tzinfo=UTC)}
+
+
+def _final_work_note(program: dict[str, Any], year: int) -> str:
     """When a contributor's own work is due. The table's last row is the end of the whole
-    program, months later, and read alone it looks like the contributor's date."""
+    program, and read alone it looks like the contributor's date: it is the day the program
+    closes, nine days after the last moment a longer project can hand in work."""
     due = {
         m["project_size"]: _parse_at(m)
         for m in program["milestones"]
@@ -1779,10 +1811,17 @@ def _final_work_note(program: dict[str, Any]) -> str:
     }
     if not {"small", "large"} <= set(due):
         return ""
+    last = LAST_SUBMISSION.get(year)
+    timeline = "https://developers.google.com/open-source/gsoc/timeline"
+    longer = (
+        f'and <a href="{timeline}">no later than {_day(last)}</a>, {last:%H:%M} UTC.'
+        if last
+        else f'on the last date for final work in <a href="{timeline}">Google\'s timeline</a>.'
+    )
     return (
         f'<p class="fine">Your final work is due earlier than the program ends: on '
         f"{_day(due['small'])} for a standard small project, and on {_day(due['large'])} for a "
-        f"standard medium or large one. An approved longer project ends later.</p>"
+        f"standard medium or large one. An approved longer project ends later, {longer}</p>"
     )
 
 

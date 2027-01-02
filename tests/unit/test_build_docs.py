@@ -65,6 +65,54 @@ def test_every_docs_page_is_rendered_with_its_links_and_anchors(tmp_path: Path) 
     assert '"@type": "BreadcrumbList"' in guide
 
 
+def _to_html(markdown: str) -> subprocess.CompletedProcess[str]:
+    """Render one Markdown string with the docs builder, in its own process as the build runs it."""
+    code = "import sys, build_docs; print(build_docs.to_html(sys.stdin.read())[0])"
+    return subprocess.run(
+        [sys.executable, "-c", code],
+        input=markdown,
+        cwd=ROOT / "scripts",
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def test_a_docs_page_cannot_carry_raw_html_beyond_a_fold() -> None:
+    # CommonMark passes raw HTML through. GitHub's preview of a docs page strips a <script>,
+    # so a pull request could add one that looks like nothing there and runs on the site.
+    fold = _to_html(
+        "<details>\n<summary>More</summary>\n\nText.\n\n</details>\n"
+        "<!-- generated:install-links -->\n\n<!--\nsecond line\n-->"
+    )
+    assert fold.returncode == 0 and "<summary>More</summary>" in fold.stdout
+    for hostile in (
+        "<script>alert(1)</script>",
+        "Hello <img src=x onerror=alert(1)> there",
+        '<a href="javascript:alert(1)">x</a>',
+        "<details open ontoggle=alert(1)>\n\nx\n\n</details>",
+        "| a |\n| - |\n| <b onclick=alert(1)>x</b> |",
+        "<DETAILS ONTOGGLE=alert(1) open>\n\nx\n\n</details>",
+        # A first version looked for whole tags and missed these three, each of which ran
+        # in Chromium. A tag with no closing bracket: the browser closes it at the next one.
+        "<details\nopen\nontoggle=alert(1)\n\nNext.",
+        "Text.\n\n<script\nsrc=https://example.com/x.js",
+        "<div\nonmouseover=alert(1)\n\nNext.",
+        # And two comment forms that end a comment early, so what follows is live.
+        "<!--> <script>alert(1)</script> -->",
+        "<!---> <script>alert(1)</script> -->",
+        "<!-- x --!>\n<script>alert(1)</script>\n-->",
+        "<!-- a -- b --> <b>x</b>",
+        "<![CDATA[ <script>alert(1)</script> ]]>",
+        "<?php echo 1 ?>",
+    ):
+        refused = _to_html(hostile)
+        assert refused.returncode != 0 and "Raw HTML" in refused.stderr, hostile
+    # Angle brackets in code or in plain words are not HTML.
+    plain = _to_html("Use `<org>` here, and 3 < 4.\n\n```\n<script>x</script>\n```")
+    assert plain.returncode == 0 and "&lt;script&gt;" in plain.stdout
+
+
 def test_docs_pages_join_the_sitemap_once(tmp_path: Path) -> None:
     (tmp_path / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'

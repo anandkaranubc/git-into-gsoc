@@ -2376,7 +2376,8 @@ class GSoCToolkit:
             "To take part you must be 18 or older when you register, a student or a beginner "
             "to open source, and eligible to work in the country you live in. You cannot take part "
             "if you have been accepted twice, have been a GSoC mentor or organization admin, or "
-            "live in a country under a US embargo, or in Russia or Belarus. The program rules "
+            "live in a country under a US embargo, or are from Russia, Belarus or the DNR or "
+            "LNR regions. The program rules "
             f"list the rest: {GSOC_RULES_URL}. Source: {GSOC_FAQ_URL}"
         )
         return notes
