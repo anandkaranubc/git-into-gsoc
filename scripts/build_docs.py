@@ -178,7 +178,7 @@ def rewrite_links(text: str, source: Path, root: str) -> str:
 # menu keep the short name.
 SEARCH_TITLE = {
     "docs/": "GSoC beginner guide, in five steps",
-    "docs/guide/01-understand-gsoc/": "What is GSoC, and who can apply?",
+    "docs/guide/01-understand-gsoc/": "What is GSoC, and how does applying work?",
     "docs/guide/04-find-organizations/": "How to find a GSoC organization that fits you",
     "docs/guide/05-choose-an-issue/": "How to pick a repository and a good first issue",
     "docs/guide/06-first-contribution/": "How to make your first open source contribution",
@@ -329,6 +329,9 @@ def build(out: Path) -> list[str]:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(render(source), encoding="utf-8")
         paths.append(path)
+    # A renamed page would lose its title without a word.
+    if unknown := sorted(set(SEARCH_TITLE) - set(paths)):
+        raise SystemExit(f"SEARCH_TITLE names pages that docs/ does not have: {unknown}")
     add_to_sitemap(out / "sitemap.xml", paths)
     return paths
 
