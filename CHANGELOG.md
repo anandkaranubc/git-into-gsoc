@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.31.0](https://github.com/anandkaranubc/git-into-gsoc/compare/v0.30.0...v0.31.0) (2027-01-02)
+
+
+### Features
+
+* **site:** cut the clutter and end every answer in a next step ([#533](https://github.com/anandkaranubc/git-into-gsoc/issues/533)) ([e8ae2be](https://github.com/anandkaranubc/git-into-gsoc/commit/e8ae2be8c695e94d9969407e8c358219fd854c27))
+* **site:** title the guide steps with the question a person types ([#539](https://github.com/anandkaranubc/git-into-gsoc/issues/539)) ([669c47b](https://github.com/anandkaranubc/git-into-gsoc/commit/669c47b3531e2f85b5ea4b24614116ca8921ebdb))
+* **videos:** add the 19 videos published since 23 December ([#537](https://github.com/anandkaranubc/git-into-gsoc/issues/537)) ([84899d3](https://github.com/anandkaranubc/git-into-gsoc/commit/84899d3aca92c64a61c1c643acfef5b8750548da))
+
+
+### Bug Fixes
+
+* **ideas:** stop reading page headings, blanks, and code as project ideas ([#534](https://github.com/anandkaranubc/git-into-gsoc/issues/534)) ([2fb69f1](https://github.com/anandkaranubc/git-into-gsoc/commit/2fb69f1c961c8b1506ee7b9bfe03374aa9090e52))
+* **site:** correct the end date and who cannot apply, and treat snapshot data as text ([#538](https://github.com/anandkaranubc/git-into-gsoc/issues/538)) ([2366ccc](https://github.com/anandkaranubc/git-into-gsoc/commit/2366ccca64220d6093c812c45a0061eb812b11cf))
+* **site:** dock the video player only while it plays, and show focus on the start form ([#540](https://github.com/anandkaranubc/git-into-gsoc/issues/540)) ([7342c42](https://github.com/anandkaranubc/git-into-gsoc/commit/7342c427f3880e3a1067250464a35a6f19eb4339))
+
 ## [0.30.0](https://github.com/anandkaranubc/git-into-gsoc/compare/v0.29.3...v0.30.0) (2026-12-24)
 
 
