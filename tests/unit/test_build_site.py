@@ -692,3 +692,40 @@ def test_the_dates_page_names_no_deadline_that_has_passed() -> None:
     assert "What to do before then" in page("2099-03-30T18:00:00Z")
     after = page("2020-03-30T18:00:00Z")
     assert "How to prepare</h2>" in after and "before then" not in after
+
+
+def test_the_home_page_example_is_what_the_matcher_answers(tmp_path: Path) -> None:
+    # The card was written by hand: "6 ideas in 2026: 4 easy, 2 medium" was true on the day
+    # and nothing kept it so. It is one real answer of the matcher now, redrawn at every
+    # build. Which answers and which organization to show are choices (EXAMPLE, EXAMPLE_ORG);
+    # the reasons, the idea counts and the sources are the matcher's.
+    official, signals, _ = build_site.load(build_site.DATA)
+    data = build_site.start_data(official, signals)
+    found = build_site.answer(build_site.load_index(data), **build_site.EXAMPLE)["organizations"]
+    assert found, "the example's answers match no organization"
+    shown = next((o for o in found if o["slug"] == build_site.EXAMPLE_ORG), found[0])
+    card = build_site.home_example(official, signals)
+    assert f"<figcaption>Example: {build_site.EXAMPLE_SAYS}</figcaption>" in card
+    assert f"<h3>{shown['name']}</h3>" in card
+    for line in shown["evidence"]:
+        assert build_site.escape(line) in card
+    if shown.get("ideas"):
+        assert build_site.escape(shown["ideas"]) in card
+    # The words of the caption are the answers the matcher was given.
+    for word in build_site.EXAMPLE.values():
+        assert word in build_site.EXAMPLE_SAYS.lower()
+    # The build puts the card into the home page, and leaves the rest of it alone.
+    home = tmp_path / "index.html"
+    home.write_text(
+        '<p class="season">old</p>\n<figure class="example">\n  <h3>Someone Else</h3>\n'
+        "</figure>\n<p>after</p>\n",
+        encoding="utf-8",
+    )
+    build_site.refresh_home(home, card)
+    text = home.read_text(encoding="utf-8")
+    assert "Someone Else" not in text and f"<h3>{shown['name']}</h3>" in text
+    assert text.count('<figure class="example">') == 1 and text.endswith(
+        "</figure>\n<p>after</p>\n"
+    )
+    # An organization that is not among the answers is never shown in its place.
+    assert "<h3>" in card and card.count("<h3>") == 1
