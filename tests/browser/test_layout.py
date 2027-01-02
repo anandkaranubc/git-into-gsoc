@@ -797,12 +797,15 @@ def test_the_home_heading_is_two_lines_at_the_widths_where_it_broke(
     page.context.close()
 
 
-@pytest.mark.parametrize("width", [701, 712, 720, 733, 736, 760])
+@pytest.mark.parametrize("width", [701, 712, 720, 733, 736])
 def test_the_header_is_one_row_between_a_phone_and_a_laptop(
     browser: Any, site: Path, width: int
 ) -> None:
     # The long header needs 676 px of column and was switched on at 701 px of window, so
     # from 701 to 733 px it took two rows, 96 px instead of 57: a 1440 px laptop at 200%.
+    # Up to 736 px only: past it the long header shows, and whether that fits in one row
+    # depends on the font. These tests block the web font, and Linux's fallback is wider
+    # than the site's own (at 760 px it wraps there, and fits with Instrument Sans).
     page = _open(browser, site, "orgs/index.html", width, 900)
     height = page.locator("header").bounding_box()["height"]
     assert height <= 70, f"{width} px: the header is {height} px tall"
