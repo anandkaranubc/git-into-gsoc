@@ -3412,7 +3412,7 @@
       "id": "-V5GLOQly7s",
       "kind": "short",
       "title": "Nobody Replied to Your First Pull Request. Now What?",
-      "description": "Don't tag a reviewer the moment you open a pull request. I wait at least 24 hours, then politely ask the maintainer who merged a similar change.",
+      "description": "Don't tag a reviewer the moment you open a pull request. Wait at least 24 hours. After days with no reply, I politely ask a maintainer for a review.",
       "summary": [
         "I would not tag a reviewer the moment you open a pull request (PR). If the checks are not passing or some tests are failing, do not request a review from anyone. Once the PR is open, first wait at least 24 hours for a review from any maintainer.",
         "What I do next is go back to the reference issue or the reference PR that was merged, and look at which maintainer merged that change. If they have not responded to my PR in a matter of days, I comment on it and ask for their review and feedback in a very polite way. This is how I handle it. The video description adds that every project works differently, so check its contribution guidelines."
@@ -3550,7 +3550,7 @@
       "id": "8qlqzade-vU",
       "kind": "short",
       "title": "The Harsh Truth About Using AI in GSoC 2027",
-      "description": "Gunj Joshi says a maintainer can often tell from a pull request whether a human or an AI wrote it, and one follow-up question settles it.",
+      "description": "Gunj Joshi says it is not very difficult for a maintainer to tell if a human or an AI wrote a pull request. One follow-up question settles it.",
       "summary": [
         "Gunj Joshi says it is not very difficult for a maintainer to judge, by looking at a pull request (PR), whether a human or an AI wrote it. If that is still not clear, it takes one follow-up question on the PR to find out who is behind it. If someone's first impression is that you are a bot and not a human, Gunj says you do not have a very good chance in that organization, and you only harm yourself and your own image.",
         "The video description adds that every GSoC organization has its own AI policy. Always check it before you contribute."
