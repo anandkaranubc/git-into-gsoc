@@ -20,6 +20,7 @@ from scripts.build_site import (  # noqa: E402
     ANALYTICS,
     FILTER_SCRIPT,
     KEEP_ANSWER_LOCAL,
+    LAST_SUBMISSION,
     PATH,
     PLAN_PATH,
     PLAN_YEAR,
@@ -319,6 +320,33 @@ def test_plan_page_says_when_a_contributors_own_work_is_due() -> None:
     page = plan_page(2099, {2099: {"milestones": milestones}}, [])
     assert "26 Jul 2099 for a standard small project" in page and "on 23 Aug 2099 for a" in page
     assert "Your final work is due" not in plan_page(2100, {2099: {"milestones": milestones}}, [])
+    # A longer project: the table's last row read as its date. Google's timeline has an
+    # earlier one ("November 1 - 18:00 UTC Final date for all GSoC contributors to submit"),
+    # which the program API does not carry. A year without that date names no date.
+    assert "ends later, on the last date for final work in" in page
+    real = plan_page(2027, build_site.load_history(), [])
+    assert "An approved longer project ends later, and" in real
+    assert "no later than 1 Nov 2027</a>, 18:00 UTC." in real
+    # Before the program's own last day, always.
+    ends = next(
+        m for m in build_site.load_history()[2027]["milestones"] if m["name"] == "program_end"
+    )
+    assert LAST_SUBMISSION[2027].isoformat() < ends["datetime"].replace("Z", "+00:00")
+
+
+def test_the_dates_page_names_who_cannot_take_part_as_the_rules_do() -> None:
+    # The list had embargoed countries and a mentor's family only. The program rules also
+    # exclude employees, interns and contractors of Google or the organization, an admin's
+    # family, and anyone sharing a home with a mentor or admin; the FAQ names the regions.
+    page = plan_page(2027, build_site.load_history(), [])
+    assert (
+        "work for Google or for a GSoC organization, as an employee, intern or contractor" in page
+    )
+    assert (
+        "immediate family of a mentor or admin in the same organization, or live with one" in page
+    )
+    assert "Russia, Belarus or the DNR or LNR regions" in page
+    assert "the <a href=" in page and "program rules</a> have the full list" in page
 
 
 def test_plan_page_puts_the_introduction_before_the_first_pull_request() -> None:

@@ -1743,7 +1743,7 @@ def plan_page(
       <tbody>{rows}</tbody>
     </table>
     <p class="fine">{hour_note}{escape(spread)} {source} {announced}</p>
-    {_final_work_note(program) if official else ""}
+    {_final_work_note(program, year) if official else ""}
     </section>
     <section class="plan-todo">
     <h2>{"What to do before then" if closes or not official else "How to prepare"}</h2>
@@ -1769,8 +1769,9 @@ def plan_page(
         You cannot:
         <ul>
           <li>have been accepted twice before, or have been a GSoC mentor or organization admin</li>
-          <li>live in a country under a US embargo, or in Russia or Belarus</li>
-          <li>be close family of a mentor in the same organization</li>
+          <li>live in a country under a US embargo, or in Russia, Belarus or the DNR or LNR regions</li>
+          <li>work for Google or for a GSoC organization, as an employee, intern or contractor</li>
+          <li>be immediate family of a mentor or admin in the same organization, or live with one</li>
         </ul>
         (<a href="{GSOC_FAQ_URL}#eligibility">Google's FAQ</a>; the <a href="{GSOC_RULES_URL}">program rules</a> have the full list)</li>
       <li><strong>The stipend depends on the project's size and the country you live in.</strong> <a href="https://developers.google.com/open-source/gsoc/help/student-stipends">Google's stipend page</a> has the amounts.</li>
@@ -1785,9 +1786,18 @@ def plan_page(
     return html + FOOT + (LOCAL_TIME_SCRIPT if deadline else "")
 
 
-def _final_work_note(program: dict[str, Any]) -> str:
+# The last moment anyone can hand in final work, for a project with an approved longer
+# schedule. Google's timeline page states it and the program API does not, so it is kept
+# here by hand, one entry a year. 2027: "November 1 - 18:00 UTC Final date for all GSoC
+# contributors to submit their final work product and final evaluation" (read 2027-01-02).
+# Without an entry the page points to the timeline instead of naming a date.
+LAST_SUBMISSION = {2027: datetime(2027, 11, 1, 18, tzinfo=UTC)}
+
+
+def _final_work_note(program: dict[str, Any], year: int) -> str:
     """When a contributor's own work is due. The table's last row is the end of the whole
-    program, months later, and read alone it looks like the contributor's date."""
+    program, and read alone it looks like the contributor's date: it is the day the program
+    closes, nine days after the last moment a longer project can hand in work."""
     due = {
         m["project_size"]: _parse_at(m)
         for m in program["milestones"]
@@ -1795,10 +1805,17 @@ def _final_work_note(program: dict[str, Any]) -> str:
     }
     if not {"small", "large"} <= set(due):
         return ""
+    last = LAST_SUBMISSION.get(year)
+    timeline = "https://developers.google.com/open-source/gsoc/timeline"
+    longer = (
+        f'and <a href="{timeline}">no later than {_day(last)}</a>, {last:%H:%M} UTC.'
+        if last
+        else f'on the last date for final work in <a href="{timeline}">Google\'s timeline</a>.'
+    )
     return (
         f'<p class="fine">Your final work is due earlier than the program ends: on '
         f"{_day(due['small'])} for a standard small project, and on {_day(due['large'])} for a "
-        f"standard medium or large one. An approved longer project ends later.</p>"
+        f"standard medium or large one. An approved longer project ends later, {longer}</p>"
     )
 
 
