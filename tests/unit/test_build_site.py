@@ -340,12 +340,12 @@ def test_the_dates_page_names_who_cannot_take_part_as_the_rules_do() -> None:
     # family, and anyone sharing a home with a mentor or admin; the FAQ names the regions.
     page = plan_page(2027, build_site.load_history(), [])
     assert (
-        "work for Google or for a GSoC organization, as an employee, intern or contractor" in page
+        "work for Google, a GSoC organization or a company tied to either, as an employee" in page
     )
     assert (
         "immediate family of a mentor or admin in the same organization, or live with one" in page
     )
-    assert "Russia, Belarus or the DNR or LNR regions" in page
+    assert "be from Russia, Belarus or the DNR or LNR regions" in page
     assert "the <a href=" in page and "program rules</a> have the full list" in page
 
 
@@ -652,10 +652,21 @@ def test_what_the_snapshot_says_is_written_to_the_page_as_text() -> None:
     # decodes the attribute and parses it again: safe only while the fact held numbers.
     assert "innerHTML" not in FILTER_SCRIPT
     # On the start page one result field becomes a link, and only a web address may.
-    assert "if (/^https:\\/\\//.test(result.hours_advice.url))" in START_SCRIPT
-    # A next step's title holds an organization's name. It is shown as a comment line in a
-    # block people paste into a terminal, so a line break in a name must not start a new line.
+    assert "if (/^https:\\/\\//.test(result.hours_advice.url)) more.href" in START_SCRIPT
+    assert "else more.remove();" in START_SCRIPT
+
+
+def test_a_step_title_in_the_terminal_block_is_read_and_never_pasted() -> None:
+    # A next step's title holds an organization's name and sits above its command as a "#"
+    # line. zsh, the default shell on a Mac, runs "#" as a command at its prompt and expands
+    # the words after it, and the apostrophe in "St. Jude Children's Research Hospital" left
+    # the shell waiting at "quote>". A title is one line, in a span the stylesheet keeps out
+    # of a selection, so it is not in what a visitor copies.
     assert '"# " + String(step.title).replace(/\\s+/g, " ")' in START_SCRIPT
+    assert 'else if (line) code.appendChild(el("span", "c", line));' in START_SCRIPT
+    css = (ROOT / "site" / "styles.css").read_text(encoding="utf-8")
+    rule = css.split(".term .c {")[1].split("}")[0]
+    assert "user-select: none" in rule and "-webkit-user-select: none" in rule
 
 
 def test_a_hello_is_sent_to_the_place_the_link_opens() -> None:

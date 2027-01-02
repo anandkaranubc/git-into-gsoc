@@ -1357,21 +1357,26 @@ START_SCRIPT = """<script>
         advice.querySelector("b").textContent = result.hours_advice.lead;
         advice.querySelector("span").textContent = " " + result.hours_advice.rest + " ";
         // The one result field that becomes a link: only a web address may.
-        if (/^https:\\/\\//.test(result.hours_advice.url)) advice.querySelector("a").href = result.hours_advice.url;
+        var more = advice.querySelector("a");
+        if (/^https:\\/\\//.test(result.hours_advice.url)) more.href = result.hours_advice.url;
+        else more.remove();
       } else advice.remove();
       // The same answers for the terminal, then each next step as a comment and its command.
       var script = result.commands.slice();
-      // A step's title holds an organization's name as Google lists it. It must stay one
-      // comment line: a line break inside a name would start a line the visitor's shell runs.
+      // A step's title holds an organization's name as Google lists it, and it is there to
+      // be read, not run. zsh, the default shell on a Mac, does not treat "#" as a comment
+      // at its prompt: a pasted title ran as a command named "#", its words were expanded
+      // first, and an apostrophe ("St. Jude Children's Research Hospital") left the shell
+      // waiting at "quote>". So a title is one line, and the stylesheet keeps ".term .c" out
+      // of a selection, which keeps it out of what is copied.
       result.next_steps.forEach(function (step) {
         script.push("", "# " + String(step.title).replace(/\\s+/g, " "), step.command);
       });
-      // Comment and blank lines stay plain text so a long step title can still wrap.
       var code = out.querySelector("[data-commands]");
       script.forEach(function (line, i) {
         if (i) code.appendChild(document.createTextNode("\\n"));
         if (line && line.charAt(0) !== "#") command_parts(code, line);
-        else code.appendChild(document.createTextNode(line));
+        else if (line) code.appendChild(el("span", "c", line));
       });
       // No "smooth" here: the stylesheet scrolls smoothly unless the visitor asked for less motion.
       page.scrollIntoView({ block: "start" });
@@ -1769,8 +1774,8 @@ def plan_page(
         You cannot:
         <ul>
           <li>have been accepted twice before, or have been a GSoC mentor or organization admin</li>
-          <li>live in a country under a US embargo, or in Russia, Belarus or the DNR or LNR regions</li>
-          <li>work for Google or for a GSoC organization, as an employee, intern or contractor</li>
+          <li>live in a country under a US embargo, or be from Russia, Belarus or the DNR or LNR regions</li>
+          <li>work for Google, a GSoC organization or a company tied to either, as an employee, intern, contractor, officer or director</li>
           <li>be immediate family of a mentor or admin in the same organization, or live with one</li>
         </ul>
         (<a href="{GSOC_FAQ_URL}#eligibility">Google's FAQ</a>; the <a href="{GSOC_RULES_URL}">program rules</a> have the full list)</li>
